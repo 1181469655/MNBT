@@ -49,11 +49,7 @@ $sessionSecure = mnbt_request_is_secure();
 @ini_set('session.cookie_samesite', 'Lax');
 // php2shell缓解(CVE-2026-109618/CVE-2026-109619)：关闭会话上传进度，仅缓解，仍需升级PHP
 @ini_set('session.upload_progress.enabled', '0');
-if (PHP_VERSION_ID >= 70300) {
-	session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $sessionSecure, 'httponly' => true, 'samesite' => 'Lax']);
-} else {
-	session_set_cookie_params(0, '/; samesite=Lax', '', $sessionSecure, true);
-}
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $sessionSecure, 'httponly' => true, 'samesite' => 'Lax']);
 session_start();
 // 提前初始化 CSRF token 并下发双提交 Cookie，确保即使页面未注入 meta 也能通过 cookie 兜底校验
 mnbt_csrf_token();

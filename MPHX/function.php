@@ -38,8 +38,7 @@ function mnbt_request_is_secure()
 function mnbt_set_cookie($name, $value, $expires = 0, $httpOnly = true, $sameSite = 'Lax', $path = '/')
 {
 	$options = ['expires' => (int)$expires, 'path' => $path, 'secure' => mnbt_request_is_secure(), 'httponly' => (bool)$httpOnly, 'samesite' => $sameSite];
-	if (PHP_VERSION_ID >= 70300) return setcookie($name, $value, $options);
-	return setcookie($name, $value, (int)$expires, $path . '; samesite=' . $sameSite, '', $options['secure'], $options['httponly']);
+	return setcookie($name, $value, $options);
 }
 function mnbt_set_auth_cookie($name, $value, $expires)
 {
