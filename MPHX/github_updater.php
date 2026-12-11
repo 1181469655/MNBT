@@ -871,7 +871,9 @@ function mnbt_updater_zip_strip($names)
 /** 剥掉顶层目录后是否还是一个站点根 */
 function mnbt_updater_zip_looks_like_site($names, $strip)
 {
-	$need = ['MPHX/function.php', 'admin/ajax.php', 'index.php', 'cf_up.php'];
+	// 标记集合（任一命中即视为站点根）：后四个是历史版本的标记，src/Kernel/bootstrap.php
+	// 是结构迁移（PRD §4.8.4）后的新内核标记——旧更新器遇到新结构包不会被拒绝
+	$need = ['MPHX/function.php', 'admin/ajax.php', 'index.php', 'cf_up.php', 'src/Kernel/bootstrap.php'];
 	$len = strlen($strip);
 	foreach ($names as $name) {
 		if ($strip !== '' && strncmp($name, $strip, $len) !== 0) continue;
@@ -923,6 +925,8 @@ function mnbt_updater_extract($file, $root, $strip, &$err)
 			$rel = substr($name, strlen($strip));
 		}
 		if ($rel === '') continue;
+		// 更新器元数据（删除清单声明文件）不落盘，删除步骤直接从包里读
+		if ($rel === 'update_manifest.json' || $rel === 'deleted.txt') { $skipped++; continue; }
 		// 本地生成的文件（config.php 等）一律不写，包里有也当没有
 		if (mnbt_updater_is_local_keep($rel)) { $skipped++; continue; }
 		$target = $root . $rel;
@@ -1211,4 +1215,197 @@ function mnbt_updater_run_sql($file, $dbconfig)
 	}
 	$_mysqli->close();
 	return '';
+}
+
+/**
+ * 读发布包删除清单（PRD §4.8.1）：优先 update_manifest.json 的 deleted 段（字符串数组），
+ * 其次包根 deleted.txt（一行一条，# 开头为注释）。条目均为站点根相对路径，目录条目以 / 结尾。
+ * 返回前做安全校验：拒绝越权路径与本地保护文件（config.php 等，防止清单误删站点配置）。
+ * @return array 归一化条目列表；包里没有清单返回空数组；格式错误写 $err 返回空数组
+ */
+function mnbt_updater_read_deleted_list($zip_file, $strip, &$err)
+{
+	$err = '';
+	$manifest_raw = null;
+	$txt_raw = null;
+	$zip = new ZipArchive();
+	if ($zip->open($zip_file) !== true) {
+		$err = '压缩包打开失败';
+		return [];
+	}
+	$n = (int)$zip->numFiles;
+	$len = strlen($strip);
+	$pkg_files = []; // 包内自带文件（剥完顶层目录后的相对路径），清单声明删除时冲突优先保包
+	for ($i = 0; $i < $n; $i++) {
+		$e = $zip->statIndex($i);
+		$name = isset($e['name']) ? (string)$e['name'] : '';
+		if ($name === '' || substr($name, -1) === '/') continue;
+		$rel = $name;
+		if ($strip !== '') {
+			if (strpos($name, $strip) !== 0) continue;
+			$rel = substr($name, $len);
+		}
+		$pkg_files[$rel] = 1;
+		if ($rel === 'update_manifest.json' && $manifest_raw === null) {
+			$st = $zip->getStream($name);
+			if ($st !== false) { $manifest_raw = stream_get_contents($st); fclose($st); }
+		} elseif ($rel === 'deleted.txt' && $txt_raw === null) {
+			$st = $zip->getStream($name);
+			if ($st !== false) { $txt_raw = stream_get_contents($st); fclose($st); }
+		}
+	}
+	$zip->close();
+	if ($manifest_raw === null && $txt_raw === null) return []; // 无清单：不删任何东西
+
+	if ($manifest_raw !== null) {
+		$j = json_decode((string)$manifest_raw, true);
+		if (!is_array($j) || !isset($j['deleted']) || !is_array($j['deleted'])) {
+			$err = 'update_manifest.json 格式错误（缺少 deleted 数组）';
+			return [];
+		}
+		$items = $j['deleted'];
+	} else {
+		$items = preg_split('/\r\n|\r|\n/', (string)$txt_raw);
+		if (!is_array($items)) $items = [];
+	}
+
+	$out = [];
+	$skipped = 0;
+	foreach ($items as $it) {
+		$rel = trim((string)$it);
+		if ($rel === '' || $rel[0] === '#') continue;
+		$is_dir = substr($rel, -1) === '/';
+		$rel = rtrim($rel, '/');
+		if ($rel === '' || !mnbt_updater_entry_safe($rel) || mnbt_updater_is_local_keep($rel)) {
+			$skipped++;
+			continue;
+		}
+		if (!$is_dir && isset($pkg_files[$rel])) {
+			// 清单声明删除、但本包又携带同名文件：冲突，以包为准（刚解压的新文件不删）
+			$skipped++;
+			continue;
+		}
+		$out[] = $rel . ($is_dir ? '/' : '');
+	}
+	if ($skipped > 0) {
+		mnbt_updater_progress(['detail' => '删除清单跳过 ' . $skipped . ' 个非法或受保护条目']);
+	}
+	return array_values(array_unique($out));
+}
+
+/**
+ * 按删除清单逐项删除（PRD §4.8.1）：每项先备份到 $backup_dir（保留相对路径）再删，
+ * 备份失败立即中止并保留剩余文件；只删清单条目本身（目录条目整目录删除），
+ * 绝不按目录递归扫描清理，防止误删用户数据。站点上已不存在的条目静默跳过。
+ * @return int 实际删除的条目数
+ */
+function mnbt_updater_apply_deletions($root, $list, $backup_dir, &$err)
+{
+	$err = '';
+	$done = 0;
+	if (!is_array($list) || !$list) return 0;
+	if (!mnbt_updater_mkdir($backup_dir)) {
+		$err = '删除备份目录创建失败：' . $backup_dir;
+		return 0;
+	}
+	$root_sl = rtrim($root, '/') . '/';
+	foreach ($list as $rel) {
+		$is_dir = substr($rel, -1) === '/';
+		$rel = rtrim($rel, '/');
+		$src = $root_sl . $rel;
+		$dst = rtrim($backup_dir, '/') . '/' . $rel;
+		if (is_dir($src)) {
+			if (!mnbt_updater_mkdir(dirname($dst))) {
+				$err = '删除前备份目录创建失败：' . $rel;
+				return $done;
+			}
+			mnbt_updater_copy_dir($src, $dst);
+			if (!is_dir($dst)) {
+				$err = '删除前备份失败：' . $rel;
+				return $done;
+			}
+			mnbt_updater_rrmdir($src);
+			$done++;
+		} elseif (is_file($src)) {
+			if (!mnbt_updater_mkdir(dirname($dst)) || !@copy($src, $dst)) {
+				$err = '删除前备份失败：' . $rel;
+				return $done;
+			}
+			if (!@unlink($src)) {
+				$err = '文件删除失败：' . $rel;
+				return $done;
+			}
+			$done++;
+		}
+		// 站点上已不存在：视为已删，静默跳过
+	}
+	return $done;
+}
+
+/** 升级钩子执行记录（PRD §4.8.2）：版本号 => 时间戳；重试与重复更新时据此跳过 */
+function mnbt_updater_hooks_state_path()
+{
+	return rtrim(mnbt_updater_root(), '/') . '/runtime/temp/update_tmp/hooks_applied.json';
+}
+
+/**
+ * 执行包内升级钩子 upgrade/{目标版本}.php（解压后、迁移 SQL 前，每版本至多一次）：
+ * - 只认包内白名单路径 upgrade/{version}.php，不存在即视为无钩子，直接放行；
+ * - 状态文件已登记过的版本直接跳过（幂等）；
+ * - 在输出缓冲内执行，钩子的任何输出被丢弃；抛异常（含语法错误）视为失败，中止升级；
+ * - 成功后登记版本并删除钩子脚本文件，upgrade/ 目录清空后一并移除。
+ * 钩子脚本可见 $root（站点根，带尾斜杠）与 $version（目标版本整数，与 MN_dbver 游标同一套）。
+ * @return bool
+ */
+function mnbt_updater_run_hook($root, $version, &$err)
+{
+	$err = '';
+	$version = (int)$version;
+	if ($version <= 0) {
+		$err = '目标版本号无效，无法执行升级钩子';
+		return false;
+	}
+	$state_file = mnbt_updater_hooks_state_path();
+	$state = [];
+	if (is_file($state_file)) {
+		$j = json_decode((string)@file_get_contents($state_file), true);
+		if (is_array($j)) $state = $j;
+	}
+	if (isset($state[$version])) return true; // 之前已执行过
+
+	$hook = rtrim($root, '/') . '/upgrade/' . $version . '.php';
+	if (!is_file($hook)) return true; // 本包无钩子
+
+	mnbt_updater_progress(['detail' => '执行升级钩子 upgrade/' . $version . '.php', 'pct' => null]);
+	$root = rtrim($root, '/') . '/';
+	$hook_failed = '';
+	ob_start();
+	try {
+		include $hook;
+	} catch (Throwable $e) {
+		$hook_failed = '钩子脚本异常：' . $e->getMessage() . '（' . $e->getFile() . ':' . $e->getLine() . '）';
+	}
+	ob_end_clean();
+	if ($hook_failed !== '') {
+		$err = $hook_failed;
+		return false;
+	}
+
+	$dir = dirname($state_file);
+	if (!is_dir($dir) && !mnbt_updater_mkdir($dir)) {
+		$err = '升级状态目录创建失败：' . $dir;
+		return false;
+	}
+	$state[$version] = time();
+	@file_put_contents($state_file, json_encode($state, JSON_UNESCAPED_UNICODE));
+
+	@unlink($hook);
+	$updir = rtrim($root, '/') . '/upgrade';
+	if (is_dir($updir)) {
+		$rest = @scandir($updir);
+		if (!is_array($rest) || count(array_diff($rest, ['.', '..'])) === 0) {
+			@rmdir($updir);
+		}
+	}
+	return true;
 }

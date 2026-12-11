@@ -215,7 +215,7 @@
           <p class="upd-note">
             <b>更新说明：</b>更新会直接用 GitHub / Gitee Release 的包覆盖站点文件，覆盖前会备份并还原
             <code>config.php</code>、<code>cf_up.php</code>、<code>install/install.lock</code>、<code>runtime/bt_cookie/</code>；
-            包里 <code>database/migrations/v*_*.sql</code> 的版本化迁移会按版本号依次执行（仅跑游标 <code>MN_dbver</code> 之后的增量），旧包的 <code>update/</code> 目录与旧式单文件 <code>update/update.sql</code> 仍兼容。请在维护时段操作，更新过程中不要关闭页面。
+            包里 <code>database/migrations/v*_*.sql</code> 的版本化迁移会按版本号依次执行（仅跑游标 <code>MN_dbver</code> 之后的增量），旧包的 <code>update/</code> 目录与旧式单文件 <code>update/update.sql</code> 仍兼容；包内 <code>upgrade/{版本}.php</code> 升级钩子会在迁移前执行一次，声明在删除清单（<code>update_manifest.json</code> / <code>deleted.txt</code>）里的旧文件会先备份到 <code>runtime/temp/update_tmp/backup</code> 再删除。请在维护时段操作，更新过程中不要关闭页面。
           </p>
         </div>
       </div>

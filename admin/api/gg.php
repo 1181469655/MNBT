@@ -139,6 +139,38 @@ if($egn=='update') {
 		json_exit_error('解压覆盖失败：'.$ex_err);
 	}
 
+	// 7.5 升级钩子：包内 upgrade/{目标版本}.php，解压后、迁移 SQL 前执行（失败即中止升级）
+	if(!mnbt_updater_run_hook($root_sl,(int)$chk['version'],$hook_err)) {
+		mnbt_updater_progress_finish(false, '升级钩子执行失败：'.$hook_err);
+		mnbt_updater_guard_rollback();
+		mnbt_updater_guard_done();
+		json_exit_error('升级钩子执行失败：'.$hook_err.'（站点文件已覆盖，本地配置已还原；可修复问题后重试）', [
+			'ver' => $chk['latest'], 'tag' => $chk['tag'],
+			'source' => $used['label'], 'via' => isset($used['source_label']) ? $used['source_label'] : $used['via'],
+		]);
+	}
+
+	// 7.6 删除清单：包内 update_manifest.json / deleted.txt 声明的旧文件逐项删除，
+	//     删除前备份到 runtime/temp/update_tmp/backup（失败可手工回滚），失败即中止
+	mnbt_updater_progress(['detail'=>'检查删除清单','pct'=>null]);
+	$del_list = mnbt_updater_read_deleted_list($zip_file,$za['strip'],$del_err);
+	if($del_err!=='') {
+		mnbt_updater_progress_finish(false, '删除清单读取失败：'.$del_err);
+		mnbt_updater_guard_rollback();
+		mnbt_updater_guard_done();
+		json_exit_error('删除清单读取失败：'.$del_err);
+	}
+	if($del_list) {
+		$del_n = mnbt_updater_apply_deletions($root_sl,$del_list,$tmp_dir.'/backup',$del_err2);
+		if($del_err2!=='') {
+			mnbt_updater_progress_finish(false, '旧文件删除失败：'.$del_err2);
+			mnbt_updater_guard_rollback();
+			mnbt_updater_guard_done();
+			json_exit_error('按删除清单清理旧文件失败：'.$del_err2.'（已删条目的备份在 runtime/temp/update_tmp/backup）');
+		}
+		mnbt_updater_progress(['detail'=>'已按清单删除 '.$del_n.' 个旧文件/目录（备份保留在 runtime/temp/update_tmp/backup）','pct'=>null]);
+	}
+
 	// 8. 升级 SQL：把包里 database/migrations/（V1.90 起新目录）与 update/（旧包只读兜底）的
 	//    版本化迁移文件按游标顺序跑一遍（支持跨版本一步跳；两目录并存扫描一个大版本）
 	$sql_msg = '';
