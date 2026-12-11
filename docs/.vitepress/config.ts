@@ -113,6 +113,7 @@ export default defineConfig({
           { text: '虚拟主机 × 魔方财务 PRD', link: '/prd/hosting-idcsmart' },
           { text: 'Docker 测试文档', link: '/prd/docker-test' },
           { text: 'docker_shop Docker 售卖 PRD', link: '/prd/docker-shop' },
+          { text: '结构性重构 PRD', link: '/prd/architecture-restructure' },
         ]},
       ],
       '/store/': [
