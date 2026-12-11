@@ -250,10 +250,15 @@ if (!$baseline || !isset($baseline['stats'])) {
 	}
 }
 
-// ---- S14 Web 直连防护（规则文件存在性，缺失降级为告警，步骤⑥落地后转硬性）----
-$htaccess = ROOT . '/.htaccess';
-if (!is_file($htaccess) || !preg_match('#(src|database|runtime)#', (string)file_get_contents($htaccess))) {
-	$warnings[] = 'S14 缺少覆盖 src/database/runtime 的 Web 直连防护规则（计划步骤⑥下发）';
+// ---- S14 Web 直连防护（R22）：三个敏感目录各自带 deny 规则 + nginx 片段随包下发 ----
+foreach (['src', 'database', 'runtime'] as $dir) {
+	$ht = ROOT . '/' . $dir . '/.htaccess';
+	if (!is_file($ht) || !preg_match('#(Require all denied|Deny from all)#', (string)file_get_contents($ht))) {
+		$failures[] = "S14 缺少 $dir/.htaccess 直连防护（deny 规则）";
+	}
+}
+if (!is_file(ROOT . '/install/nginx_deny.conf')) {
+	$failures[] = 'S14 缺少 install/nginx_deny.conf（nginx 防护片段随包下发）';
 }
 
 // ---- 输出 ----

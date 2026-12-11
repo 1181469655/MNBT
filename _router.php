@@ -14,6 +14,12 @@ $phpFile = $root . $safePath;
 // 2. 核心防御：使用 realpath 解析真实路径，并检查是否在允许的 $root 目录下
 $realFile = realpath($phpFile);
 
+// S14/R22：敏感目录直连一律 403（与 .htaccess / nginx_deny.conf 同源）
+if (preg_match('#^/(src|database|runtime)(/|$)#', $safePath)) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+
 if ($realFile !== false && strpos($realFile, $root) === 0) {
 
     // 处理 PHP 文件
