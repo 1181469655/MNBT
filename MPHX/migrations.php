@@ -3,9 +3,11 @@ if (!defined('IN_CRONLITE')) exit();
 /**
  * 版本化迁移链引擎（V1.85 起）
  *
- * 目标：更新包里 update/ 目录按版本各放一个小增量 SQL（update_v183_xxx.sql、
- * update_1860_xxx.sql…），执行器读库里的"已应用版本"游标，只把游标之后、
+ * 目标：迁移目录按版本各放一个小增量 SQL（database/migrations/v183_docker.sql、
+ * v1860_xxx.sql…），执行器读库里的"已应用版本"游标，只把游标之后、
  * 目标版本之前的迁移按升序依次跑一遍，做到任意老版本一步跳到目标版本。
+ * V1.90 起主目录换 database/migrations/（命名 v{版本}_{slug}.sql，见 PRD §4.10），
+ * 兼容期 update/（旧名 update_v183_xxx.sql）仍参与扫描作只读兜底，一个大版本后移除。
  *
  * 为什么这么设计：
  * - 游标用独立表 MN_dbver（自举建表），不塞 MN_config，避免和业务配置耦合、
@@ -25,13 +27,14 @@ function mnbt_migrations_tolerant_errno()
 
 /**
  * 迁移文件名 → 版本整数（与 $WEBQB / tag_to_version 同一套：主版本*1000+次版本*10+补丁）
- * 支持两种写法：3 位 update_v183_xxx.sql（=>1830）、4 位 update_1860_xxx.sql / update_v1860_xxx.sql（=>1860）
+ * 支持三种写法：v183_xxx.sql / update_v183_xxx.sql（3 位 =>1830）、
+ * v1860_xxx.sql / update_1860_xxx.sql / update_v1860_xxx.sql（4 位 =>1860）
  * 不符合命名（如旧的单文件 update.sql）返回 0，交由链忽略
  */
 function mnbt_migration_version_from_name($path)
 {
 	$name = basename((string)$path);
-	if (!preg_match('/^update_v?(\d{3,4})_.*\.sql$/i', $name, $m)) return 0;
+	if (!preg_match('/^(?:update_)?v?(\d{3,4})_.*\.sql$/i', $name, $m)) return 0;
 	$ds = $m[1];
 	if (strlen($ds) >= 4) {
 		$major = (int)$ds[0];
@@ -214,16 +217,26 @@ function mnbt_migrations_exec($db, $stmts, &$err)
 	return true;
 }
 
-/** 扫描迁移目录，返回按版本升序的迁移项 [{version,name,file}] */
-function mnbt_migrations_find($dir)
+/**
+ * 扫描迁移目录，返回按版本升序的迁移项 [{version,name,file}]
+ * @param string|array $dirs 一个或多个候选目录；数组顺序即优先级，
+ *        同版本号以先出现的目录为准（调用方应把 database/migrations/ 排在 update/ 前）
+ */
+function mnbt_migrations_find($dirs)
 {
+	$paths_in = is_array($dirs) ? $dirs : array($dirs);
+	$seen = array();
 	$out = array();
-	$paths = glob(rtrim($dir, '/') . '/update_*.sql');
-	if (!is_array($paths)) return $out;
-	foreach ($paths as $p) {
-		$v = mnbt_migration_version_from_name($p);
-		if ($v <= 0) continue; // 不符合命名规范（如遗留单文件 update.sql）忽略
-		$out[] = array('version' => $v, 'name' => basename($p), 'file' => $p);
+	foreach ($paths_in as $dir) {
+		$paths = glob(rtrim((string)$dir, '/') . '/*.sql');
+		if (!is_array($paths)) continue;
+		foreach ($paths as $p) {
+			$v = mnbt_migration_version_from_name($p);
+			if ($v <= 0) continue; // 不符合命名规范（如遗留单文件 update.sql）忽略
+			if (isset($seen[$v])) continue;
+			$seen[$v] = true;
+			$out[] = array('version' => $v, 'name' => basename($p), 'file' => $p);
+		}
 	}
 	usort($out, function ($a, $b) {
 		if ($a['version'] === $b['version']) return strcmp($a['name'], $b['name']);
@@ -240,11 +253,11 @@ function mnbt_migrations_find($dir)
  *                 | {type:'done',applied:[..]}
  * @return array 已成功应用的迁移文件名列表
  */
-function mnbt_migrations_run($dbconfig, $dir, $target, &$err, $on_progress = null)
+function mnbt_migrations_run($dbconfig, $dirs, $target, &$err, $on_progress = null)
 {
 	$applied = array();
 	$err = '';
-	$files = mnbt_migrations_find($dir);
+	$files = mnbt_migrations_find($dirs);
 	if (!$files) return $applied; // 无迁移文件视为无需变更
 	$db = mnbt_migrations_db($dbconfig, $conn_err);
 	if ($db === null) { $err = $conn_err; return $applied; }

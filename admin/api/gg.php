@@ -139,11 +139,14 @@ if($egn=='update') {
 		json_exit_error('解压覆盖失败：'.$ex_err);
 	}
 
-	// 8. 升级 SQL：把包里 update/ 的版本化迁移文件按游标顺序跑一遍（支持跨版本一步跳）
+	// 8. 升级 SQL：把包里 database/migrations/（V1.90 起新目录）与 update/（旧包只读兜底）的
+	//    版本化迁移文件按游标顺序跑一遍（支持跨版本一步跳；两目录并存扫描一个大版本）
 	$sql_msg = '';
-	$upd_dir = $root.'/update/';
+	$mig_dirs = array();
+	if(is_dir($root.'/database/migrations/')) $mig_dirs[] = $root.'/database/migrations/';
+	if(is_dir($root.'/update/')) $mig_dirs[] = $root.'/update/';
 	$applied_files = array();
-	if(is_dir($upd_dir)) {
+	if($mig_dirs) {
 		mnbt_updater_progress(['step'=>'migrate','detail'=>'扫描迁移文件、连接数据库','pct'=>0]);
 		$mig_total = 0;
 		$mig_cb = function ($ev) use (&$mig_total) {
@@ -163,22 +166,26 @@ if($egn=='update') {
 				mnbt_updater_progress(['detail'=>'已应用 '.$mig_total.' 个迁移','pct'=>100]);
 			}
 		};
-		$applied_files = mnbt_migrations_run($dbconfig,$upd_dir,(int)$chk['version'],$mig_err,$mig_cb);
+		$applied_files = mnbt_migrations_run($dbconfig,$mig_dirs,(int)$chk['version'],$mig_err,$mig_cb);
 		if($mig_err!=='') $sql_msg = $mig_err;
 		// 遗留单文件 update.sql（旧式发布）继续兼容：链成功后一次性执行并删除
-		if($sql_msg==='' && is_file($upd_dir.'update.sql')) {
+		if($sql_msg==='' && is_file($root.'/update/update.sql')) {
 			mnbt_updater_progress(['detail'=>'执行旧式 update/update.sql','pct'=>null]);
-			$sql_msg = mnbt_updater_run_sql($upd_dir.'update.sql',$dbconfig);
+			$sql_msg = mnbt_updater_run_sql($root.'/update/update.sql',$dbconfig);
 			if($sql_msg==='') {
-				@unlink($upd_dir.'update.sql');
-				@rmdir($upd_dir);
+				@unlink($root.'/update/update.sql');
+				@rmdir($root.'/update/');
 			}
 		} elseif($sql_msg==='') {
-			// 版本链全部成功：删掉已应用的迁移文件，保持 update/ 目录整洁（游标表已记账，重跑无副作用）
-			foreach($applied_files as $fn) @unlink($upd_dir.$fn);
-			@rmdir($upd_dir);
+			// 版本链全部成功：删掉已应用的迁移文件（两个目录都可能放），update/ 清空后连目录一起移除
+			// （游标表已记账，重跑无副作用）
+			foreach($applied_files as $fn) {
+				@unlink($root.'/database/migrations/'.$fn);
+				@unlink($root.'/update/'.$fn);
+			}
+			@rmdir($root.'/update/');
 		}
-		// 失败：保留 update/ 目录所有文件，游标停在最后成功版本，修复后可再次点击继续
+		// 失败：保留迁移文件，游标停在最后成功版本，修复后可再次点击继续
 	}
 
 	// 9. 还原本地配置与安装锁、把后台目录改回原名、清临时文件
@@ -192,7 +199,7 @@ if($egn=='update') {
 	}
 	if($sql_msg!=='') {
 		mnbt_updater_progress_finish(false, '文件已更新，但升级 SQL 执行失败：'.$sql_msg);
-		json_exit_error('文件已更新，但升级 SQL 执行失败：'.$sql_msg.'（update/ 迁移文件已保留，游标停在最后成功的版本，可修复后重跑或手工执行）', [
+		json_exit_error('文件已更新，但升级 SQL 执行失败：'.$sql_msg.'（迁移文件已保留，游标停在最后成功的版本，可修复后重跑或手工执行）', [
 			'ver' => $chk['latest'], 'tag' => $chk['tag'],
 			'source' => $used['label'], 'via' => $via_label, 'strip' => $za['strip'], 'files' => $za['files'],
 		]);
