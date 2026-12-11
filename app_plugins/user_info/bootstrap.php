@@ -11,6 +11,8 @@ if (!defined('IN_CRONLITE')) {
 	exit;
 }
 
+use MNBT\Database\Db;
+
 require_once __DIR__ . '/lib/auth.php';
 
 mnbt_plugin_register('user_info', [
@@ -90,7 +92,6 @@ mnbt_register_route('GET', '/account/api/me', function ($params, $ctx) {
 
 // 登录 API
 mnbt_register_route('POST', '/account/api/login', function ($params, $ctx) {
-	global $DB;
 	$username = trim($_POST['username'] ?? '');
 	$password = $_POST['password'] ?? '';
 
@@ -101,7 +102,7 @@ mnbt_register_route('POST', '/account/api/login', function ($params, $ctx) {
 		user_info_json('用户名包含非法字符');
 	}
 
-	$user = $DB->get_row_prepare("SELECT * FROM MN_plugin_user WHERE username=? LIMIT 1", [$username]);
+	$user = Db::row("SELECT * FROM MN_plugin_user WHERE username=? LIMIT 1", [$username]);
 	if (!$user) {
 		user_info_json('用户不存在或密码错误');
 	}
@@ -118,7 +119,6 @@ mnbt_register_route('POST', '/account/api/login', function ($params, $ctx) {
 
 // 注册 API
 mnbt_register_route('POST', '/account/api/register', function ($params, $ctx) {
-	global $DB, $date;
 	$username = trim($_POST['username'] ?? '');
 	$password = $_POST['password'] ?? '';
 	$password2 = $_POST['password2'] ?? '';
@@ -149,14 +149,14 @@ mnbt_register_route('POST', '/account/api/register', function ($params, $ctx) {
 	}
 
 	// 检查用户名唯一
-	$exists = $DB->get_row_prepare("SELECT id FROM MN_plugin_user WHERE username=? LIMIT 1", [$username]);
+	$exists = Db::row("SELECT id FROM MN_plugin_user WHERE username=? LIMIT 1", [$username]);
 	if ($exists) {
 		user_info_json('用户名已被占用');
 	}
 
 	$hash = password_hash($password, PASSWORD_BCRYPT);
-	$now = $date ?: date('Y-m-d H:i:s');
-	$ok = $DB->query_prepare(
+	$now = date('Y-m-d H:i:s');
+	$ok = Db::execute(
 		"INSERT INTO MN_plugin_user (username, password_hash, email, qq, status, created_at, updated_at) VALUES (?,?,?,?,1,?,?)",
 		[$username, $hash, $email, $qq, $now, $now]
 	);
@@ -165,7 +165,7 @@ mnbt_register_route('POST', '/account/api/register', function ($params, $ctx) {
 	}
 
 	// 取自增 ID（兼容 MySQLi / SQLite）
-	$new_row = $DB->get_row_prepare("SELECT id FROM MN_plugin_user WHERE username=? LIMIT 1", [$username]);
+	$new_row = Db::row("SELECT id FROM MN_plugin_user WHERE username=? LIMIT 1", [$username]);
 	$new_id = $new_row ? (int)$new_row['id'] : 0;
 	user_info_auth_login($new_id, $hash);
 	user_info_json('ok', ['message' => '注册成功', 'redirect' => user_info_url('account')]);
@@ -173,7 +173,6 @@ mnbt_register_route('POST', '/account/api/register', function ($params, $ctx) {
 
 // 更新个人信息 API
 mnbt_register_route('POST', '/account/api/update_profile', function ($params, $ctx) {
-	global $DB, $date;
 	$user = user_info_auth_current();
 	$email = trim($_POST['email'] ?? '');
 	$qq = trim($_POST['qq'] ?? '');
@@ -188,8 +187,8 @@ mnbt_register_route('POST', '/account/api/update_profile', function ($params, $c
 		user_info_json('QQ 号格式不正确');
 	}
 
-	$now = $date ?: date('Y-m-d H:i:s');
-	$ok = $DB->query_prepare(
+	$now = date('Y-m-d H:i:s');
+	$ok = Db::execute(
 		"UPDATE MN_plugin_user SET email=?, qq=?, updated_at=? WHERE id=?",
 		[$email, $qq, $now, $user['id']]
 	);
@@ -201,7 +200,6 @@ mnbt_register_route('POST', '/account/api/update_profile', function ($params, $c
 
 // 修改密码 API
 mnbt_register_route('POST', '/account/api/change_password', function ($params, $ctx) {
-	global $DB, $date;
 	$user = user_info_auth_current();
 	$old_pass = $_POST['old_password'] ?? '';
 	$new_pass = $_POST['new_password'] ?? '';
@@ -221,8 +219,8 @@ mnbt_register_route('POST', '/account/api/change_password', function ($params, $
 	}
 
 	$hash = password_hash($new_pass, PASSWORD_BCRYPT);
-	$now = $date ?: date('Y-m-d H:i:s');
-	$ok = $DB->query_prepare(
+	$now = date('Y-m-d H:i:s');
+	$ok = Db::execute(
 		"UPDATE MN_plugin_user SET password_hash=?, updated_at=? WHERE id=?",
 		[$hash, $now, $user['id']]
 	);
@@ -252,7 +250,6 @@ mnbt_register_menu('admin', [
 
 // 管理员端 AJAX：重置用户密码
 mnbt_register_ajax('admin', 'user_info_admin_reset_password', function () {
-	global $DB, $date;
 	$user_id = (int)($_POST['user_id'] ?? 0);
 	$new_pass = trim((string)($_POST['new_password'] ?? ''));
 	if ($user_id <= 0) {
@@ -261,13 +258,13 @@ mnbt_register_ajax('admin', 'user_info_admin_reset_password', function () {
 	if (strlen($new_pass) < 6) {
 		json_exit('新密码至少 6 个字符');
 	}
-	$row = $DB->get_row_prepare("SELECT id FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
+	$row = Db::row("SELECT id FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
 	if (!$row) {
 		json_exit('用户不存在');
 	}
 	$hash = password_hash($new_pass, PASSWORD_BCRYPT);
-	$now = $date ?: date('Y-m-d H:i:s');
-	$ok = $DB->query_prepare(
+	$now = date('Y-m-d H:i:s');
+	$ok = Db::execute(
 		"UPDATE MN_plugin_user SET password_hash=?, updated_at=? WHERE id=?",
 		[$hash, $now, $user_id]
 	);

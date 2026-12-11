@@ -100,7 +100,7 @@
             "user/api/file.php"
         ],
         "legacy_files": [],
-        "global_count": 351,
+        "global_count": 343,
         "daddslashes_count": 180,
         "gn_action_count": 200,
         "concat_sql_count": 56,

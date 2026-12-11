@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * 管理员端 - 用户列表管理
  */
@@ -6,7 +6,7 @@ if (!defined('IN_CRONLITE')) {
 	exit;
 }
 
-global $DB, $date;
+use MNBT\Database\Db;
 
 // POST 操作：启用/禁用/删除用户
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -14,11 +14,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	$user_id = (int)($_POST['user_id'] ?? 0);
 	if ($user_id > 0) {
 		if ($action === 'toggle_status') {
-			$row = $DB->get_row_prepare("SELECT status FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
+			$row = \MNBT\Database\Db::row("SELECT status FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
 			if ($row) {
 				$new_status = (int)$row['status'] === 1 ? 0 : 1;
-				$now = $date ?: date('Y-m-d H:i:s');
-				$DB->query_prepare("UPDATE MN_plugin_user SET status=?, updated_at=? WHERE id=?", [$new_status, $now, $user_id]);
+				$now = date('Y-m-d H:i:s');
+				\MNBT\Database\Db::execute("UPDATE MN_plugin_user SET status=?, updated_at=? WHERE id=?", [$new_status, $now, $user_id]);
 			}
 		}
 	}
@@ -43,10 +43,10 @@ if ($kw !== '') {
 	$params = [$like, $like, $like];
 }
 
-$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_user{$where}", $params);
+$count_row = \MNBT\Database\Db::row("SELECT COUNT(*) AS cnt FROM MN_plugin_user{$where}", $params);
 $total = $count_row ? (int)$count_row['cnt'] : 0;
 
-$list = $DB->get_all_prepare(
+$list = \MNBT\Database\Db::all(
 	"SELECT * FROM MN_plugin_user{$where} ORDER BY id DESC LIMIT {$offset},{$per_page}",
 	$params
 ) ?: [];

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 /**
  * 管理员端 - 用户编辑
  */
@@ -6,7 +6,7 @@ if (!defined('IN_CRONLITE')) {
 	exit;
 }
 
-global $DB, $date;
+use MNBT\Database\Db;
 
 $user_id = (int)($_GET['id'] ?? 0);
 if ($user_id <= 0) {
@@ -14,7 +14,7 @@ if ($user_id <= 0) {
 	exit;
 }
 
-$row = $DB->get_row_prepare("SELECT * FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
+$row = \MNBT\Database\Db::row("SELECT * FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
 if (!$row) {
 	echo '用户不存在';
 	exit;
@@ -39,8 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		exit;
 	}
 
-	$now = $date ?: date('Y-m-d H:i:s');
-	$ok = $DB->query_prepare(
+	$now = date('Y-m-d H:i:s');
+	$ok = \MNBT\Database\Db::execute(
 		"UPDATE MN_plugin_user SET email=?, qq=?, status=?, updated_at=? WHERE id=?",
 		[$email, $qq, $status, $now, $user_id]
 	);

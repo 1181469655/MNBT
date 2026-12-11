@@ -14,6 +14,8 @@ if (!defined('IN_CRONLITE')) {
 	exit;
 }
 
+use MNBT\Database\Db;
+
 /**
  * 生成带站点 base path 前缀的 URL（用于页面链接）。
  * 子目录部署时自动补全前缀。
@@ -68,7 +70,6 @@ function user_info_auth_logout()
  */
 function user_info_auth_current()
 {
-	global $DB;
 	if (empty($_COOKIE['account_token'])) {
 		return null;
 	}
@@ -86,7 +87,7 @@ function user_info_auth_current()
 	if ($user_id <= 0 || $session_hash === '') {
 		return null;
 	}
-	$user = $DB->get_row_prepare("SELECT * FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
+	$user = Db::row("SELECT * FROM MN_plugin_user WHERE id=? LIMIT 1", [$user_id]);
 	if (!$user) {
 		return null;
 	}
