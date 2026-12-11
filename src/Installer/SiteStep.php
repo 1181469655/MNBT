@@ -1,0 +1,36 @@
+<?php
+
+namespace MNBT\Installer;
+
+/**
+ * 站点步骤（R23）：站点名称 / 站长 QQ / 公告的校验与写入 MN_config
+ */
+final class SiteStep
+{
+	/** 校验站点信息；返回 ['ok','msg','data'=>['site_name','site_qq','site_gg']] */
+	public static function validate(string $siteName, string $siteQq, string $siteGg): array
+	{
+		$siteName = trim($siteName);
+		if ($siteName === '') return ['ok' => false, 'msg' => '请填写控制面板名称', 'data' => null];
+		if (mb_strlen($siteName) > 80) return ['ok' => false, 'msg' => '控制面板名称过长', 'data' => null];
+		if ($siteQq !== '' && !preg_match('/^\d{5,15}$/', $siteQq)) {
+			return ['ok' => false, 'msg' => 'QQ 号格式不正确', 'data' => null];
+		}
+		if (mb_strlen($siteGg) > 2000) return ['ok' => false, 'msg' => '网站公告过长', 'data' => null];
+		return ['ok' => true, 'msg' => '', 'data' => [
+			'site_name' => $siteName,
+			'site_qq' => trim($siteQq),
+			'site_gg' => trim($siteGg),
+		]];
+	}
+
+	/** 把站点信息写入 MN_config（date 为安装日期） */
+	public static function apply(\mysqli $db, string $siteName, string $siteQq, string $siteGg, string $date): void
+	{
+		$st = $db->prepare("UPDATE `MN_config` SET `name`=?, `qqh`=?, `gg`=?, `date`=? WHERE `id`='1'");
+		if (!$st) throw new \RuntimeException('写入站点配置失败：' . $db->error);
+		$st->bind_param('ssss', $siteName, $siteQq, $siteGg, $date);
+		if (!$st->execute()) throw new \RuntimeException('写入站点配置失败：' . $st->error);
+		$st->close();
+	}
+}

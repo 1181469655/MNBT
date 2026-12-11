@@ -2,7 +2,7 @@
 -- 新增四张独立表：MN_docker_node / MN_docker_user / MN_docker_plan / MN_docker_order
 -- Docker 模块独立于 MN_bt，节点信息存于 MN_docker_node
 -- 执行方式：在 MNBT 管理后台或数据库管理中导入本文件
--- 全新安装请使用 install/install.sql（已包含本四表）
+-- 全新安装请使用 database/schema.sql（已包含本四表）
 
 -- Docker 节点（独立的宝塔 Docker 面板实例，不依赖 MN_bt）
 CREATE TABLE IF NOT EXISTS `MN_docker_node` (
