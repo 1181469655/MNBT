@@ -37,8 +37,7 @@ backup/
 filecx/uploads/
 runtime/upload/
 
-# 依赖目录
-mail/vendor/composer/installed.json
+# 依赖目录（installed.json 必须入库：缺失时 composer dump-autoload 会丢弃已装包的 PSR-4 映射）
 
 # 测试文件
 _run_test.php

@@ -42,6 +42,7 @@ define('SYS_KEY', 'MNBT');
 define('CC_Defender', 1); //防CC攻击开关(1为session模式)
 date_default_timezone_set("PRC");
 $date = date("Y-m-d H:i:s");
+require_once dirname(__DIR__) . '/src/Kernel/bootstrap.php'; // 自动加载：MNBT\ PSR-4 + 两棵 vendor 树（R2）
 include_once(SYSTEM_ROOT."function.php");
 $sessionSecure = mnbt_request_is_secure();
 @ini_set('session.use_strict_mode', '1');
