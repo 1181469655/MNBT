@@ -3,8 +3,13 @@
     "description": "梦奈宝塔主机系统 (MNBT)",
     "type": "project",
     "require": {
-        "php": ">=7.4",
+        "php": ">=8.2",
         "phpmailer/phpmailer": "^6.9"
+    },
+    "autoload": {
+        "psr-4": {
+            "MNBT\\": "src/"
+        }
     },
     "config": {
         "vendor-dir": "mail/vendor"
