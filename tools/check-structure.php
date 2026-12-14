@@ -8,6 +8,9 @@
  *
  * 门禁哲学：存量违规按基线快照"只减不增"，新增违规零容忍。
  * 基线文件：tools/structure-baseline.json（入库，PR 不得随意放宽）。
+ * S13/S15/S17/S18（P4-0）：Legacy 行数只减不增；根 update_manifest.json / 可选 deleted.txt
+ * 删除清单校验（格式/保护路径/仓库残留/基线已删除登记，--update-baseline 前同样校验）；
+ * 命名规范与 src/Legacy 仅限 A1/A2/A9 适配目录、旧兼容壳只减不增（见 lib/StructureRules.php）。
  * S21~S24（P2-6）：旧响应助手/旧 gn 参数/字符串码值清零、核心路由元数据与 API 文档 100% 覆盖、
  * 幂等与开放通道关键文件及全新安装 schema 同步、A1 入口冻结边界。
  */
@@ -15,6 +18,9 @@
 if (PHP_SAPI !== 'cli') {
 	exit("仅限 CLI 运行\n");
 }
+
+require_once __DIR__ . '/lib/DeletionManifest.php';
+require_once __DIR__ . '/lib/StructureRules.php';
 
 const ROOT = __DIR__ . '/..';
 const BASELINE = __DIR__ . '/structure-baseline.json';
@@ -162,6 +168,7 @@ function collectStats(): array
 		'physical_api_files' => [],
 		'legacy_files' => [],
 		'legacy_lines' => 0,
+		'compat_files' => [],
 		'view_violations' => [],
 		'installer_db_refs' => 0,
 		'legacy_response_count' => 0,
@@ -186,7 +193,7 @@ function collectStats(): array
 			$stats['legacy_lines'] += $lines;
 		}
 		if (str_starts_with($rel, 'install/')) {
-			$stats['installer_db_refs'] += grepCount($rel, '#\\bclass\\s+DB\\b|new\\s+PDO|#i');
+			$stats['installer_db_refs'] += grepCount($rel, '#\\bclass\\s+DB\\b|new\\s+PDO\\b|new\\s+mysqli\\b|mysqli_connect\\s*\\(#i');
 		}
 		$stats['global_count'] += grepCount($rel, '#global\\s+\\$#');
 		$stats['daddslashes_count'] += grepCount($rel, '#daddslashes\\s*\\(#');
@@ -205,6 +212,8 @@ function collectStats(): array
 			}
 		}
 	}
+	// S18：枚举当前仍存在的旧兼容壳/遗留文件（只减不增）
+	$stats['compat_files'] = StructureRules::compatFiles(ROOT);
 	sort($stats['pinyin_files']);
 	sort($stats['large_files']);
 	sort($stats['big_files']);
@@ -218,6 +227,12 @@ $failures = [];
 $warnings = [];
 $updateBaseline = in_array('--update-baseline', $argv, true);
 $stats = collectStats();
+
+// ---- S15 发布删除清单：格式/安全/仓库残留/基线已删除文件登记（正常检查与 --update-baseline 共用）----
+$prevBaseline = is_file(BASELINE) ? json_decode((string)file_get_contents(BASELINE), true) : null;
+$prevBaselineFiles = is_array($prevBaseline) && is_array($prevBaseline['baseline_files'] ?? null) ? $prevBaseline['baseline_files'] : null;
+$s15Failures = DeletionManifest::check(ROOT, $prevBaselineFiles, array_keys($stats['files']));
+$failures = array_merge($failures, $s15Failures);
 
 // ---- S1 内核层不得反向依赖 ----
 foreach (phpFiles() as $rel) {
@@ -246,19 +261,11 @@ foreach (phpFiles() as $rel) {
 	}
 }
 
-// ---- src/ 命名规范（S17）----
-foreach (phpFiles() as $rel) {
-	if (!str_starts_with($rel, 'src/')) {
-		continue;
-	}
-	$base = basename($rel);
-	if (!preg_match('#^([A-Z][A-Za-z0-9]*|routes|bootstrap)\\.php$#', $base)) {
-		$failures[] = "S17 src/ 文件命名不规范: $rel";
-	}
-	if (preg_match('#(_new|_old|_bak)#i', $rel)) {
-		$failures[] = "S17 禁止 _new/_old/_bak 后缀: $rel";
-	}
-}
+// ---- S17 命名规范：src/ 白名单、全仓禁用 _new/_old/_bak 后缀、禁用拼音/泛名目录 ----
+$failures = array_merge($failures, StructureRules::namingViolations(phpFiles()));
+
+// ---- S18 无新增兼容层：src/Legacy 仅允许 A1/A2/A9 适配目录（兼容壳文件由 compat_files 基线只减不增）----
+$failures = array_merge($failures, StructureRules::legacyLayoutViolations(phpFiles()));
 
 // ---- S11/S12 Legacy 隔离 ----
 foreach (phpFiles() as $rel) {
@@ -402,6 +409,8 @@ $comparisons = [
 	'S2 物理接口文件' => ['physical_api_files'],
 	'S7 >500 行文件' => ['large_files'],
 	'S13 Legacy 文件' => ['legacy_files'],
+	'S13 Legacy 行数' => ['legacy_lines'],
+	'S18 旧兼容/遗留文件' => ['compat_files'],
 	'global $ 计数' => ['global_count'],
 	'daddslashes 计数' => ['daddslashes_count'],
 	'?gn= action 计数' => ['gn_action_count'],
@@ -412,6 +421,11 @@ $comparisons = [
 ];
 
 if ($updateBaseline) {
+	if ($s15Failures !== []) {
+		echo 'FAIL: ' . implode("\nFAIL: ", $s15Failures) . "\n";
+		echo "S15 删除清单校验未通过，拒绝写入基线（请先修复清单）\n";
+		exit(1);
+	}
 	$prev = is_file(BASELINE) ? json_decode(file_get_contents(BASELINE), true) : [];
 	$baseline = ['updated_at' => date('Y-m-d'), 'stats' => []];
 	foreach ($comparisons as $label => [$key]) {
