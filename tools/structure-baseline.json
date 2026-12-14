@@ -430,6 +430,7 @@
         "templates/tdesign/user/sy.php",
         "templates/tdesign/user/webgl.php",
         "tools/check-structure.php",
+        "tools/test-flows.php",
         "tools/test-http.php",
         "user/ajax.php",
         "user/api/file.php",
