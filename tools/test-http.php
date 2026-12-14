@@ -319,6 +319,8 @@ check('FTP/SQL 密码路由', Router::match('PUT', '/v1/user/profile/passwords')
 check('SQL 导入路由', Router::match('POST', '/v1/user/site/import-sql') !== null);
 check('用量刷新路由', Router::match('POST', '/v1/user/site/refresh-usage') !== null);
 check('Gzip 配置路由', Router::match('PUT', '/v1/user/site/gzip') !== null);
+check('部署表单路由', Router::match('GET', '/v1/user/apps/deploy/form') !== null);
+check('执行部署路由', Router::match('POST', '/v1/user/apps/deploy') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(

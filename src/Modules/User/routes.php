@@ -17,6 +17,7 @@ $mnbtUserDatabaseController = new \MNBT\Modules\User\Http\DatabaseController();
 $mnbtUserCrontabController = new \MNBT\Modules\User\Http\CrontabController();
 $mnbtUserSiteController = new \MNBT\Modules\User\Http\SiteController();
 $mnbtUserSiteUsageController = new \MNBT\Modules\User\Http\SiteUsageController();
+$mnbtUserAppDeployController = new \MNBT\Modules\User\Http\AppDeployController();
 
 // 登录/注销不要求登录态（注销本身要能清掉过期 Cookie）
 \MNBT\Http\Router::add('POST', '/v1/user/session', [$mnbtUserSessionController, 'login'], ['scope' => 'user', 'auth' => 'none']);
@@ -84,3 +85,7 @@ $mnbtUserSiteUsageController = new \MNBT\Modules\User\Http\SiteUsageController()
 \MNBT\Http\Router::add('POST', '/v1/user/site/import-sql', [$mnbtUserSiteUsageController, 'importSql'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('POST', '/v1/user/site/refresh-usage', [$mnbtUserSiteUsageController, 'refreshUsage'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('PUT', '/v1/user/site/gzip', [$mnbtUserSiteUsageController, 'gzip'], ['scope' => 'user', 'auth' => 'user']);
+
+// 一键部署
+\MNBT\Http\Router::add('GET', '/v1/user/apps/deploy/form', [$mnbtUserAppDeployController, 'form'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/apps/deploy', [$mnbtUserAppDeployController, 'deploy'], ['scope' => 'user', 'auth' => 'user']);
