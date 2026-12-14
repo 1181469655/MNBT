@@ -227,7 +227,7 @@
 import { ref, reactive, computed, onBeforeUnmount } from 'vue'
 import { MessagePlugin, DialogPlugin } from 'tdesign-vue-next'
 import { postGn } from '@/shared/api/http'
-import { updaterCheck, saveUpdaterConfig } from '@/admin/api/dashboard'
+import { updaterCheck, saveUpdaterConfig, updaterProgress } from '@/admin/api/dashboard'
 
 const boot = window.__TD_BOOT__ || {}
 
@@ -373,7 +373,8 @@ async function poll() {
   if (pollBusy || !upd.visible || upd.terminal) return
   pollBusy = true
   try {
-    const p = await postGn('upprogress', {})
+    const r = await updaterProgress()
+    const p = r && r.ok ? r.data : null
     if (!p || Number(p.has) !== 1) return
     // 后端 progress.json 是权威状态：running=0 才算终态
     if (Array.isArray(p.steps)) upd.steps = p.steps

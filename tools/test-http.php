@@ -139,6 +139,12 @@ check('日志单条删除路由', Router::match('DELETE', '/v1/admin/logs/12') !
 $batchRoute = Router::match('DELETE', '/v1/admin/logs');
 check('日志批量删除路由', $batchRoute !== null && $batchRoute['route']['path'] === '/v1/admin/logs');
 
+// ---- 模块路由：系统更新（P1-5）----
+$upSave = Router::match('POST', '/v1/admin/update/config');
+check('更新配置保存路由', $upSave !== null && $upSave['route']['auth'] === 'admin');
+check('更新检查路由', Router::match('GET', '/v1/admin/update/check') !== null);
+check('更新进度路由', Router::match('GET', '/v1/admin/update/progress') !== null);
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

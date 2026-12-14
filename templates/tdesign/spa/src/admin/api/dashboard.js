@@ -1,4 +1,4 @@
-import { apiGn } from '@/shared/api/http'
+import { apiGn, apiRequest } from '@/shared/api/http'
 
 const S = { silent: true }
 
@@ -19,12 +19,17 @@ export function systemUpdate() {
 
 /** 重新检查更新（跳过服务端缓存，返回 GitHub Release 检查结果原始载荷） */
 export function updaterCheck(force = 1) {
-  return apiGn('upcheck', { force }, { silent: true })
+  return apiRequest('get', '/update/check', { force }, S)
 }
 
 /** 保存更新设置（GitHub / Gitee 仓库 / 下载策略 / 可选 Token） */
 export function saveUpdaterConfig(data) {
-  return apiGn('upset', data)
+  return apiRequest('post', '/update/config', data)
+}
+
+/** 更新进度（只读进度文件，未在更新时返回 has=0） */
+export function updaterProgress() {
+  return apiRequest('get', '/update/progress', {}, S)
 }
 
 /** 系统修复 */
