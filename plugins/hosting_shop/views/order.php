@@ -90,7 +90,6 @@ ob_start();
 
   var form=document.getElementById('orderForm');if(!form)return;
   var msg=document.getElementById('msg'),btn=document.getElementById('submitBtn');
-  function showMsg(text,type){msg.textContent=text;msg.className='ly-msg show '+(type==='success'?'ly-msg-success':'ly-msg-error');}
   // 单选框选中态样式（兼容不支持 :has() 的浏览器）
   function updateChoiceStyles(){
     form.querySelectorAll('.hs-choice').forEach(function(l){l.classList.remove('active');});
@@ -114,9 +113,9 @@ ob_start();
       .then(function(res){
         if(res.html){document.open();document.write(res.html);document.close();}
         else if(res.redirect){window.location.href=res.redirect;}
-        else{showMsg(res.code||'创建订单失败','error');btn.disabled=false;btn.textContent='确认购买';}
+        else{MnbtUiMsg(msg, res.code||'创建订单失败','error');btn.disabled=false;btn.textContent='确认购买';}
       })
-      .catch(function(){showMsg('网络错误，请重试','error');btn.disabled=false;btn.textContent='确认购买';});
+      .catch(function(){MnbtUiMsg(msg, '网络错误，请重试','error');btn.disabled=false;btn.textContent='确认购买';});
   });
 })();
 </script>

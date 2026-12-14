@@ -32,7 +32,6 @@ ob_start();
   var form = document.getElementById('loginForm');
   var msg = document.getElementById('msg');
   var btn = document.getElementById('submitBtn');
-  function showMsg(text, type) { msg.textContent = text; msg.className = 'ly-msg show ' + (type === 'success' ? 'ly-msg-success' : 'ly-msg-error'); }
   form.addEventListener('submit', function (e) {
     e.preventDefault(); btn.disabled = true; btn.textContent = '登录中...'; msg.className = 'ly-msg';
     var body = new URLSearchParams();
@@ -41,10 +40,10 @@ ob_start();
     fetch('<?= user_info_url('account/api/login') ?>', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: body.toString() })
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        if (res.code === 'ok') { showMsg(res.message || '登录成功', 'success'); setTimeout(function(){window.location.href=res.redirect;},300); }
-        else { showMsg(res.code || '登录失败', 'error'); btn.disabled = false; btn.textContent = '登录'; }
+        if (res.code === 'ok') { MnbtUiMsg(msg, res.message || '登录成功', 'success'); setTimeout(function(){window.location.href=res.redirect;},300); }
+        else { MnbtUiMsg(msg, res.code || '登录失败', 'error'); btn.disabled = false; btn.textContent = '登录'; }
       })
-      .catch(function () { showMsg('网络错误，请重试', 'error'); btn.disabled = false; btn.textContent = '登录'; });
+      .catch(function () { MnbtUiMsg(msg, '网络错误，请重试', 'error'); btn.disabled = false; btn.textContent = '登录'; });
   });
 })();
 </script>

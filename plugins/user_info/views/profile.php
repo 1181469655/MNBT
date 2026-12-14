@@ -36,7 +36,6 @@ ob_start();
   var form = document.getElementById('profileForm');
   var msg = document.getElementById('msg');
   var btn = document.getElementById('submitBtn');
-  function showMsg(text, type) { msg.textContent = text; msg.className = 'ly-msg show ' + (type === 'success' ? 'ly-msg-success' : 'ly-msg-error'); }
   form.addEventListener('submit', function (e) {
     e.preventDefault(); btn.disabled = true; btn.textContent = '保存中...'; msg.className = 'ly-msg';
     var body = new URLSearchParams();
@@ -45,10 +44,10 @@ ob_start();
     fetch('<?= user_info_url('account/api/update_profile') ?>', { method: 'POST', headers: {'Content-Type':'application/x-www-form-urlencoded'}, body: body.toString() })
       .then(function (r) { return r.json(); })
       .then(function (res) {
-        showMsg(res.code === 'ok' ? (res.message || '保存成功') : (res.code || '操作失败'), res.code === 'ok' ? 'success' : 'error');
+        MnbtUiMsg(msg, res.code === 'ok' ? (res.message || '保存成功') : (res.code || '操作失败'), res.code === 'ok' ? 'success' : 'error');
         btn.disabled = false; btn.textContent = '保存';
       })
-      .catch(function () { showMsg('网络错误，请重试', 'error'); btn.disabled = false; btn.textContent = '保存'; });
+      .catch(function () { MnbtUiMsg(msg, '网络错误，请重试', 'error'); btn.disabled = false; btn.textContent = '保存'; });
   });
 })();
 </script>

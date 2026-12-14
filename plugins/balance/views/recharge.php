@@ -55,7 +55,6 @@ ob_start();
   if (!form) return;
   var msg = document.getElementById('msg');
   var btn = document.getElementById('submitBtn');
-  function showMsg(text, type) { msg.textContent = text; msg.className = 'ly-msg show ' + (type === 'success' ? 'ly-msg-success' : 'ly-msg-error'); }
   document.querySelectorAll('.ly-quick-btns button').forEach(function(b){b.addEventListener('click',function(){document.getElementById('amount').value=b.getAttribute('data-v');});});
   form.addEventListener('submit', function(e){
     e.preventDefault(); btn.disabled = true; btn.textContent = '正在创建订单...'; msg.className = 'ly-msg';
@@ -67,9 +66,9 @@ ob_start();
       .then(function(r){return r.json();})
       .then(function(res){
         if (res.html) { document.open(); document.write(res.html); document.close(); }
-        else { showMsg(res.code || '创建订单失败', 'error'); btn.disabled = false; btn.textContent = '立即充值'; }
+        else { MnbtUiMsg(msg, res.code || '创建订单失败', 'error'); btn.disabled = false; btn.textContent = '立即充值'; }
       })
-      .catch(function(){showMsg('网络错误，请重试','error');btn.disabled=false;btn.textContent='立即充值';});
+      .catch(function(){MnbtUiMsg(msg, '网络错误，请重试','error');btn.disabled=false;btn.textContent='立即充值';});
   });
 })();
 </script>

@@ -194,10 +194,13 @@ function collectStats(): array
 		if (str_starts_with($rel, 'install/')) {
 			$stats['installer_db_refs'] += grepCount($rel, '#\\bclass\\s+DB\\b|new\\s+PDO\\b|new\\s+mysqli\\b|mysqli_connect\\s*\\(#i');
 		}
-		$stats['global_count'] += grepCount($rel, '#global\\s+\\$#');
-		$stats['daddslashes_count'] += grepCount($rel, '#daddslashes\\s*\\(#');
-		$stats['gn_action_count'] += grepCount($rel, '#\\$_GET\\[[\'"]gn[\'"]\\]|\\$egn\\b#');
-		$stats['concat_sql_count'] += grepCount($rel, '#["\'](SELECT|INSERT|UPDATE|DELETE)[^"\']*\\$[A-Za-z_]#i');
+		// tools/ 是开发脚本（扫描规则自身就含统计用模式串），不计入运行时存量指标
+		if (!str_starts_with($rel, 'tools/')) {
+			$stats['global_count'] += grepCount($rel, '#global\\s+\\$#');
+			$stats['daddslashes_count'] += grepCount($rel, '#daddslashes\\s*\\(#');
+			$stats['gn_action_count'] += grepCount($rel, '#\\$_GET\\[[\'"]gn[\'"]\\]|\\$egn\\b#');
+			$stats['concat_sql_count'] += grepCount($rel, '#["\'](SELECT|INSERT|UPDATE|DELETE)[^"\']*\\$[A-Za-z_]#i');
+		}
 		if (str_starts_with($rel, 'src/Modules/')) {
 			$stats['legacy_response_count'] += grepCount($rel, '#\b(?:json_exit_success|json_exit_error|json_exit|mnbt_json_encode)\s*\(|exit\s*\(\s*json_encode\s*\(#');
 		}

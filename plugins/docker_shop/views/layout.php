@@ -41,6 +41,7 @@ $base = function_exists('mnbt_home_base') ? mnbt_home_base() : '';
 
 <div class="ly-page-wide"><?= $content ?></div>
 
+<script src="<?= mnbt_asset_url('js/mnbt-ui-msg.js') ?>"></script>
 <script src="<?= mnbt_asset_url('layui/layui.js') ?>"></script>
 </body>
 </html>

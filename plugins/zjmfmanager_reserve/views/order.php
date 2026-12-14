@@ -77,10 +77,6 @@ ob_start();
   var msg = document.getElementById('zjf-msg');
   var btn = document.getElementById('zjf-submit');
 
-  function showMsg(text, success) {
-    msg.textContent = text;
-    msg.className = 'zj-msg ' + (success ? 'zj-msg-success' : 'zj-msg-error');
-  }
   function checkFirst(name) {
     var list = form.querySelectorAll('input[name="' + name + '"]');
     if (list.length && !form.querySelector('input[name="' + name + '"]:checked')) {
@@ -123,12 +119,12 @@ ob_start();
         document.write(res.html);
         document.close();
       } else {
-        showMsg(res.code || '创建订单失败', false);
+        MnbtUiMsg(msg, res.code || '创建订单失败', false, 'zj-msg', 'zj-msg-show');
         btn.disabled = false;
         btn.textContent = '确认购买';
       }
     }).catch(function () {
-      showMsg('网络错误，请重试', false);
+      MnbtUiMsg(msg, '网络错误，请重试', false, 'zj-msg', 'zj-msg-show');
       btn.disabled = false;
       btn.textContent = '确认购买';
     });

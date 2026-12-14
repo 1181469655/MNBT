@@ -40,5 +40,6 @@ $content = $content ?? '';
   </div>
 </div>
 
+<script src="<?= mnbt_asset_url('js/mnbt-ui-msg.js') ?>"></script>
 </body>
 </html>
