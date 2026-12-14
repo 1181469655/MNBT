@@ -9,6 +9,7 @@ if (!defined('IN_CRONLITE')) {
 	exit('Access Denied');
 }
 
+require_once __DIR__ . '/Auth/routes.php';
 require_once __DIR__ . '/Ops/routes.php';
 require_once __DIR__ . '/Order/routes.php';
 require_once __DIR__ . '/Plugin/routes.php';

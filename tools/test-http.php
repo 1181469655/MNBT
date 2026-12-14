@@ -172,6 +172,12 @@ check('邮箱设置路由', Router::match('POST', '/v1/admin/settings/mail') !==
 check('监控设置路由', Router::match('POST', '/v1/admin/settings/monitor') !== null);
 check('主题切换路由', Router::match('POST', '/v1/admin/settings/theme') !== null);
 
+// ---- 模块路由：管理端登录态（P1-5）----
+$loginRoute = Router::match('POST', '/v1/admin/session');
+check('登录路由免登录', $loginRoute !== null && $loginRoute['route']['auth'] === 'none');
+$logoutRoute = Router::match('DELETE', '/v1/admin/session');
+check('注销路由', $logoutRoute !== null && $logoutRoute['route']['method'] === 'DELETE');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

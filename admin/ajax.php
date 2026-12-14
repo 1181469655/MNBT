@@ -8,7 +8,6 @@ $egn=$_POST['gn'];
 if (function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('admin', $egn)) {
 	return;
 }
-require_once './api/login.php';
 require_once './api/repair.php';
 require_once './api/bt.php';
 require_once './api/node.php';

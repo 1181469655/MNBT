@@ -1,9 +1,11 @@
-import { apiGn } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
+/** 登录（验证码载荷：内置 {captchaVerification} / 插件 {captchaToken}） */
 export function login(user, pass, captcha = {}) {
-  return apiGn('login', { user, pass, code: '', ...captcha })
+  return apiRequest('post', '/session', { user, pass, code: '', ...captcha })
 }
 
+/** 注销 */
 export function logout() {
-  return apiGn('login', { logout: 'tclogin' }, { silent: true })
+  return apiRequest('delete', '/session', {}, { silent: true })
 }
