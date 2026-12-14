@@ -1,11 +1,6 @@
 <?php
 @header('Content-Type: text/html; charset=UTF-8');
-if (defined('ROOT')) {
-	include ROOT . 'cf_up.php';
-} else {
-	include dirname(__DIR__, 3) . '/cf_up.php';
-}
-if (!empty($mn_conf['xf']['qk']) && (!isset($islogin) || (int)$islogin !== 0)) {
+if (!empty(\MNBT\Support\SiteConfig::get('xf.qk')) && (!isset($islogin) || (int)$islogin !== 0)) {
 	exit('由于更新后必须进行一次系统修复，暂时无法使用这功能！修复方法：进入管理后台->点击右上角系统管理员->点击系统修复->选择要修复的功能->点击确认修复即可！');
 }
 ?>

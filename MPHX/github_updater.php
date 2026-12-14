@@ -3,7 +3,7 @@ if (!defined('IN_CRONLITE')) exit();
 /**
  * 系统更新：从 GitHub Release 拉包覆盖更新（V1.85 起替代自建更新服务器 check.php）
  *
- * 为什么这样写：更新包来自站外，配置文件 cf_up.php 里又能改仓库与镜像地址，
+ * 为什么这样写：更新包来自站外，站点配置 config.php 的 $mn_conf 里又能改仓库与镜像地址，
  * 所以这里内置域名白名单 + 解析后 IP 校验，防止配置被人改成内网地址形成 SSRF。
  * 只定义函数，不产生任何输出。
  */
@@ -127,18 +127,13 @@ function mnbt_updater_progress_write_raw($data)
 	@rename($tmp, $p);
 }
 
-/** 读 cf_up.php 的 $mn_conf（页面已 include 时直接复用，避免重复读文件） */
+/** 读 config.php 的 $mn_conf（统一走 SiteConfig，页面已加载时直接复用内存值） */
 function mnbt_updater_read_conf()
 {
-	if (isset($GLOBALS['mn_conf']) && is_array($GLOBALS['mn_conf'])) {
-		return $GLOBALS['mn_conf'];
+	if (!class_exists(\MNBT\Support\SiteConfig::class)) {
+		require_once dirname(__DIR__) . '/src/Support/SiteConfig.php';
 	}
-	$mn_conf = [];
-	$cf = mnbt_updater_root() . 'cf_up.php';
-	if (is_file($cf)) {
-		include $cf;
-	}
-	return is_array($mn_conf) ? $mn_conf : [];
+	return \MNBT\Support\SiteConfig::all();
 }
 
 /** owner/repo 规范化，兼容带 github/gitee 完整地址的输入，非法返回空串 */
@@ -221,7 +216,7 @@ function mnbt_updater_sources($cfg)
 }
 
 /**
- * 回写 cf_up.php 的 update 段，其余键原样保留（参照 admin/api/repair.php 的 ary_asd 写法）
+ * 回写 config.php 的 $mn_conf.update 段，其余键原样保留（统一走 SiteConfig 安全序列化）
  * @param string|null $token  null 表示保持原值不变
  * @param string|null $policy null 表示保持原值不变
  */
@@ -262,13 +257,14 @@ function mnbt_updater_save_config($repo, $gitee_repo, $token = null, $policy = n
 	// 镜像前缀机制已移除，彻底丢弃旧的 mirrors 键
 	unset($mn_conf['update']['mirrors']);
 
-	$kr_sxy = ary_asd($mn_conf);
-	if ($kr_sxy === '') return ['ok' => 0, 'error' => '配置数据为空，已取消写入'];
-	$cf = mnbt_updater_root() . 'cf_up.php';
-	if (is_file($cf) && !is_writable($cf)) return ['ok' => 0, 'error' => 'cf_up.php 不可写，请检查文件权限'];
-	$wr = @file_put_contents($cf, '<?php $mn_conf=array(' . $kr_sxy . ');?>');
-	if ($wr === false) return ['ok' => 0, 'error' => '配置文件写入失败'];
-	$GLOBALS['mn_conf'] = $mn_conf;
+	if ($mn_conf === []) return ['ok' => 0, 'error' => '配置数据为空，已取消写入'];
+	if (!class_exists(\MNBT\Support\SiteConfig::class)) {
+		require_once dirname(__DIR__) . '/src/Support/SiteConfig.php';
+	}
+	$err = null;
+	if (!\MNBT\Support\SiteConfig::save($mn_conf, $err)) {
+		return ['ok' => 0, 'error' => $err !== null && $err !== '' ? $err : '配置文件写入失败'];
+	}
 	return ['ok' => 1, 'error' => ''];
 }
 
@@ -871,9 +867,9 @@ function mnbt_updater_zip_strip($names)
 /** 剥掉顶层目录后是否还是一个站点根 */
 function mnbt_updater_zip_looks_like_site($names, $strip)
 {
-	// 标记集合（任一命中即视为站点根）：后四个是历史版本的标记，src/Kernel/bootstrap.php
+	// 标记集合（任一命中即视为站点根）：前三个是历史版本的标记，src/Kernel/bootstrap.php
 	// 是结构迁移（PRD §4.8.4）后的新内核标记——旧更新器遇到新结构包不会被拒绝
-	$need = ['MPHX/function.php', 'admin/ajax.php', 'index.php', 'cf_up.php', 'src/Kernel/bootstrap.php'];
+	$need = ['MPHX/function.php', 'admin/ajax.php', 'index.php', 'src/Kernel/bootstrap.php'];
 	$len = strlen($strip);
 	foreach ($names as $name) {
 		if ($strip !== '' && strncmp($name, $strip, $len) !== 0) continue;
@@ -970,13 +966,14 @@ function mnbt_updater_extract($file, $root, $strip, &$err)
 
 /**
  * 永不被更新包写入的本地路径（安装时就生成、只属于这台站点的东西）。
+ * config.php 含数据库配置、$mnbt_secret_key 与站点配置 $mn_conf（原 cf_up.php 已并入）。
  * 解压阶段直接跳过这些条目——早先是"先覆盖再还原"，一旦被 FPM 硬杀/502/磁盘满打断在中途，
  * 站点上留下的就是打包人自己的 config.php：数据库配置错还是小事，$mnbt_secret_key 换成别人的
  * 等于把库里全部 enc1: 密文判死刑，且现场无法恢复。
  */
 function mnbt_updater_local_keep()
 {
-	return ['config.php', 'cf_up.php', 'runtime/bt_cookie',
+	return ['config.php', 'runtime/bt_cookie',
 		'templates/active_user_theme', 'templates/active_admin_theme', 'templates/active_docker_theme'];
 }
 

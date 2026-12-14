@@ -97,7 +97,7 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │
 ├── jk.php                    # 域名/文件监控
 ├── jk_monitor.php            # 监控计划任务执行脚本（URL检测/资源阈值/到期提醒）
-├── config.php                # 数据库配置文件（仅安装生成，不入库）
+├── config.php                # 数据库与站点配置文件（$dbconfig、$mnbt_secret_key、$mn_conf；仅安装生成，不入库）
 ├── composer.json             # Composer（vendor-dir: mail/vendor）
 ├── mail/                     # PHPMailer 6.x 邮件库
 ├── assets/                   # 静态页面资源（xy.html 用户协议页）

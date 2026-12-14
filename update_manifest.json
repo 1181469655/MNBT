@@ -10,6 +10,7 @@
         "_router.php",
         "xy.html",
         "config.bak.php",
-        "update_forbidden_scan.sql"
+        "update_forbidden_scan.sql",
+        "cf_up.php"
     ]
 }

@@ -1,11 +1,6 @@
 <?php
 @header('Content-Type: text/html; charset=UTF-8');
-if (defined('ROOT')) {
-	include ROOT . 'cf_up.php';
-} else {
-	include dirname(__DIR__, 3) . '/cf_up.php';
-}
-if (!empty($mn_conf['xf']['qk'])) {
+if (!empty(\MNBT\Support\SiteConfig::get('xf.qk'))) {
 	exit('由于更新后必须进行一次系统修复，暂时无法使用本系统！请联系管理员前往后台使用修复功能！');
 }
 ?>

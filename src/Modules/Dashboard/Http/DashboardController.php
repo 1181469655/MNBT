@@ -4,6 +4,7 @@ namespace MNBT\Modules\Dashboard\Http;
 
 use MNBT\Http\Request;
 use MNBT\Http\Response;
+use MNBT\Support\SiteConfig;
 
 /**
  * 管理端仪表盘数据（R7：原 admin/api/gg.php 的 system_info 与 gglist）
@@ -24,13 +25,9 @@ final class DashboardController
 	/** GET /v1/admin/dashboard/ads 远端公告列表 */
 	public function ads(array $params, array $ctx): Response
 	{
-		$mn_conf = [];
-		$confFile = ROOT . 'cf_up.php';
-		if (is_file($confFile)) {
-			include $confFile;
-		}
-		$url = ($mn_conf['aet'] ?? 'http') . '://' . ($mn_conf['url'] ?? '') . ':'
-			. ($mn_conf['port'] ?? '') . '/' . ($mn_conf['install_wj'] ?? '') . '/guanggao.php';
+		$mnConf = SiteConfig::all();
+		$url = ($mnConf['aet'] ?? 'http') . '://' . ($mnConf['url'] ?? '') . ':'
+			. ($mnConf['port'] ?? '') . '/' . ($mnConf['install_wj'] ?? '') . '/guanggao.php';
 		$result = send_post($url, []);
 		if ($result === false) {
 			$result = '';

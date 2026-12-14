@@ -3,8 +3,10 @@
 namespace MNBT\Modules\Ops\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
 use MNBT\Http\Response;
+use MNBT\Support\SiteConfig;
 
 /**
  * 系统修复（R7：原 admin/api/repair.php 的 egn=xtxf）
@@ -12,7 +14,7 @@ use MNBT\Http\Response;
  * 响应统一走 MNBT\Http\Response 包络（R13/P2-2），修复语义保持不变：
  *  - xx=[1] 重新对齐节点下的站点/FTP/数据库 ID
  *  - xx=[3] 清理历史遗留文件
- *  - xe 与 cf_up.php 的 xf.gne 匹配时清掉一次性修复标记
+ *  - xe 与 config.php 中 $mn_conf 的 xf.gne 匹配时清掉一次性修复标记
  */
 final class RepairController
 {
@@ -34,13 +36,13 @@ final class RepairController
 		}
 
 		// 程序配置文件修改：xe 是旧版一次性修复标记，命中后把 xf.qk 归零
-		$confFile = ROOT . 'cf_up.php';
-		if (is_file($confFile)) {
-			// cf_up.php 用 $mn_conf 作变量名，include 后在本方法作用域内可见
-			include $confFile;
-			if (isset($mn_conf['xf']['gne']) && (string)$request->input('xe', '') === (string)$mn_conf['xf']['gne']) {
-				$mn_conf['xf']['qk'] = 0;
-				file_put_contents($confFile, '<?php $mn_conf=array(' . ary_asd($mn_conf) . ');?>');
+		$mnConf = SiteConfig::all();
+		$xe = (string)$request->input('xe', '');
+		if (isset($mnConf['xf']['gne']) && $xe === (string)$mnConf['xf']['gne']) {
+			$mnConf['xf']['qk'] = 0;
+			$err = null;
+			if (!SiteConfig::save($mnConf, $err)) {
+				return Response::fail(ErrorCode::SERVER_ERROR, '保存修复标记失败：' . ($err ?? '未知错误'));
 			}
 		}
 

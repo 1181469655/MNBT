@@ -9,8 +9,7 @@
  * 2022©梦奈
  */
 include("./MPHX/common.php");
-include("./cf_up.php");
-if($mn_conf['xf']['qk'])
+if(\MNBT\Support\SiteConfig::get('xf.qk', 0))
 {
     exit('由于更新后必须进行一次系统修复，暂时无法使用这功能！');
 }
