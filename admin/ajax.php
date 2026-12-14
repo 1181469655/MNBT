@@ -1,5 +1,5 @@
 <?php
-include("../MPHX/common.php");
+require_once("../MPHX/common.php");
 @header('Content-Type: text/html; charset=UTF-8');
 mnbt_csrf_validate_request();
 $egn=$_POST['gn'];
@@ -8,7 +8,6 @@ $egn=$_POST['gn'];
 if (function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('admin', $egn)) {
 	return;
 }
-require_once './api/node.php';
-// ym.php 已删除：域名管理 AJAX 已迁移至 domain_shop 插件（p_domain_*）
+// 系统级 AJAX 已全部迁入 /v1 模块路由（src/Modules/*/routes.php），此处仅保留兜底
 json_exit('系统指令不存在！');
 ?>

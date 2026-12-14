@@ -241,6 +241,33 @@ $programExport = Router::match('POST', '/v1/admin/programs/export');
 check('程序导出路由优先于新增', $programExport !== null && $programExport['route']['path'] === '/v1/admin/programs/export');
 check('程序导入路由', Router::match('POST', '/v1/admin/programs/import') !== null);
 
+// ---- 模块路由：节点代理（P1-5）----
+check('节点列表路由', Router::match('GET', '/v1/admin/nodes') !== null);
+check('节点新增路由', Router::match('POST', '/v1/admin/nodes') !== null);
+$nodeDel = Router::match('DELETE', '/v1/admin/nodes/4');
+check('节点删除路由', $nodeDel !== null && $nodeDel['params']['id'] === '4');
+$nodeStats = Router::match('GET', '/v1/admin/nodes/stats');
+check('节点统计路由优先于通配', $nodeStats !== null && $nodeStats['route']['path'] === '/v1/admin/nodes/stats');
+$nodeScans = Router::match('DELETE', '/v1/admin/nodes/scans');
+check('节点扫描清理路由优先于删除节点', $nodeScans !== null && $nodeScans['route']['path'] === '/v1/admin/nodes/scans');
+check('节点任务路由', Router::match('GET', '/v1/admin/nodes/tasks') !== null);
+check('节点扫描记录路由', Router::match('GET', '/v1/admin/nodes/scans') !== null);
+check('节点命中记录路由', Router::match('GET', '/v1/admin/nodes/scan-matches') !== null);
+check('节点关键字路由', Router::match('GET', '/v1/admin/nodes/keywords') !== null);
+check('节点扫描配置路由', Router::match('PUT', '/v1/admin/nodes/scan-config') !== null);
+$nodePing = Router::match('POST', '/v1/admin/nodes/4/ping');
+check('节点 Ping 路由', $nodePing !== null && $nodePing['params']['id'] === '4');
+check('节点配置路由', Router::match('GET', '/v1/admin/nodes/4/config') !== null);
+check('节点状态路由', Router::match('POST', '/v1/admin/nodes/4/status') !== null);
+check('节点扫描下发路由', Router::match('POST', '/v1/admin/nodes/4/scan') !== null);
+check('节点日志列表路由', Router::match('GET', '/v1/admin/nodes/logs') !== null);
+check('节点日志内容路由', Router::match('GET', '/v1/admin/nodes/logs/content') !== null);
+check('节点日志清空路由', Router::match('DELETE', '/v1/admin/nodes/logs') !== null);
+check('节点日志级别读取路由', Router::match('GET', '/v1/admin/nodes/log-level') !== null);
+check('节点日志级别设置路由', Router::match('PUT', '/v1/admin/nodes/log-level') !== null);
+check('节点日志统计路由', Router::match('GET', '/v1/admin/nodes/log-stats') !== null);
+check('站点统计重置路由', Router::match('POST', '/v1/admin/nodes/site-stats/reset') !== null);
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],
