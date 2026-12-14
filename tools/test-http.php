@@ -145,6 +145,13 @@ check('更新配置保存路由', $upSave !== null && $upSave['route']['auth'] =
 check('更新检查路由', Router::match('GET', '/v1/admin/update/check') !== null);
 check('更新进度路由', Router::match('GET', '/v1/admin/update/progress') !== null);
 
+// ---- 模块路由：订单（P1-5）----
+check('订单列表路由', Router::match('GET', '/v1/admin/orders') !== null);
+$orderDel = Router::match('DELETE', '/v1/admin/orders/12');
+check('订单单条删除路由', $orderDel !== null && $orderDel['params']['id'] === '12');
+$orderBatch = Router::match('DELETE', '/v1/admin/orders');
+check('订单批量删除路由', $orderBatch !== null && $orderBatch['route']['path'] === '/v1/admin/orders');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

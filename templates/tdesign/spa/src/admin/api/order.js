@@ -1,18 +1,19 @@
-import { apiGn } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
 const S = { silent: true }
+const BASE = '/orders'
 
 /** 订单列表 */
 export function listOrder(params) {
-  return apiGn('listdd', params, S)
+  return apiRequest('get', BASE, params, S)
 }
 
 /** 删除订单 */
 export function deleteOrder(id) {
-  return apiGn('ddsc', { id })
+  return apiRequest('delete', `${BASE}/${encodeURIComponent(id)}`, {}, S)
 }
 
 /** 批量删除订单 */
 export function deleteOrderBatch(idsz) {
-  return apiGn('ddscxz', { idsz })
+  return apiRequest('delete', BASE, { idsz })
 }

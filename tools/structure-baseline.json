@@ -4,7 +4,6 @@
         "pinyin_files": [
             "admin/add.php",
             "admin/api/cx.php",
-            "admin/api/dd.php",
             "admin/api/gg.php",
             "admin/api/setting.php",
             "admin/api/zj.php",
@@ -40,7 +39,6 @@
         "physical_api_files": [
             "admin/api/bt.php",
             "admin/api/cx.php",
-            "admin/api/dd.php",
             "admin/api/docker.php",
             "admin/api/gg.php",
             "admin/api/login.php",
@@ -97,8 +95,8 @@
         "legacy_files": [],
         "global_count": 342,
         "daddslashes_count": 180,
-        "gn_action_count": 193,
-        "concat_sql_count": 54,
+        "gn_action_count": 190,
+        "concat_sql_count": 53,
         "view_violations": {
             "app_plugins/qmzl_domain/views/index.php": 2,
             "app_plugins/qmzl_domain/views/templates.php": 2,
@@ -136,7 +134,6 @@
         "admin/ajax.php",
         "admin/api/bt.php",
         "admin/api/cx.php",
-        "admin/api/dd.php",
         "admin/api/docker.php",
         "admin/api/gg.php",
         "admin/api/login.php",
@@ -360,6 +357,8 @@
         "src/Kernel/bootstrap.php",
         "src/Modules/Ops/Http/LogController.php",
         "src/Modules/Ops/routes.php",
+        "src/Modules/Order/Http/OrderController.php",
+        "src/Modules/Order/routes.php",
         "src/Modules/Updater/Http/UpdaterController.php",
         "src/Modules/Updater/routes.php",
         "src/Modules/routes.php",
