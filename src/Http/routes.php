@@ -10,6 +10,7 @@ if (!defined('IN_CRONLITE')) {
 }
 
 // 验证码：公开端点，无登录态，按 IP 限频；协议由第三方组件消费，保持原形状
+// 注：response 为 json 仅表示沿用 Router 的字符串/数组不包络语义，该端点不走统一包络
 $mnbtCaptchaRoute = static function (array $params, array $ctx): bool {
 	$request = $ctx['request'] ?? \MNBT\Http\Request::current();
 	$payload = \MNBT\Support\Captcha::handle($request);
@@ -20,5 +21,17 @@ $mnbtCaptchaRoute = static function (array $params, array $ctx): bool {
 	return true;
 };
 
-\MNBT\Http\Router::add('GET', '/v1/public/captcha', $mnbtCaptchaRoute, ['scope' => 'public', 'csrf_exempt' => true, 'priority' => 5]);
-\MNBT\Http\Router::add('POST', '/v1/public/captcha', $mnbtCaptchaRoute, ['scope' => 'public', 'csrf_exempt' => true, 'priority' => 5]);
+\MNBT\Http\Router::add('GET', '/v1/public/captcha', $mnbtCaptchaRoute, [
+	'scope' => 'public',
+	'csrf_exempt' => true,
+	'priority' => 5,
+	'summary' => '行为验证码（第三方组件协议，保持原形状）',
+	'tags' => ['public', 'captcha'],
+]);
+\MNBT\Http\Router::add('POST', '/v1/public/captcha', $mnbtCaptchaRoute, [
+	'scope' => 'public',
+	'csrf_exempt' => true,
+	'priority' => 5,
+	'summary' => '行为验证码（第三方组件协议，保持原形状）',
+	'tags' => ['public', 'captcha'],
+]);

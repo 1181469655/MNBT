@@ -35,6 +35,16 @@ final class Response
 		return new self($code, $message ?? ErrorCode::defaultMessage($code), $data);
 	}
 
+	/**
+	 * 参数校验失败快捷构造：字段级错误放在 data.errors（PRD §4.6.3）。
+	 *
+	 * @param array<string,mixed>|array<int,mixed> $errors
+	 */
+	public static function validation(array $errors, ?string $message = null, int $code = ErrorCode::VALIDATION_FAILED): self
+	{
+		return new self($code, $message ?? ErrorCode::defaultMessage($code), ['errors' => $errors]);
+	}
+
 	public function code(): int
 	{
 		return $this->code;
