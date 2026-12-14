@@ -70,6 +70,87 @@ function grepCount(string $rel, string $pattern): int
 	return count(matchingLines($rel, $pattern));
 }
 
+/** S4：解析 require/include 目标表达式为仓库相对路径（支持 ROOT/SYSTEM_ROOT/__DIR__/dirname 与相对路径） */
+function s4ResolveTarget(string $rel, string $expr): string
+{
+	$fileDir = str_replace('\\', '/', dirname($rel));
+	$up = static function (string $dir, int $levels): string {
+		$dir = str_replace('\\', '/', dirname($dir, max(1, $levels)));
+		return ($dir === '.' || $dir === '/' || $dir === '\\') ? '' : $dir;
+	};
+	$expr = trim($expr);
+	$expr = preg_replace_callback('#dirname\s*\(\s*__DIR__\s*(?:,\s*(\d+)\s*)?\)#', static function ($m) use ($fileDir, $up) {
+		return "'" . $up($fileDir, (int)($m[1] ?? 1)) . "'";
+	}, $expr);
+	$expr = preg_replace('#dirname\s*\(\s*__FILE__\s*\)#', "'" . $fileDir . "'", $expr);
+	$expr = str_replace(['__DIR__', '__FILE__'], ["'$fileDir'", "'$rel'"], $expr);
+	$expr = preg_replace('#\bSYSTEM_ROOT\b#', "'__MPHX__/'", $expr);
+	$expr = preg_replace('#\bROOT\b#', "'__ROOT__/'", $expr);
+	// 仅提取字符串字面量拼接结果，忽略拼接符与变量（变量 include 不误报）
+	preg_match_all('/[\'"]([^\'"]*)[\'"]/', $expr, $lm);
+	$expr = implode('', $lm[1]);
+	$expr = str_replace(['__ROOT__/', '__MPHX__/'], ['', 'MPHX/'], $expr);
+	$expr = str_replace('\\', '/', trim($expr));
+	if (!preg_match('#^(?:src/|MPHX/|templates/|app_plugins/|admin/|user/|docker/)#', $expr)
+		&& (str_starts_with($expr, '../') || str_starts_with($expr, './'))
+	) {
+		$expr = $fileDir . '/' . $expr;
+	}
+	$isAbs = str_starts_with($expr, '/');
+	$segments = [];
+	foreach (explode('/', $expr) as $seg) {
+		if ($seg === '' || $seg === '.') continue;
+		if ($seg === '..') {
+			if ($segments !== [] && end($segments) !== '..') array_pop($segments);
+			elseif (!$isAbs) $segments[] = '..';
+			continue;
+		}
+		$segments[] = $seg;
+	}
+	return ltrim(implode('/', $segments), '/');
+}
+
+/**
+ * S4 扫描 src/Modules 下所有 PHP 文件中的 require/include：
+ * 禁止引用旧页面目录 admin/、user/、docker/，禁止从 src/Modules/<Own>/ 跨模块引用 src/Modules/<Other>/。
+ * 跳过注释行与变量 include；SYSTEM_ROOT 内核函数库、MPHX/ 内核桥接与 src/Modules/routes.php 聚合入口不误报。
+ */
+function s4ModuleViolations(): array
+{
+	// P3-4 过渡白名单：P3-4 将 user/fn.php 迁移为 src/Modules/Provisioning/Support/FormBuilder.php
+	// 并移除 AppDeployController 的 require_once ROOT . 'user/fn.php' 后，删除本白名单条目。
+	$transitionalAllow = ['src/Modules/User/Http/AppDeployController.php' => ["require_once ROOT . 'user/fn.php';"]];
+	$violations = [];
+	foreach (phpFiles() as $rel) {
+		if (!str_starts_with($rel, 'src/Modules/')) continue;
+		$own = preg_match('#^src/Modules/([^/]+)/#', $rel, $m) ? $m[1] : '';
+		foreach (file(ROOT . '/' . $rel) ?: [] as $i => $line) {
+			$t = ltrim($line);
+			if ($t === '' || $t[0] === '*' || $t[0] === '#' || str_starts_with($t, '//')) continue;
+			if (!preg_match_all('#\b(require|include)(_once)?\b\s*(\(?)([^;]*)#', $line, $matches, PREG_SET_ORDER)) continue;
+			foreach ($matches as $hit) {
+				$target = trim($hit[4]);
+				if ($hit[3] === '(' && str_ends_with($target, ')')) $target = rtrim(substr($target, 0, -1), " \t");
+				if ($target === '') continue;
+				$resolved = s4ResolveTarget($rel, $target);
+				$reasons = [];
+				if (preg_match('#[\'"](?:\.\./|/)*(?:admin|user|docker)/#', $target)
+					|| preg_match('#^(?:admin|user|docker)/#', $resolved)
+				) {
+					$reasons[] = '旧页面目录';
+				}
+				if ($own !== '' && preg_match('#^src/Modules/([^/]+)/#', $resolved, $tm) && $tm[1] !== $own) {
+					$reasons[] = '跨模块引用 ' . $tm[1];
+				}
+				if ($reasons === []) continue;
+				if (isset($transitionalAllow[$rel]) && in_array(trim($line), $transitionalAllow[$rel], true)) continue;
+				$violations[] = 'S4 src/Modules 跨目录 require: ' . $rel . ':' . ($i + 1) . '（' . implode('、', $reasons) . '）';
+			}
+		}
+	}
+	return $violations;
+}
+
 /** 采集当前全仓统计 */
 function collectStats(): array
 {
@@ -150,6 +231,11 @@ foreach (phpFiles() as $rel) {
 			$failures[] = "S1 内核层反向依赖: $rel ($hits 处)";
 		}
 	}
+}
+
+// ---- S4 模块不得跨目录 require（不得引用旧页面目录，也不得跨模块引用）----
+foreach (s4ModuleViolations() as $violation) {
+	$failures[] = $violation;
 }
 
 // ---- S5 src/ 新代码禁止 global / daddslashes / 拼接 SQL ----
