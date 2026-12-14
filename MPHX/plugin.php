@@ -19,9 +19,8 @@ $GLOBALS['mnbt_plugin_settings_tabs'] = [];
 $GLOBALS['mnbt_plugin_meta'] = [];
 $GLOBALS['mnbt_plugin_current'] = null;
 $GLOBALS['mnbt_plugin_booted'] = false;
-// 首页接管与通用路由（V1.81 P2）
+// 首页接管与通用路由（V1.81 P2）；路由注册表已迁至 MNBT\Http\Router（R5）
 $GLOBALS['mnbt_plugin_home_handlers'] = [];
-$GLOBALS['mnbt_plugin_routes'] = [];
 // 支付插件注册表（V1.81 P3）
 $GLOBALS['mnbt_plugin_payments'] = [];
 
@@ -1157,31 +1156,12 @@ function mnbt_plugins_boot()
  */
 function mnbt_plugin_request_info()
 {
-	$scriptName = isset($_SERVER['SCRIPT_NAME']) ? str_replace('\\', '/', $_SERVER['SCRIPT_NAME']) : '';
-	$basePath = rtrim(str_replace('\\', '/', dirname($scriptName)), '/');
-	if ($basePath === '.' || $basePath === '/') {
-		$basePath = '';
-	}
-	// 支持通过查询参数 _r 传递路由路径（无需 Web 服务器 rewrite 的兼容方案）
-	if (isset($_GET['_r']) && is_string($_GET['_r']) && $_GET['_r'] !== '') {
-		$path = $_GET['_r'];
-	} else {
-		$uri = isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : '';
-		$path = parse_url($uri, PHP_URL_PATH) ?: '';
-		// 去掉 base path 前缀
-		if ($basePath !== '' && strpos($path, $basePath) === 0) {
-			$path = substr($path, strlen($basePath));
-		}
-	}
-	if ($path === '' || $path === false) {
-		$path = '/';
-	}
-	// 规范化：确保以 / 开头
-	if ($path !== '' && $path[0] !== '/') {
-		$path = '/' . $path;
-	}
-	$method = isset($_SERVER['REQUEST_METHOD']) ? strtoupper($_SERVER['REQUEST_METHOD']) : 'GET';
-	return ['path' => $path, 'method' => $method, 'base' => $basePath];
+	$request = \MNBT\Http\Request::current();
+	return [
+		'path' => $request->path(),
+		'method' => $request->method(),
+		'base' => $request->basePath(),
+	];
 }
 
 /**
@@ -1284,35 +1264,16 @@ function mnbt_register_route($method, $path, $callback, $priority = 10, $auth = 
 	if (!is_callable($callback)) {
 		return false;
 	}
-	$method = strtoupper((string)$method);
-	if ($method === '') {
-		$method = '*';
-	}
-	$path = (string)$path;
-	if ($path === '' || $path[0] !== '/') {
-		$path = '/' . $path;
-	}
-	$paramNames = [];
-	$regex = preg_replace_callback('/\{([a-zA-Z_][a-zA-Z0-9_]*)\}/', function ($m) use (&$paramNames) {
-		$paramNames[] = $m[1];
-		return '([^/]+)';
-	}, $path);
-	$regex = '#^' . $regex . '/?$#';
-	$priority = (int)$priority;
-	if (!isset($GLOBALS['mnbt_plugin_routes'][$priority])) {
-		$GLOBALS['mnbt_plugin_routes'][$priority] = [];
-	}
-	$GLOBALS['mnbt_plugin_routes'][$priority][] = [
-		'method' => $method,
-		'path' => $path,
-		'regex' => $regex,
-		'params' => $paramNames,
-		'cb' => $callback,
-		'plugin' => $GLOBALS['mnbt_plugin_current'],
-		'auth' => $auth,
-		'csrf_exempt' => (bool)$csrfExempt,
-	];
-	return true;
+	// 注册表统一由 MNBT\Http\Router 持有（S8），插件通道执行语义保持不变（A9）
+	return \MNBT\Http\Router::registerPluginRoute(
+		(string)$method,
+		(string)$path,
+		$callback,
+		(int)$priority,
+		(string)($GLOBALS['mnbt_plugin_current'] ?? ''),
+		$auth,
+		(bool)$csrfExempt
+	);
 }
 
 /**
@@ -1323,77 +1284,74 @@ function mnbt_register_route($method, $path, $callback, $priority = 10, $auth = 
  */
 function mnbt_plugin_dispatch_route()
 {
-	if (empty($GLOBALS['mnbt_plugin_routes'])) {
+	$items = \MNBT\Http\Router::routes('plugin');
+	if (empty($items)) {
 		return false;
 	}
 	$info = mnbt_plugin_request_info();
-	$buckets = $GLOBALS['mnbt_plugin_routes'];
-	ksort($buckets, SORT_NUMERIC);
-	foreach ($buckets as $list) {
-		foreach ($list as $item) {
-			if ($item['method'] !== '*' && $item['method'] !== $info['method']) {
-				continue;
+	foreach ($items as $item) {
+		if ($item['method'] !== '*' && $item['method'] !== $info['method']) {
+			continue;
+		}
+		if (!preg_match($item['regex'], $info['path'], $matches)) {
+			continue;
+		}
+		$params = [];
+		array_shift($matches);
+		foreach ($item['params'] as $i => $name) {
+			$params[$name] = isset($matches[$i]) ? $matches[$i] : '';
+		}
+		if (!mnbt_plugin_auth_check($item['auth'] ?? null)) {
+			mnbt_plugin_auth_fail($item['auth'] ?? null);
+		}
+		mnbt_csrf_validate_request($item['csrf_exempt'] ?? false);
+		$prev = $GLOBALS['mnbt_plugin_current'];
+		$GLOBALS['mnbt_plugin_current'] = $item['plugin'];
+		$ctx = [
+			'path' => $info['path'],
+			'method' => $info['method'],
+			'base' => $info['base'],
+			'plugin' => $item['plugin'],
+			'route' => $item['path'],
+		];
+		$bufferLevel = ob_get_level();
+		ob_start('mnbt_csrf_inject_html');
+		try {
+			$result = call_user_func($item['handler'], $params, $ctx);
+			if (is_string($result) && $result !== '') {
+				if (!headers_sent()) header('Content-Type: text/html; charset=UTF-8');
+				echo $result;
 			}
-			if (!preg_match($item['regex'], $info['path'], $matches)) {
-				continue;
-			}
-			$params = [];
-			array_shift($matches);
-			foreach ($item['params'] as $i => $name) {
-				$params[$name] = isset($matches[$i]) ? $matches[$i] : '';
-			}
-			if (!mnbt_plugin_auth_check($item['auth'] ?? null)) {
-				mnbt_plugin_auth_fail($item['auth'] ?? null);
-			}
-			mnbt_csrf_validate_request($item['csrf_exempt'] ?? false);
-			$prev = $GLOBALS['mnbt_plugin_current'];
-			$GLOBALS['mnbt_plugin_current'] = $item['plugin'];
-			$ctx = [
-				'path' => $info['path'],
-				'method' => $info['method'],
-				'base' => $info['base'],
-				'plugin' => $item['plugin'],
-				'route' => $item['path'],
-			];
-			$bufferLevel = ob_get_level();
-			ob_start('mnbt_csrf_inject_html');
-			try {
-				$result = call_user_func($item['cb'], $params, $ctx);
-				if (is_string($result) && $result !== '') {
-					if (!headers_sent()) header('Content-Type: text/html; charset=UTF-8');
-					echo $result;
-				}
-				while (ob_get_level() > $bufferLevel) ob_end_flush();
-			} catch (Throwable $e) {
-				while (ob_get_level() > $bufferLevel) ob_end_clean();
-				error_log('[MNBT plugin] route ' . $item['method'] . ' ' . $item['path'] . ' @' . ($item['plugin'] ?? '?') . ': ' . $e->getMessage());
-				$GLOBALS['mnbt_plugin_current'] = $prev;
-				// 路由已匹配但回调抛异常：渲染错误页终止请求，
-				// 不再静默 continue 落到默认行为（曾导致用户端被跳转到核心虚拟主机登录页）
-				if (!headers_sent()) {
-					http_response_code(500);
-					@header('Content-Type: text/html; charset=UTF-8');
-				}
-				echo '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>页面错误</title>'
-					. '<style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f3f5;color:#1a2e28;display:grid;place-items:center;min-height:100vh;margin:0}'
-					. '.box{max-width:680px;padding:32px 40px;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}'
-					. 'h1{font-size:18px;margin:0 0 10px;color:#d54941}'
-					. 'p{font-size:14px;line-height:1.7;color:#555;margin:8px 0}'
-					. 'code{background:#f2f3f5;padding:2px 6px;border-radius:4px;font-size:12px}'
-					. 'pre{background:#fafbfc;border:1px solid #eee;border-radius:8px;padding:14px;overflow:auto;font-size:12px;line-height:1.6;color:#333}</style></head>'
-					. '<body><div class="box"><h1>页面处理出错</h1>'
-					. '<p>路由 <code>' . htmlspecialchars($item['method'] . ' ' . $item['path'], ENT_QUOTES, 'UTF-8')
-					. '</code> 处理异常，请稍后重试或联系管理员。</p>'
-					. '<pre>' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>'
-					. '</div></body></html>';
-				exit;
-			}
+			while (ob_get_level() > $bufferLevel) ob_end_flush();
+		} catch (Throwable $e) {
+			while (ob_get_level() > $bufferLevel) ob_end_clean();
+			error_log('[MNBT plugin] route ' . $item['method'] . ' ' . $item['path'] . ' @' . ($item['plugin'] ?? '?') . ': ' . $e->getMessage());
 			$GLOBALS['mnbt_plugin_current'] = $prev;
-			if ($result === false) {
-				continue;
+			// 路由已匹配但回调抛异常：渲染错误页终止请求，
+			// 不再静默 continue 落到默认行为（曾导致用户端被跳转到核心虚拟主机登录页）
+			if (!headers_sent()) {
+				http_response_code(500);
+				@header('Content-Type: text/html; charset=UTF-8');
 			}
+			echo '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>页面错误</title>'
+				. '<style>body{font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f3f5;color:#1a2e28;display:grid;place-items:center;min-height:100vh;margin:0}'
+				. '.box{max-width:680px;padding:32px 40px;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.06)}'
+				. 'h1{font-size:18px;margin:0 0 10px;color:#d54941}'
+				. 'p{font-size:14px;line-height:1.7;color:#555;margin:8px 0}'
+				. 'code{background:#f2f3f5;padding:2px 6px;border-radius:4px;font-size:12px}'
+				. 'pre{background:#fafbfc;border:1px solid #eee;border-radius:8px;padding:14px;overflow:auto;font-size:12px;line-height:1.6;color:#333}</style></head>'
+				. '<body><div class="box"><h1>页面处理出错</h1>'
+				. '<p>路由 <code>' . htmlspecialchars($item['method'] . ' ' . $item['path'], ENT_QUOTES, 'UTF-8')
+				. '</code> 处理异常，请稍后重试或联系管理员。</p>'
+				. '<pre>' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</pre>'
+				. '</div></body></html>';
 			exit;
 		}
+		$GLOBALS['mnbt_plugin_current'] = $prev;
+		if ($result === false) {
+			continue;
+		}
+		exit;
 	}
 	return false;
 }

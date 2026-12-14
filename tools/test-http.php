@@ -1,0 +1,120 @@
+<?php
+/**
+ * HTTP 基础设施自检（R5/R6/R21）
+ *
+ * 用法（需 PHP >= 8.2）：php tools/test-http.php
+ * 覆盖：错误码映射、统一包络、请求路径解析、路由注册/优先级/通道隔离。
+ */
+
+declare(strict_types=1);
+
+$root = dirname(__DIR__);
+require_once $root . '/mail/vendor/autoload.php';
+
+use MNBT\Http\ErrorCode;
+use MNBT\Http\Request;
+use MNBT\Http\Response;
+use MNBT\Http\Router;
+
+$passed = 0;
+$failed = 0;
+$failures = [];
+
+function check(string $name, bool $condition, string $detail = ''): void
+{
+	if ($condition) {
+		$GLOBALS['passed']++;
+		return;
+	}
+	$GLOBALS['failed']++;
+	$GLOBALS['failures'][] = $detail === '' ? $name : $name . '（' . $detail . '）';
+}
+
+// ---- 错误码命名空间（§4.6.4）----
+check('成功码映射 200', ErrorCode::httpStatus(ErrorCode::SUCCESS) === 200);
+check('1000 映射 401', ErrorCode::httpStatus(1000) === 401);
+check('1100 映射 403', ErrorCode::httpStatus(1100) === 403);
+check('2000 映射 400', ErrorCode::httpStatus(2000) === 400);
+check('2100 映射 422', ErrorCode::httpStatus(2100) === 422);
+check('3000 映射 404', ErrorCode::httpStatus(3000) === 404);
+check('3100 映射 409', ErrorCode::httpStatus(3100) === 409);
+check('4000 映射 409', ErrorCode::httpStatus(4000) === 409);
+check('5000 映射 500', ErrorCode::httpStatus(5000) === 500);
+check('5100 映射 502', ErrorCode::httpStatus(5100) === 502);
+check('9000 映射 400', ErrorCode::httpStatus(9000) === 400);
+check('命名空间校验', ErrorCode::isValid(0) && ErrorCode::isValid(1000) && ErrorCode::isValid(9999) && !ErrorCode::isValid(700));
+
+// ---- 统一包络（§4.6.3）----
+$ok = Response::ok(['id' => 1])->toArray();
+check('包络字段固定', array_keys($ok) === ['success', 'code', 'msg', 'data', 'meta']);
+check('成功标志与数据', $ok['success'] === true && $ok['code'] === 0 && $ok['data']['id'] === 1);
+check('meta 含 request_id 与 ts', is_string($ok['meta']['request_id']) && $ok['meta']['request_id'] !== '' && is_int($ok['meta']['ts']));
+
+$err = Response::fail(ErrorCode::UNAUTHENTICATED)->toArray();
+check('失败标志与默认文案', $err['success'] === false && $err['code'] === 1000 && $err['msg'] === '请先登录');
+check('data 无内容为 null', array_key_exists('data', $err) && $err['data'] === null);
+
+$json = Response::fail(ErrorCode::VALIDATION_FAILED, '参数错误')->toJson();
+$decoded = json_decode($json, true);
+check('JSON 可解析', is_array($decoded) && $decoded['code'] === 2000);
+check('中文不转义', str_contains($json, '参数错误'));
+
+// ---- 请求路径解析 ----
+$req = new Request(
+	['SCRIPT_NAME' => '/index.php', 'REQUEST_URI' => '/v1/admin/hosts?page=1', 'REQUEST_METHOD' => 'post', 'REMOTE_ADDR' => '1.2.3.4'],
+	[],
+	['gn' => 'x'],
+	[]
+);
+check('路径去掉查询串', $req->path() === '/v1/admin/hosts', $req->path());
+check('方法统一大写', $req->method() === 'POST');
+check('根部署基址为空', $req->basePath() === '');
+check('表单入参可读', $req->input('gn') === 'x');
+
+$sub = new Request(['SCRIPT_NAME' => '/mnbt/index.php', 'REQUEST_URI' => '/mnbt/v1/user/sites', 'REQUEST_METHOD' => 'GET']);
+check('子目录部署基址', $sub->basePath() === '/mnbt', $sub->basePath());
+check('子目录路径去前缀', $sub->path() === '/v1/user/sites', $sub->path());
+
+$rewriteFree = new Request(['SCRIPT_NAME' => '/mnbt/index.php', 'REQUEST_METHOD' => 'GET'], ['_r' => '/v1/public/captcha']);
+check('_r 形态路径', $rewriteFree->path() === '/v1/public/captcha', $rewriteFree->path());
+check('_r 形态基址', $rewriteFree->basePath() === '/mnbt', $rewriteFree->basePath());
+
+$jsonReq = new Request(
+	['SCRIPT_NAME' => '/index.php', 'REQUEST_METHOD' => 'POST', 'CONTENT_TYPE' => 'application/json'],
+	[],
+	[],
+	[],
+	'{"page":2}'
+);
+check('JSON 入参可读', $jsonReq->input('page') === 2);
+check('JSON 请求识别', $jsonReq->isJson() === true);
+
+// ---- 路由表 ----
+Router::registerPluginRoute('GET', '/t/sample/{id}', function () {}, 10, 'demo');
+$matched = Router::match('GET', '/t/sample/7', 'plugin');
+check('命名参数匹配', $matched !== null && ($matched['params']['id'] ?? '') === '7');
+check('方法不匹配返回 null', Router::match('POST', '/t/sample/7', 'plugin') === null);
+check('尾斜杠可选', Router::match('GET', '/t/sample/7/', 'plugin') !== null);
+
+Router::registerPluginRoute('*', '/t/any', function () {}, 11, 'demo');
+check('通配方法生效', Router::match('DELETE', '/t/any', 'plugin') !== null);
+
+Router::registerPluginRoute('GET', '/t/prio', function () {}, 20, 'demo');
+Router::registerPluginRoute('GET', '/t/prio', function () {}, 5, 'demo');
+$prio = Router::match('GET', '/t/prio', 'plugin');
+check('优先级小者先匹配', $prio !== null && (int)$prio['route']['priority'] === 5);
+
+check('通道隔离', Router::match('GET', '/t/sample/7', 'core') === null);
+
+Router::add('GET', '/v1/public/ping', fn () => Response::ok(['pong' => true]), ['scope' => 'public']);
+$core = Router::match('GET', '/v1/public/ping');
+check('核心路由可匹配', $core !== null && $core['route']['channel'] === 'core');
+check('核心路由按通道可见', Router::match('GET', '/t/sample/7', null) !== null);
+
+// ---- 汇总 ----
+$total = $passed + $failed;
+echo "HTTP 自检：{$passed}/{$total} 通过\n";
+foreach ($failures as $failure) {
+	echo "FAIL: {$failure}\n";
+}
+exit($failed === 0 ? 0 : 1);
