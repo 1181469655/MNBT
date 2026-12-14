@@ -193,6 +193,16 @@ check('节点 PHP 自动检测路由', Router::match('POST', '/v1/admin/bt-nodes
 check('节点 PHP 设置路由', Router::match('POST', '/v1/admin/bt-nodes/php-versions') !== null);
 check('版本摘要路由', Router::match('GET', '/v1/admin/update/summary') !== null);
 
+// ---- 模块路由：主机（P1-5）----
+check('主机列表路由', Router::match('GET', '/v1/admin/hosts') !== null);
+check('主机开通路由', Router::match('POST', '/v1/admin/hosts') !== null);
+$hostUpdate = Router::match('PUT', '/v1/admin/hosts/9');
+check('主机修改路由', $hostUpdate !== null && $hostUpdate['params']['id'] === '9');
+$hostDel = Router::match('DELETE', '/v1/admin/hosts/9');
+check('主机删除路由', $hostDel !== null && $hostDel['params']['id'] === '9');
+$hostBatch = Router::match('DELETE', '/v1/admin/hosts');
+check('主机批量删除路由', $hostBatch !== null && $hostBatch['route']['path'] === '/v1/admin/hosts');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],
