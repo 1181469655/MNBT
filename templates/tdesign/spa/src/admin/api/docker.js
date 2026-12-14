@@ -4,7 +4,8 @@ const S = { silent: true }
 
 /**
  * Docker 管理（/v1/admin/docker/*）
- * 返回格式：{ code:0, msg, count, data }，data 为列表或节点/套餐选项
+ * 统一返回 {ok,message,data,raw}：data 为包络 data，列表为 {count,data}，选项为 {nodes,plans}
+ * 全部调用静默（silent），由视图统一展示成功/失败提示，避免非 2xx 时重复弹窗
  */
 
 const BASE = '/docker'
@@ -18,17 +19,17 @@ export function listDockerNode() {
 
 /** 添加节点 */
 export function addDockerNode(data) {
-  return apiRequest('post', `${BASE}/nodes`, data)
+  return apiRequest('post', `${BASE}/nodes`, data, S)
 }
 
 /** 编辑节点 */
 export function editDockerNode(data) {
-  return apiRequest('put', `${BASE}/nodes/${encodeURIComponent(data.id)}`, data)
+  return apiRequest('put', `${BASE}/nodes/${encodeURIComponent(data.id)}`, data, S)
 }
 
 /** 删除节点 */
 export function delDockerNode(id) {
-  return apiRequest('delete', `${BASE}/nodes/${encodeURIComponent(id)}`, {})
+  return apiRequest('delete', `${BASE}/nodes/${encodeURIComponent(id)}`, {}, S)
 }
 
 /** 节点 Docker 配置（检测安装状态） */
@@ -50,27 +51,27 @@ export function listDockerUser() {
 
 /** 添加用户 */
 export function addDockerUser(data) {
-  return apiRequest('post', `${BASE}/users`, data)
+  return apiRequest('post', `${BASE}/users`, data, S)
 }
 
 /** 编辑用户 */
 export function editDockerUser(data) {
-  return apiRequest('put', `${BASE}/users/${encodeURIComponent(data.id)}`, data)
+  return apiRequest('put', `${BASE}/users/${encodeURIComponent(data.id)}`, data, S)
 }
 
 /** 删除用户 */
 export function delDockerUser(id) {
-  return apiRequest('delete', `${BASE}/users/${encodeURIComponent(id)}`, {})
+  return apiRequest('delete', `${BASE}/users/${encodeURIComponent(id)}`, {}, S)
 }
 
 /** 重置密码 */
 export function resetDockerUser(id, password) {
-  return apiRequest('post', `${BASE}/users/${encodeURIComponent(id)}/password`, { password })
+  return apiRequest('post', `${BASE}/users/${encodeURIComponent(id)}/password`, { password }, S)
 }
 
 /** 暂停 / 恢复 */
 export function setDockerUserStatus(id, paused) {
-  return apiRequest('post', `${BASE}/users/${encodeURIComponent(id)}/${paused ? 'pause' : 'resume'}`, {})
+  return apiRequest('post', `${BASE}/users/${encodeURIComponent(id)}/${paused ? 'pause' : 'resume'}`, {}, S)
 }
 
 // ===== 套餐 =====
@@ -82,17 +83,17 @@ export function listDockerPlan() {
 
 /** 添加套餐 */
 export function addDockerPlan(data) {
-  return apiRequest('post', `${BASE}/plans`, data)
+  return apiRequest('post', `${BASE}/plans`, data, S)
 }
 
 /** 编辑套餐 */
 export function editDockerPlan(data) {
-  return apiRequest('put', `${BASE}/plans/${encodeURIComponent(data.id)}`, data)
+  return apiRequest('put', `${BASE}/plans/${encodeURIComponent(data.id)}`, data, S)
 }
 
 /** 删除套餐 */
 export function delDockerPlan(id) {
-  return apiRequest('delete', `${BASE}/plans/${encodeURIComponent(id)}`, {})
+  return apiRequest('delete', `${BASE}/plans/${encodeURIComponent(id)}`, {}, S)
 }
 
 // ===== 选项（节点/套餐下拉，密钥字段不回传） =====

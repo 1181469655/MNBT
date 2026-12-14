@@ -3,7 +3,9 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
@@ -11,21 +13,21 @@ use MNBT\Modules\User\NodeContext;
  *
  * 表单字段名由程序包的安装配置（MN_bs.inp）决定，仍按旧口径从请求里逐个取值；
  * 部署步骤（MN_bs.pz）是可配置的函数名，函数体在 user/fn.php。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class AppDeployController
 {
 	/** GET /v1/user/apps/deploy/form 部署前校验并返回安装表单配置 */
-	public function form(array $params, array $ctx): bool
+	public function form(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$program = $this->loadProgram((string)$request->input('id', '0'));
 		$this->checkQuota($program, '您的配置未达到要求');
-		$this->raw(['qk' => 1, 'code' => '获取成功！', 'form' => $program['inp'] ?? '']);
-		return true;
+		return Response::ok(['form' => $program['inp'] ?? ''], '获取成功！');
 	}
 
 	/** POST /v1/user/apps/deploy 执行一键部署（清空站点目录后上传、解压、执行后续步骤） */
-	public function deploy(array $params, array $ctx): bool
+	public function deploy(array $params, array $ctx): Response
 	{
 		// 远程操作之间有固定等待，整体耗时较长
 		@set_time_limit(600);
@@ -57,8 +59,7 @@ final class AppDeployController
 		}
 		$userform = formcl((string)($program['inp'] ?? ''), $submitted);
 		if (($userform['code'] ?? '') == '0') {
-			$this->raw(['qk' => 4, 'code' => (string)($userform['msg'] ?? '安装表单校验失败')]);
-			return true;
+			return Response::fail(ErrorCode::VALIDATION_FAILED, (string)($userform['msg'] ?? '安装表单校验失败'));
 		}
 
 		// 清空站点目录（保留 .user.ini，防跨站配置不能删）
@@ -98,8 +99,10 @@ final class AppDeployController
 			if ($func !== 'gettj') {
 				$result = $api->$func($args) ?: [];
 				if (empty($result['status'])) {
-					$this->raw(['code' => '部署失败：第' . $index . '步出错，错误提示：' . ($result['msg'] ?? '未知错误')]);
-					return true;
+					return Response::fail(
+						ErrorCode::UPSTREAM_ERROR,
+						'部署失败：第' . $index . '步出错，错误提示：' . ($result['msg'] ?? '未知错误')
+					);
 				}
 			}
 			$index++;
@@ -116,8 +119,7 @@ final class AppDeployController
 		$message = ($program['alet'] ?? null) !== null
 			? tihs((string)$program['alet'], $userform, $host)
 			: '程序部署成功！';
-		$this->raw(['qk' => 1, 'code' => $message]);
-		return true;
+		return Response::ok(null, $message);
 	}
 
 	/** 读取在售程序行；下架/不存在时按旧文案拒绝 */
@@ -140,13 +142,5 @@ final class AppDeployController
 		if ((float)($need[0] ?? 0) > (float)($web['max'] ?? 0) || (float)($need[1] ?? 0) > (float)($sql['max'] ?? 0)) {
 			NodeContext::message($message);
 		}
-	}
-
-	private function raw(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 	}
 }

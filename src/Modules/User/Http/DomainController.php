@@ -2,18 +2,19 @@
 
 namespace MNBT\Modules\User\Http;
 
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端站点域名（R7：原 user/api/domain.php 的 listurl / hqzmlls）
  *
- * 阶段 1 保留旧响应形状：域名列表为 JSON 对象，解析列表为空时输出字面量 false。
+ * 响应统一为 MNBT\Http\Response 包络；解析列表为空时 data 为 false。
  * 绑定/解绑等写入动作已迁至 domain_shop 插件，不在此处。
  */
 final class DomainController
 {
 	/** GET /v1/user/domains 已绑定域名（排除站点主域名） */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$host = NodeContext::host();
 		$api = NodeContext::api();
@@ -24,12 +25,11 @@ final class DomainController
 				$result['domains'][] = ['name' => $row['name']];
 			}
 		}
-		$this->raw($result);
-		return true;
+		return Response::ok($result);
 	}
 
 	/** GET /v1/user/domains/resolve 运行目录不是 / 时，解析到本站点的子目录域名 */
-	public function resolve(array $params, array $ctx): bool
+	public function resolve(array $params, array $ctx): Response
 	{
 		$host = NodeContext::host();
 		$api = NodeContext::api();
@@ -49,26 +49,8 @@ final class DomainController
 			}
 		}
 		if (!$domains) {
-			$this->rawText('false');
-			return true;
+			return Response::ok(false);
 		}
-		$this->raw($domains);
-		return true;
-	}
-
-	private function raw(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
-	}
-
-	private function rawText(string $text): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: text/html; charset=UTF-8');
-		}
-		echo $text;
+		return Response::ok($domains);
 	}
 }

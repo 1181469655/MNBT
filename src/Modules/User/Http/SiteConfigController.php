@@ -3,18 +3,20 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端站点增强配置（R7：原 user/api/other.php）
  *
- * 阶段 1 保留旧响应形状：indexconf 为 {qk:1,code,msg}，防盗链/访问日志走 json_exit。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class SiteConfigController
 {
 	/** GET /v1/user/overview 首页概况（空间、PHP 版本、FTP/SQL 连接信息） */
-	public function overview(array $params, array $ctx): bool
+	public function overview(array $params, array $ctx): Response
 	{
 		$host = (array)(NodeContext::host() ?? []);
 		$node = (array)(NodeContext::node() ?? []);
@@ -38,44 +40,38 @@ final class SiteConfigController
 		$site = $siteMsg['msg'] ?? [];
 		$ftpHost = $node['ftpdz'] ?? false;
 
-		$this->raw([
-			'qk' => 1,
-			'code' => '获取成功！',
-			'msg' => [
-				'qk' => is_array($site) ? ($site['status'] ?? null) : null,
-				'gg' => $conf['gg'] ?? '',
-				'type' => '2',
-				'web' => json_decode((string)($host['hxa'] ?? ''), true) ?: [],
-				'sql' => json_decode((string)($host['hxb'] ?? ''), true) ?: [],
-				'lls' => json_decode((string)($host['llmax'] ?? ''), true) ?: [],
-				'config' => [
-					'url' => $host['ymbds'] ?? '',
-					'ftp' => [
-						'host' => $ftpHost == false ? ($node['btip'] ?? '') : $ftpHost,
-						'user' => $host['user'] ?? '',
-						'pass' => mnbt_secret_decrypt((string)($host['pass'] ?? '')),
-					],
-					'sql' => [
-						'user' => $host['sqluser'] ?? '',
-						'pass' => mnbt_secret_decrypt((string)($host['sqlpass'] ?? '')),
-					],
+		return Response::ok([
+			'qk' => is_array($site) ? ($site['status'] ?? null) : null,
+			'gg' => $conf['gg'] ?? '',
+			'type' => '2',
+			'web' => json_decode((string)($host['hxa'] ?? ''), true) ?: [],
+			'sql' => json_decode((string)($host['hxb'] ?? ''), true) ?: [],
+			'lls' => json_decode((string)($host['llmax'] ?? ''), true) ?: [],
+			'config' => [
+				'url' => $host['ymbds'] ?? '',
+				'ftp' => [
+					'host' => $ftpHost == false ? ($node['btip'] ?? '') : $ftpHost,
+					'user' => $host['user'] ?? '',
+					'pass' => mnbt_secret_decrypt((string)($host['pass'] ?? '')),
 				],
-				'php' => ['dq' => $phpNow['phpversion'] ?? '', 'list' => $phpList],
+				'sql' => [
+					'user' => $host['sqluser'] ?? '',
+					'pass' => mnbt_secret_decrypt((string)($host['sqlpass'] ?? '')),
+				],
 			],
-		]);
-		return true;
+			'php' => ['dq' => $phpNow['phpversion'] ?? '', 'list' => $phpList],
+		], '获取成功！');
 	}
 
 	/** GET /v1/user/site/anti-leech 防盗链配置回显 */
-	public function hotlink(array $params, array $ctx): bool
+	public function hotlink(array $params, array $ctx): Response
 	{
 		$data = NodeContext::api()->getfdlkg((string)NodeContext::host()['btid'], NodeContext::site()) ?: [];
-		$this->raw($data);
-		return true;
+		return Response::ok($data);
 	}
 
 	/** PUT /v1/user/site/anti-leech 保存防盗链配置 */
-	public function saveHotlink(array $params, array $ctx): bool
+	public function saveHotlink(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$data = NodeContext::api()->Setfdlkg(
@@ -87,33 +83,41 @@ final class SiteConfigController
 			(string)$request->input('return_rule', ''),
 			(string)$request->input('http_status', '')
 		) ?: [];
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		return $this->nodeResult($data);
 	}
 
 	/** POST /v1/user/site/access-log 生成/刷新站点访问日志文件 */
-	public function accessLog(array $params, array $ctx): bool
+	public function accessLog(array $params, array $ctx): Response
 	{
 		$data = NodeContext::api()->Getnginx(NodeContext::site()) ?: [];
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		return $this->nodeResult($data);
 	}
 
 	/** PUT /v1/user/profile/mail 绑定通知邮箱 */
-	public function bindMail(array $params, array $ctx): bool
+	public function bindMail(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$user = (string)(NodeContext::host()['user'] ?? '');
 		$ok = Db::execute('UPDATE `MN_zj` SET `mailuser` = ? WHERE `user` = ?', [(string)$request->input('mail', ''), $user]);
-		json_exit($ok ? '绑定成功' : '绑定失败,请联系开发者查询失败原因');
-		return true;
+		if ($ok) {
+			return Response::ok(null, '绑定成功');
+		}
+		return Response::fail(ErrorCode::SERVER_ERROR, '绑定失败,请联系开发者查询失败原因');
 	}
 
-	private function raw(array $payload): void
+	/**
+	 * 宝塔返回统一转为包络：缺 status 视为成功，status 非真视为上游失败。
+	 *
+	 * @param array<string,mixed> $data
+	 */
+	private function nodeResult(array $data): Response
 	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
+		$msg = (string)($data['msg'] ?? '');
+		$ok = !array_key_exists('status', $data)
+			|| in_array($data['status'], [true, 'true', 1, '1'], true);
+		if ($ok) {
+			return Response::ok(null, $msg);
 		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, $msg !== '' ? $msg : '操作失败');
 	}
 }

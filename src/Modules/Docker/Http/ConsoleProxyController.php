@@ -3,7 +3,9 @@
 namespace MNBT\Modules\Docker\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Docker\Console\ConsoleContext;
 
 /**
@@ -11,6 +13,7 @@ use MNBT\Modules\Docker\Console\ConsoleContext;
  *
  * 归属标记沿用"用户名|备注"前缀：带前缀的代理只对本人生效；
  * 无前缀的存量代理无法归属，保持旧行为（列表原样返回、删除放行）。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class ConsoleProxyController
 {
@@ -22,12 +25,12 @@ final class ConsoleProxyController
 	}
 
 	/** GET /v1/docker/proxies 反向代理列表（只含本人或无法归属的存量项） */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$me = $this->context->requireUser();
 		$px = $this->context->proxy($me);
 		if (!$px) {
-			return $this->context->json(100, '所属节点不可用');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '所属节点不可用');
 		}
 		$r = $px->proxy_list(1, 200);
 		$list = $r['data'] ?? $r;
@@ -46,17 +49,17 @@ final class ConsoleProxyController
 				$filtered[] = $item;
 			}
 		}
-		return $this->context->json(200, 'ok', ['data' => $filtered]);
+		return Response::ok(['data' => $filtered]);
 	}
 
 	/** POST /v1/docker/proxies 创建反向代理 */
-	public function store(array $params, array $ctx): bool
+	public function store(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$me = $this->context->requireUser();
 		$px = $this->context->proxy($me);
 		if (!$px) {
-			return $this->context->json(100, '所属节点不可用');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '所属节点不可用');
 		}
 		// 配额检查（只统计本人名下的代理）
 		$plan = $this->context->plan($me);
@@ -73,7 +76,7 @@ final class ConsoleProxyController
 				}
 			}
 			if ($count >= $proxyMax) {
-				return $this->context->json(100, '反向代理数量已达上限（' . $proxyMax . '个），请先删除后再添加');
+				return Response::fail(ErrorCode::BUSINESS_REJECTED, '反向代理数量已达上限（' . $proxyMax . '个），请先删除后再添加');
 			}
 		}
 		$domains = trim((string)$request->input('domains', ''));
@@ -82,11 +85,11 @@ final class ConsoleProxyController
 		$ip = trim((string)$request->input('ip', '127.0.0.1'));
 		$proxyPath = (string)$request->input('proxy_path', '/');
 		if ($domains === '' || $port <= 0) {
-			return $this->context->json(100, '域名和容器端口不能为空');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '域名和容器端口不能为空');
 		}
 		// ip 基本校验：必须为合法 IP 或 host:port 格式，拒绝空值与特殊字符
 		if ($ip === '' || !preg_match('/^[a-zA-Z0-9.\-]+(:[0-9]{1,5})?$/', $ip)) {
-			return $this->context->json(100, '代理目标 IP 格式不正确');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '代理目标 IP 格式不正确');
 		}
 		// 代理目标，IP 默认 127.0.0.1（容器与本机同机部署），协议由用户选择
 		$proxyPass = ($proto === 'https' ? 'https' : 'http') . '://' . $ip . ':' . $port;
@@ -100,25 +103,29 @@ final class ConsoleProxyController
 		]);
 		$ok = ($r['status'] ?? false) || (($r['code'] ?? 1) === 0);
 		if (!$ok) {
-			return $this->context->json(100, '创建失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')), ['raw' => $r]);
+			return Response::fail(
+				ErrorCode::UPSTREAM_ERROR,
+				'创建失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')),
+				['raw' => $r]
+			);
 		}
 		mnbt_log((string)$me['username'], 'Docker代理', '创建反向代理 ' . $domains . ' → ' . $proxyPass, '创建成功', Db::instance());
-		return $this->context->json(200, '反向代理创建成功');
+		return Response::ok(null, '反向代理创建成功');
 	}
 
 	/** DELETE /v1/docker/proxies/{id} 删除反向代理 */
-	public function destroy(array $params, array $ctx): bool
+	public function destroy(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$me = $this->context->requireUser();
 		$px = $this->context->proxy($me);
 		if (!$px) {
-			return $this->context->json(100, '所属节点不可用');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '所属节点不可用');
 		}
 		$id = (int)($params['id'] ?? 0);
 		$siteName = trim((string)$request->input('site_name', ''));
 		if ($id <= 0 || $siteName === '') {
-			return $this->context->json(100, '参数错误');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '参数错误');
 		}
 		// 归属校验：remark 带 "用户名|" 前缀的代理只有本人才允许删除
 		$target = null;
@@ -135,15 +142,19 @@ final class ConsoleProxyController
 		if ($target !== null) {
 			$targetRemark = (string)($target['ps'] ?? $target['remark'] ?? '');
 			if ($targetRemark !== '' && strpos($targetRemark, $me['username'] . '|') !== 0) {
-				return $this->context->json(100, '无权操作：该反向代理不属于当前账户');
+				return Response::fail(ErrorCode::FORBIDDEN, '无权操作：该反向代理不属于当前账户');
 			}
 		}
 		$r = $px->proxy_delete($id, $siteName);
 		$ok = ($r['status'] ?? false) || (($r['code'] ?? 1) === 0);
 		if (!$ok) {
-			return $this->context->json(100, '删除失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')), ['raw' => $r]);
+			return Response::fail(
+				ErrorCode::UPSTREAM_ERROR,
+				'删除失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')),
+				['raw' => $r]
+			);
 		}
 		mnbt_log((string)$me['username'], 'Docker代理', '删除反向代理 #' . $id . ' ' . $siteName, '删除成功', Db::instance());
-		return $this->context->json(200, '反向代理已删除');
+		return Response::ok(null, '反向代理已删除');
 	}
 }

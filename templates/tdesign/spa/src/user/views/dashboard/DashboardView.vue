@@ -382,8 +382,8 @@ function tickTime() {
 
 async function loadSpace() {
   const r = await refreshSpace()
-  if (r.ok && r.data) {
-    const d = r.data
+  if (r.ok) {
+    const d = r.data && typeof r.data === 'object' ? r.data : {}
     if (d.hxa) hxa.value = parseSpace(d.hxa)
     if (d.hxb) hxb.value = parseSpace(d.hxb)
     if (d.llmax) llmax.value = parseFlow(d.llmax)

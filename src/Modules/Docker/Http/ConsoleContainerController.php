@@ -3,6 +3,8 @@
 namespace MNBT\Modules\Docker\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
+use MNBT\Http\Response;
 use MNBT\Modules\Docker\Console\ConsoleContext;
 
 /**
@@ -10,6 +12,7 @@ use MNBT\Modules\Docker\Console\ConsoleContext;
  *
  * 单容器模型：一个账户仅允许一个容器，归属按 service_name / container_id 匹配。
  * 磁盘用量采集、超限自动停机、启动前配额复查的行为与旧接口一致。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class ConsoleContainerController
 {
@@ -21,19 +24,19 @@ final class ConsoleContainerController
 	}
 
 	/** GET /v1/docker/container 我的容器 + 用户 + 套餐 + 节点信息 */
-	public function show(array $params, array $ctx): bool
+	public function show(array $params, array $ctx): Response
 	{
 		$me = $this->context->requireUser();
 		[$bt, $nodeInfo] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
 		// 宝塔 get_list 的 ports 字段恒为空数组，端口/IP/参数信息实际来自 get_installed_apps
 		$res = $bt->installed_apps();
 		$container = $this->context->findInstalledApp($me, $res);
 		if ($container === false) {
 			// 节点查询失败：不清零、不改库，保留用户原数据，直接返回错误
-			return $this->context->json(100, '节点暂时不可用，请稍后刷新');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '节点暂时不可用，请稍后刷新');
 		}
 		if ($container) {
 			$status = strtolower((string)($container['status'] ?? ''));
@@ -94,7 +97,7 @@ final class ConsoleContainerController
 		}
 		// 优先用 server_ip（节点外网 IP），否则回退到 host_ip / MN_docker_node.btip
 		$containerIp = (string)($container['server_ip'] ?? ($container['host_ip'] ?? ''));
-		return $this->context->json(200, 'ok', [
+		return Response::ok([
 			'container' => $container,
 			'me' => array_merge($me, ['password_hash' => null]),
 			'plan' => $this->context->plan($me),
@@ -106,30 +109,30 @@ final class ConsoleContainerController
 	}
 
 	/** POST /v1/docker/container/start 启动 */
-	public function start(array $params, array $ctx): bool
+	public function start(array $params, array $ctx): Response
 	{
 		return $this->run('container_start');
 	}
 
 	/** POST /v1/docker/container/stop 停止 */
-	public function stop(array $params, array $ctx): bool
+	public function stop(array $params, array $ctx): Response
 	{
 		return $this->run('container_stop');
 	}
 
 	/** POST /v1/docker/container/restart 重启 */
-	public function restart(array $params, array $ctx): bool
+	public function restart(array $params, array $ctx): Response
 	{
 		return $this->run('container_restart');
 	}
 
 	/** GET /v1/docker/container/ports 容器端口（供反向代理选择） */
-	public function ports(array $params, array $ctx): bool
+	public function ports(array $params, array $ctx): Response
 	{
 		$me = $this->context->requireUser();
 		[$bt] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
 		$container = $this->context->findInstalledApp($me, $bt->installed_apps());
 		$ports = [];
@@ -139,63 +142,74 @@ final class ConsoleContainerController
 			}
 		}
 		sort($ports);
-		return $this->context->json(200, 'ok', ['ports' => $ports]);
+		return Response::ok(['ports' => $ports]);
 	}
 
 	/** DELETE /v1/docker/container 删除容器（卸载应用） */
-	public function destroy(array $params, array $ctx): bool
+	public function destroy(array $params, array $ctx): Response
 	{
 		$me = $this->context->requireUser();
 		if (empty($me['service_name'])) {
-			return $this->context->json(100, '您还没有容器，请先在应用商店创建');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '您还没有容器，请先在应用商店创建');
 		}
 		[$bt] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
 		// 从 installed_apps 获取宝塔安装 ID（remove_app 的 id 参数，非 Docker container_id）
 		$myApp = $this->context->findInstalledApp($me, $bt->installed_apps());
 		$appId = (string)($myApp['id'] ?? '');
 		if ($appId === '') {
-			return $this->context->json(100, '未找到应用安装 ID，请刷新后重试', ['raw' => $myApp]);
+			return Response::fail(ErrorCode::NOT_FOUND, '未找到应用安装 ID，请刷新后重试', ['raw' => $myApp]);
 		}
 		$r = $bt->app_remove(['id' => $appId, 'delete_data' => '0']);
 		$ok = ($r['status'] ?? false) || (($r['code'] ?? 1) === 0);
 		if ($ok) {
 			Db::execute("UPDATE MN_docker_user SET container_id=NULL, container_status='none', service_name=NULL, app_name=NULL, container_spec=NULL, disk_usage=0, disk_usage_at=NULL WHERE id=?", [(int)$me['id']]);
 			mnbt_log((string)$me['username'], 'Docker容器', '删除容器 ' . $me['service_name'] . ' (id=' . $appId . ')', '删除成功', Db::instance());
-			return $this->context->json(200, '容器已删除');
+			return Response::ok(null, '容器已删除');
 		}
-		return $this->context->json(100, '删除失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')), ['raw' => $r]);
+		return Response::fail(
+			ErrorCode::UPSTREAM_ERROR,
+			'删除失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')),
+			['raw' => $r]
+		);
 	}
 
 	/** 容器启停重启（仅操作自己的容器） */
-	private function run(string $action): bool
+	private function run(string $action): Response
 	{
 		$me = $this->context->requireUser();
 		if (empty($me['container_id'])) {
-			return $this->context->json(100, '您还没有容器，请先在应用商店创建');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '您还没有容器，请先在应用商店创建');
 		}
 		[$bt] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
 		// 启动前复查磁盘配额：已超限则拒绝启动（disk_max=0 表示不限制；超限自动停机见 show）
 		if ($action === 'container_start') {
 			$plan = $this->context->plan($me);
 			$diskMax = $plan ? (int)$plan['disk_max'] : 0;
 			if ($diskMax > 0 && (int)($me['disk_usage'] ?? 0) > $diskMax * 1048576) {
-				return $this->context->json(100, '磁盘用量已超配额（' . round((int)$me['disk_usage'] / 1048576, 1) . 'MB / ' . $diskMax . 'MB），请先清理磁盘后再启动');
+				return Response::fail(
+					ErrorCode::BUSINESS_REJECTED,
+					'磁盘用量已超配额（' . round((int)$me['disk_usage'] / 1048576, 1) . 'MB / ' . $diskMax . 'MB），请先清理磁盘后再启动'
+				);
 			}
 		}
 		$container = $this->context->findContainer($me, $bt->container_list());
 		if (!$container) {
-			return $this->context->json(100, '未找到您的容器，可能已被删除');
+			return Response::fail(ErrorCode::NOT_FOUND, '未找到您的容器，可能已被删除');
 		}
 		$cid = (string)($container['id'] ?? ($container['Id'] ?? ''));
 		$cname = ltrim((string)($container['name'] ?? ($container['Names'][0] ?? '')), '/');
 		$r = $bt->{$action}($cid, $cname);
 		$ok = (bool)($r['status'] ?? $r['code'] ?? false);
-		return $this->context->json($ok ? 200 : 100, (string)($r['msg'] ?? ($r['message'] ?? '操作完成')), ['raw' => $r]);
+		$msg = (string)($r['msg'] ?? ($r['message'] ?? '操作完成'));
+		if ($ok) {
+			return Response::ok(['raw' => $r], $msg);
+		}
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, $msg, ['raw' => $r]);
 	}
 }

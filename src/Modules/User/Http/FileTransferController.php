@@ -3,7 +3,9 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\FileGuard;
 use MNBT\Modules\User\NodeContext;
 
@@ -12,24 +14,25 @@ use MNBT\Modules\User\NodeContext;
  * file_upload / file_download）
  *
  * 上传为分片 + 断点续传，配额按网页空间（hxa）校验；下载走宝塔外链并计入流量。
+ * 响应统一为 MNBT\Http\Response 包络（下载返回 JSON URL，不直接输出文件流）。
  */
 final class FileTransferController
 {
 	/** POST /v1/user/files/upload/prepare 查询已接收字节数（断点续传） */
-	public function prepare(array $params, array $ctx): bool
+	public function prepare(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = FileGuard::normPath($request->input('path', ''));
 		$name = trim((string)$request->input('name', ''));
 		$size = (string)$request->input('size', '0');
 		if ($dir === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		if (!FileGuard::checkName($name)) {
-			json_exit_error('文件名格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '文件名格式错误！');
 		}
 		if ($name === '.user.ini') {
-			json_exit_error('禁止上传配置文件(.user.ini)！');
+			return Response::fail(ErrorCode::FORBIDDEN, '禁止上传配置文件(.user.ini)！');
 		}
 		if (!ctype_digit($size)) {
 			$size = '0';
@@ -44,12 +47,11 @@ final class FileTransferController
 				$offset = (float)$msg;
 			}
 		}
-		json_exit_success('获取成功', ['size' => $offset]);
-		return true;
+		return Response::ok(['size' => $offset], '获取成功');
 	}
 
 	/** POST /v1/user/files/upload 上传一个分片 */
-	public function upload(array $params, array $ctx): bool
+	public function upload(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = FileGuard::normPath($request->input('path', ''));
@@ -57,17 +59,17 @@ final class FileTransferController
 		$start = is_numeric($request->input('start')) ? (float)$request->input('start') : 0;
 		$total = is_numeric($request->input('size')) ? (float)$request->input('size') : 0;
 		if ($dir === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		if (!FileGuard::checkName($name)) {
-			json_exit_error('上传的文件名格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '上传的文件名格式错误！');
 		}
 		if ($name === '.user.ini') {
-			json_exit_error('禁止上传配置文件(.user.ini)！');
+			return Response::fail(ErrorCode::FORBIDDEN, '禁止上传配置文件(.user.ini)！');
 		}
 		$file = $_FILES['file'] ?? null;
 		if (!is_array($file) || !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
-			json_exit_error('上传的分片数据为空！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '上传的分片数据为空！');
 		}
 
 		// 网页空间配额校验（hxa: {max: 总量MB, dq: 已用MB}）
@@ -79,40 +81,37 @@ final class FileTransferController
 		$used = (float)($quota['dq'] ?? 0);
 		$mb = round($total / 1048576);
 		if ($max > 0 && $mb > $max) {
-			json_exit_error('错误！上传的文件大于您的最大可用网页空间，无法上传此文件！');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '错误！上传的文件大于您的最大可用网页空间，无法上传此文件！');
 		}
 		if ($max > 0 && $max <= $used) {
-			json_exit_error('错误！网页空间已满！');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '错误！网页空间已满！');
 		}
 		if ($max > 0 && $mb > $max - $used) {
-			json_exit_error('错误！上传的文件大于当前可使用的网页空间，请清理空间后再试！');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '错误！上传的文件大于当前可使用的网页空间，请清理空间后再试！');
 		}
 
 		$result = NodeContext::api()->fileups(FileGuard::abs($dir) . '/', $file, (string)$start, $name, (string)$total);
 		if (is_numeric($result)) {
 			// 宝塔返回已接收到的偏移量，分片未传完
-			$this->json(['qk' => 1, 'code' => '分片上传成功', 'size' => (float)$result, 'done' => false]);
-			return true;
+			return Response::ok(['size' => (float)$result, 'done' => false], '分片上传成功');
 		}
 		if (FileGuard::isOk($result)) {
-			$this->json(['qk' => 1, 'code' => '上传成功！', 'done' => true]);
-			return true;
+			return Response::ok(['done' => true], '上传成功！');
 		}
-		json_exit_error(FileGuard::errorOf($result, '上传失败'));
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, FileGuard::errorOf($result, '上传失败'));
 	}
 
 	/** GET /v1/user/files/download 生成下载链接（流量计入当月已用） */
-	public function download(array $params, array $ctx): bool
+	public function download(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = FileGuard::normPath($request->input('path', ''));
 		$name = trim((string)$request->input('name', ''));
 		if ($dir === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		if (!FileGuard::checkName($name)) {
-			json_exit_error('文件名格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '文件名格式错误！');
 		}
 		$api = NodeContext::api();
 		$listing = $api->GetLogshqwjlo(FileGuard::abs($dir));
@@ -124,7 +123,7 @@ final class FileTransferController
 			}
 		}
 		if (!$file) {
-			json_exit_error('文件不存在！');
+			return Response::fail(ErrorCode::NOT_FOUND, '文件不存在！');
 		}
 
 		$data = [];
@@ -149,7 +148,7 @@ final class FileTransferController
 		}
 		$token = (string)($data['msg']['token'] ?? '');
 		if ($token === '') {
-			json_exit_error('创建下载链接失败，请稍后再试！');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '创建下载链接失败，请稍后再试！');
 		}
 
 		$host = (array)(NodeContext::host() ?? []);
@@ -167,15 +166,6 @@ final class FileTransferController
 		$node = (array)(NodeContext::node() ?? []);
 		$panel = ((string)($node['ptl'] ?? '') === 'true' ? 'https' : 'http')
 			. '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? '');
-		json_exit_success('获取成功', ['url' => $panel . '/down/' . $token]);
-		return true;
-	}
-
-	private function json(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::ok(['url' => $panel . '/down/' . $token], '获取成功');
 	}
 }

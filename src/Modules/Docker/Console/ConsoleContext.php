@@ -3,12 +3,14 @@
 namespace MNBT\Modules\Docker\Console;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
+use MNBT\Http\Response;
 
 /**
  * Docker 控制台上下文（R7：原 docker/head.php 的辅助函数 + docker/ajax.php 的响应出口）
  *
  * docker scope 只有一份实现：页面（console.php / proxy.php）与 /v1/docker 路由
- * 都从这里取当前用户、所属节点、套餐与反向代理实例，并共用 {success,code,msg} 响应形状。
+ * 都从这里取当前用户、所属节点、套餐与反向代理实例；响应统一为 MNBT\Http\Response 包络。
  */
 final class ConsoleContext
 {
@@ -20,25 +22,25 @@ final class ConsoleContext
 		return is_array($row) ? $row : null;
 	}
 
-	/** 已登录且账号状态可用；否则直接输出失败响应并终止 */
+	/** 已登录且账号状态可用；否则直接输出统一失败包络并终止 */
 	public function requireUser(): array
 	{
 		$user = $this->user();
 		if ($user === null) {
-			$this->json(401, '请先登录');
+			Response::fail(ErrorCode::UNAUTHENTICATED, '请先登录')->send();
 			exit;
 		}
 		$status = (string)($user['qk'] ?? 'active');
 		if ($status === 'paused') {
-			$this->json(100, '该账户已被暂停，请联系管理员');
+			Response::fail(ErrorCode::FORBIDDEN, '该账户已被暂停，请联系管理员')->send();
 			exit;
 		}
 		if ($status === 'expired' || $status === 'pruned') {
-			$this->json(100, '该账户已到期，请联系管理员续费');
+			Response::fail(ErrorCode::FORBIDDEN, '该账户已到期，请联系管理员续费')->send();
 			exit;
 		}
 		if (($user['datae'] ?? '0000-00-00') !== '0000-00-00' && strtotime($this->now()) - strtotime((string)$user['datae']) > 0) {
-			$this->json(100, '该账户已到期，请联系管理员续费');
+			Response::fail(ErrorCode::FORBIDDEN, '该账户已到期，请联系管理员续费')->send();
 			exit;
 		}
 		return $user;
@@ -157,20 +159,6 @@ final class ConsoleContext
 			}
 		}
 		return null;
-	}
-
-	/** 统一 JSON 出口（形状沿用旧 docker/ajax.php：{success,code,msg,...extra}） */
-	public function json($code, string $msg = '', array $extra = []): bool
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode(array_merge([
-			'success' => ((int)$code === 200),
-			'code' => $code,
-			'msg' => $msg,
-		], $extra), JSON_UNESCAPED_UNICODE);
-		return true;
 	}
 
 	/** 当前时间（沿用 MPHX/common.php 的 $date，避免同一请求内时间漂移） */

@@ -2,24 +2,26 @@
 
 namespace MNBT\Modules\User\Http;
 
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端站点访问统计（R7：原 user/api/site_stats.php）
  *
- * 数据由节点上的 mnbt_connector 插件提供；阶段 1 原样透传返回载荷（含 _site）。
+ * 数据由节点上的 mnbt_connector 插件提供；响应统一为 MNBT\Http\Response 包络，
+ * 插件载荷原样放入 data（含 _site）。
  */
 final class SiteStatsController
 {
 	/** GET /v1/user/site/stats?act=overview|trend|ip_rank|... */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$site = NodeContext::site();
 		if ($site === '') {
-			$this->raw(['code' => '未关联站点']);
-			return true;
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '未关联站点');
 		}
 		$act = (string)$request->input('act', '');
 		$range = (string)$request->input('range', 'today');
@@ -38,8 +40,7 @@ final class SiteStatsController
 			'recent' => ['get_site_recent_logs', true],
 		];
 		if (!isset($map[$act])) {
-			$this->raw(['code' => '未知操作']);
-			return true;
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '未知操作');
 		}
 		[$action, $paged] = $map[$act];
 		$payload = ['site' => $site];
@@ -53,19 +54,9 @@ final class SiteStatsController
 
 		$result = NodeContext::api()->pluginRequest('mnbt_connector', $action, $payload);
 		if (empty($result)) {
-			$this->raw(['code' => '请求插件失败，请检查节点状态']);
-			return true;
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '请求插件失败，请检查节点状态');
 		}
 		$result['_site'] = $site;
-		$this->raw($result);
-		return true;
-	}
-
-	private function raw(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::ok($result);
 	}
 }

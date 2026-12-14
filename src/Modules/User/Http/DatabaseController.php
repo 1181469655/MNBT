@@ -3,19 +3,20 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端数据库备份与权限（R7：原 user/api/database.php）
  *
- * 阶段 1 保留旧响应形状：成功走 json_exit / json_exit_success，宝塔侧异常回
- * {"code":"宝塔那边出现了一点小问题请联系开发人员判断错误"}。
+ * 响应统一为 MNBT\Http\Response 包络；宝塔侧异常映射为语义错误码。
  */
 final class DatabaseController
 {
 	/** POST /v1/user/site/database/backups 备份指定数据库（受备份次数限制） */
-	public function backup(array $params, array $ctx): bool
+	public function backup(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$id = (string)$request->input('id', '');
@@ -32,16 +33,15 @@ final class DatabaseController
 		$msg = (string)($data['msg'] ?? '');
 		logjl($user, '数据库备份', '备份了ID为' . $id . '的数据库', $msg === '备份成功!' ? '备份成功' : '备份失败', Db::instance());
 		if ($msg !== '备份成功!') {
-			NodeContext::message('宝塔那边出现了一点小问题请联系开发人员判断错误');
+			NodeContext::message('宝塔那边出现了一点小问题请联系开发人员判断错误', ErrorCode::UPSTREAM_ERROR);
 		}
 		$quota['dq'] = $used + 1;
 		Db::execute('UPDATE `MN_zj` SET `backup` = ? WHERE `user` = ?', [json_encode($quota), $user]);
-		json_exit($msg);
-		return true;
+		return Response::ok(null, $msg);
 	}
 
 	/** DELETE /v1/user/site/database/backups/{id} 删除备份并回退已用次数 */
-	public function destroyBackup(array $params, array $ctx): bool
+	public function destroyBackup(array $params, array $ctx): Response
 	{
 		$id = (string)($params['id'] ?? '');
 		$user = (string)(NodeContext::host()['user'] ?? '');
@@ -49,7 +49,7 @@ final class DatabaseController
 		$msg = (string)($data['msg'] ?? '');
 		logjl($user, '数据库备份', '删除了ID为' . $id . '的数据库备份', $msg === '删除成功' ? '删除成功' : '删除失败', Db::instance());
 		if ($msg !== '删除成功') {
-			NodeContext::message('宝塔那边出现了一点小问题请联系开发人员判断错误');
+			NodeContext::message('宝塔那边出现了一点小问题请联系开发人员判断错误', ErrorCode::UPSTREAM_ERROR);
 		}
 		$row = Db::row('select * from MN_zj where user=?', [$user]);
 		$quota = json_decode((string)($row['backup'] ?? ''), true) ?: [];
@@ -59,33 +59,32 @@ final class DatabaseController
 			$quota['dq'] = $used - 1;
 			Db::execute('UPDATE `MN_zj` SET `backup` = ? WHERE `user` = ?', [json_encode($quota), $user]);
 		}
-		json_exit($msg);
-		return true;
+		return Response::ok(null, $msg);
 	}
 
-	/** GET /v1/user/site/database/backups/download 生成备份文件下载链接 */
-	public function download(array $params, array $ctx): bool
+	/** GET /v1/user/site/database/backups/download 生成备份文件下载链接（返回 JSON URL，不直接输出文件流） */
+	public function download(array $params, array $ctx): Response
 	{
 		require_once SYSTEM_ROOT . 'database_backup.function.php';
 		$request = $ctx['request'] ?? Request::current();
 		$filename = trim((string)$request->input('filename', ''));
 		if ($filename === '') {
-			json_exit_error('备份文件不能为空');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '备份文件不能为空');
 		}
 		$host = (array)(NodeContext::host() ?? []);
 		$api = NodeContext::api();
 		$list = $api->Databasebackuplist((string)($host['hxd'] ?? ''));
 		$item = database_backup_find_item(database_backup_list_data($list), $filename);
 		if (!$item) {
-			json_exit_error('备份文件不存在或无权限下载');
+			return Response::fail(ErrorCode::NOT_FOUND, '备份文件不存在或无权限下载');
 		}
 		[$path, $name] = database_backup_split_file((string)$item['filename']);
 		if ($path === '' || $name === '') {
-			json_exit_error('备份文件路径异常');
+			return Response::fail(ErrorCode::SERVER_ERROR, '备份文件路径异常');
 		}
 		$token = database_backup_extract_download_token($api->wailkq($path, $name));
 		if ($token === '') {
-			json_exit_error('获取下载链接失败');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '获取下载链接失败');
 		}
 		$node = (array)(NodeContext::node() ?? []);
 		$protocol = (string)($node['ptl'] ?? '') === 'true' ? 'https' : 'http';
@@ -94,31 +93,35 @@ final class DatabaseController
 			$token
 		);
 		logjl((string)($host['user'] ?? ''), '数据库备份', '下载数据库备份' . $item['filename'], '获取下载链接成功', Db::instance());
-		json_exit_success('获取下载链接成功', ['url' => $url]);
-		return true;
+		return Response::ok(['url' => $url], '获取下载链接成功');
 	}
 
 	/** POST /v1/user/site/database/backups/restore 还原备份 */
-	public function restore(array $params, array $ctx): bool
+	public function restore(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$filename = trim((string)$request->input('filename', ''));
 		$dbUser = trim((string)$request->input('user', ''));
 		$data = NodeContext::api()->Databaserestore($filename, $dbUser) ?: [];
 		$msg = (string)($data['msg'] ?? '');
+		$ok = array_key_exists('status', $data)
+			? in_array($data['status'], [true, 'true', 1, '1'], true)
+			: ($msg === '' || str_contains($msg, '成功'));
 		logjl(
 			(string)(NodeContext::host()['user'] ?? ''),
 			'数据库备份',
 			'恢复了数据库备份' . $filename,
-			$msg === '备份成功!' ? '恢复成功' : '恢复失败',
+			$ok ? '恢复成功' : '恢复失败',
 			Db::instance()
 		);
-		json_exit($msg);
-		return true;
+		if ($ok) {
+			return Response::ok(null, $msg);
+		}
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, $msg !== '' ? $msg : '恢复失败');
 	}
 
 	/** PUT /v1/user/site/database/access 设置数据库访问权限 */
-	public function access(array $params, array $ctx): bool
+	public function access(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$host = (array)(NodeContext::host() ?? []);
@@ -126,18 +129,23 @@ final class DatabaseController
 			(string)($host['sqluser'] ?? ''),
 			(string)$request->input('dataAccess', '')
 		) ?: [];
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		$msg = (string)($data['msg'] ?? '');
+		$ok = !array_key_exists('status', $data)
+			|| in_array($data['status'], [true, 'true', 1, '1'], true);
+		if ($ok) {
+			return Response::ok(null, $msg);
+		}
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, $msg !== '' ? $msg : '操作失败');
 	}
 
 	/** DELETE /v1/user/site/database/tables 清空库内所有表 */
-	public function truncateAll(array $params, array $ctx): bool
+	public function truncateAll(array $params, array $ctx): Response
 	{
 		$host = (array)(NodeContext::host() ?? []);
 		$dbUser = (string)($host['sqluser'] ?? '');
 		$conn = mysqli_connect('localhost', $dbUser, mnbt_secret_decrypt((string)($host['sqlpass'] ?? '')), $dbUser);
 		if (!$conn) {
-			NodeContext::message('数据库连接失败请联系开发人员');
+			NodeContext::message('数据库连接失败请联系开发人员', ErrorCode::SERVER_ERROR);
 		}
 		$tables = [];
 		$result = mysqli_query($conn, 'SHOW TABLES');
@@ -150,9 +158,7 @@ final class DatabaseController
 		foreach ($tables as $table) {
 			mysqli_query($conn, 'DROP TABLE IF EXISTS `' . str_replace('`', '``', $table) . '`');
 		}
-		// 先记日志再输出：json_exit 会 exit，后面的 logjl 永远不会执行
 		logjl((string)($host['user'] ?? ''), '清空数据库', '清空了所有数据库表（共 ' . count($tables) . ' 张）', '清空成功', Db::instance());
-		json_exit('删除成功');
-		return true;
+		return Response::ok(null, '删除成功');
 	}
 }

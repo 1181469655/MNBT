@@ -3,7 +3,9 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
@@ -11,11 +13,12 @@ use MNBT\Modules\User\NodeContext;
  * monitor_toggle / notice_read）
  *
  * 列表类动作（monitor_list / monitor_log_list / notice_list）仍在 panel.php，随该文件迁移。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class MonitorController
 {
 	/** POST /v1/user/monitor/tasks 新增或修改监控任务 */
-	public function save(array $params, array $ctx): bool
+	public function save(array $params, array $ctx): Response
 	{
 		require_once SYSTEM_ROOT . 'monitor.function.php';
 		monitor_ensure_tables(Db::instance());
@@ -42,16 +45,16 @@ final class MonitorController
 		$enabled = (string)$request->input('enabled', 'true') === 'true' ? 'true' : 'false';
 
 		if ($name === '') {
-			json_exit('任务名称不能为空');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '任务名称不能为空');
 		}
 		if ($taskType === 'url' && $url === '') {
-			json_exit('URL不能为空');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, 'URL不能为空');
 		}
 		if ($taskType === 'resource' && !in_array($resourceType, ['web', 'sql', 'traffic'], true)) {
-			json_exit('请选择资源类型');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '请选择资源类型');
 		}
 		if ($taskType === 'url' && !monitor_is_safe_url($url)) {
-			json_exit('URL格式错误或不允许访问内网地址');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, 'URL格式错误或不允许访问内网地址');
 		}
 		if ($taskType === 'resource') {
 			// 资源类任务不探测 URL，固定默认探测参数
@@ -69,7 +72,7 @@ final class MonitorController
 		$next = date('Y-m-d H:i:s', time() + (int)$interval);
 		if ($id > 0) {
 			if (!Db::row('SELECT id FROM MN_monitor_task WHERE id=? AND user=? limit 1', [$id, $user])) {
-				json_exit('任务不存在');
+				return Response::fail(ErrorCode::NOT_FOUND, '任务不存在');
 			}
 			$ok = Db::execute(
 				'UPDATE MN_monitor_task SET name=?,task_type=?,url=?,resource_type=?,resource_threshold=?,method=?,'
@@ -81,11 +84,13 @@ final class MonitorController
 					$enabled, $next, $now, $id, $user,
 				]
 			);
-			json_exit($ok ? '保存成功' : '保存失败');
+			return $ok
+				? Response::ok(null, '保存成功')
+				: Response::fail(ErrorCode::SERVER_ERROR, '保存失败');
 		}
 
 		if ((int)Db::column('SELECT count(*) FROM MN_monitor_task WHERE user=?', [$user]) >= 5) {
-			json_exit('每个用户最多只能添加5个监控任务');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '每个用户最多只能添加5个监控任务');
 		}
 		$ok = Db::execute(
 			'INSERT INTO MN_monitor_task (user,name,task_type,url,resource_type,resource_threshold,method,'
@@ -98,31 +103,33 @@ final class MonitorController
 				$enabled, $next, $now, $now,
 			]
 		);
-		json_exit($ok ? '添加成功' : '添加失败');
-		return true;
+		return $ok
+			? Response::ok(null, '添加成功')
+			: Response::fail(ErrorCode::SERVER_ERROR, '添加失败');
 	}
 
 	/** DELETE /v1/user/monitor/tasks/{id} 删除任务及其日志 */
-	public function destroy(array $params, array $ctx): bool
+	public function destroy(array $params, array $ctx): Response
 	{
 		$id = (int)($params['id'] ?? 0);
 		if ($id <= 0) {
-			json_exit('参数错误');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '参数错误');
 		}
 		$user = (string)(NodeContext::host()['user'] ?? '');
 		$ok = Db::execute('DELETE FROM MN_monitor_task WHERE id=? AND user=?', [$id, $user]);
 		Db::execute('DELETE FROM MN_monitor_log WHERE task_id=? AND user=?', [$id, $user]);
-		json_exit($ok ? '删除成功' : '删除失败');
-		return true;
+		return $ok
+			? Response::ok(null, '删除成功')
+			: Response::fail(ErrorCode::SERVER_ERROR, '删除失败');
 	}
 
 	/** POST /v1/user/monitor/tasks/{id}/toggle 切换任务开关 */
-	public function toggle(array $params, array $ctx): bool
+	public function toggle(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$id = (int)($params['id'] ?? 0);
 		if ($id <= 0) {
-			json_exit('参数错误');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '参数错误');
 		}
 		$user = (string)(NodeContext::host()['user'] ?? '');
 		$enabled = (string)$request->input('enabled', 'true') === 'true' ? 'true' : 'false';
@@ -130,12 +137,13 @@ final class MonitorController
 			'UPDATE MN_monitor_task SET enabled=?,next_run=?,updated_at=? WHERE id=? AND user=?',
 			[$enabled, date('Y-m-d H:i:s', time() + 60), date('Y-m-d H:i:s'), $id, $user]
 		);
-		json_exit($ok ? '修改成功' : '修改失败');
-		return true;
+		return $ok
+			? Response::ok(null, '修改成功')
+			: Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
 	}
 
 	/** POST /v1/user/notices/read 标记通知已读（id=0 表示全部已读） */
-	public function readNotice(array $params, array $ctx): bool
+	public function readNotice(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$id = (int)$request->input('id', 0);
@@ -143,7 +151,8 @@ final class MonitorController
 		$ok = $id > 0
 			? Db::execute("UPDATE MN_notice_log SET is_read='true' WHERE id=? AND user=?", [$id, $user])
 			: Db::execute("UPDATE MN_notice_log SET is_read='true' WHERE user=?", [$user]);
-		json_exit($ok ? '操作成功' : '操作失败');
-		return true;
+		return $ok
+			? Response::ok(null, '操作成功')
+			: Response::fail(ErrorCode::SERVER_ERROR, '操作失败');
 	}
 }

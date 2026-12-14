@@ -815,11 +815,8 @@ async function saveGzip() {
     types: forms.gzip.types.trim(),
   })
   setSaving('gzip', false)
-  // 后端 json_exit 失败时 success 仍为 true,需按消息关键字判定真实结果
-  if (r.ok && /成功/.test(r.message || '')) {
+  if (r.ok) {
     MessagePlugin.success(forms.gzip.on ? 'Gzip 已启用' : 'Gzip 已关闭')
-  } else if (r.ok) {
-    MessagePlugin.error(r.message || '操作失败')
   }
 }
 
@@ -858,11 +855,8 @@ async function saveSqlAuth() {
   setSaving('sql-auth', true)
   const r = await setSqlAuth(target)
   setSaving('sql-auth', false)
-  // 后端 json_exit 失败时 success 仍为 true,需按消息关键字判定真实结果
-  if (r.ok && /成功/.test(r.message || '')) {
+  if (r.ok) {
     MessagePlugin.success('SQL 权限设置已保存')
-  } else if (r.ok) {
-    MessagePlugin.error(r.message || '操作失败')
   }
 }
 

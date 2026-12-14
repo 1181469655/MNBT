@@ -4,9 +4,9 @@ import { MessagePlugin } from 'tdesign-vue-next'
 /**
  * Docker 控制台 API 封装（P1：原 docker/ajax.php?gn=* 已收敛为 /v1/docker/* 路由）
  *
- * 后端响应形状沿用旧接口：{ success, code, msg, ...extra }
- * 这里保留 { ok, message, data, raw } 的返回契约，data 即整个响应对象，
- * 视图按需取 data.container / data.me / data.node / data.data 等。
+ * 后端统一返回 MNBT\Http\Response 包络：{ success, code, msg, data, meta }
+ * 这里保留 { ok, message, data, raw } 的返回契约：data 即包络 data，
+ * 视图按需取 data.container / data.me / data.node / data.data 等（与原业务字段一致）。
  *
  * @param {string} method  get / post / delete
  * @param {string} path    /v1/docker 之后的路由片段
@@ -14,26 +14,24 @@ import { MessagePlugin } from 'tdesign-vue-next'
  * @param {{silent?:boolean}} opts  silent=true 时失败不弹窗
  */
 async function dkApi(method, path, data = {}, { silent = false } = {}) {
+  // http.js 对非 2xx 会自行 toast，这里统一静默后自行处理，避免重复提示
   const r = await apiRequest(method, path, data, { silent: true })
   const raw = r.raw
   const obj = raw && typeof raw === 'object' ? raw : null
 
-  // 会话过期：ScopeGateway 输出 {code:1000}，统一跳回登录页
-  if (obj && (obj.code === 1000 || obj.code === '1000')) {
+  // 会话过期：鉴权中间件输出统一失败包络 code=1000，统一跳回登录页（登录接口的凭证错误不算会话过期）
+  if (path !== '/session' && obj && (obj.code === 1000 || obj.code === '1000')) {
     MessagePlugin.warning('登录已过期，正在跳转登录页…')
     setTimeout(() => { window.location.href = './login.php' }, 800)
     return { ok: false, message: '登录已过期', data: null, raw }
   }
 
-  const ok = !!obj && (obj.success === true || obj.code === 200)
-  let message = ''
-  if (obj) {
-    message = typeof obj.msg === 'string' && obj.msg !== '' ? obj.msg : (typeof obj.code === 'string' ? obj.code : '')
-  }
+  const ok = !!r.ok
+  const message = r.message || (obj && typeof obj.msg === 'string' ? obj.msg : '')
   if (!ok && !silent) {
-    MessagePlugin.error(message || r.message || '请求失败')
+    MessagePlugin.error(message || '请求失败')
   }
-  return { ok, message, data: obj, raw }
+  return { ok, message, data: r.data, raw }
 }
 
 // ===== 认证 =====

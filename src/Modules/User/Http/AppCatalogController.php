@@ -3,17 +3,18 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端程序商店与密码目录（R7：原 user/api/panel.php 的 deploy_list / pass_list）
  *
- * 阶段 1 保留旧响应形状：{qk:1, code:'获取成功', msg:{...}}。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class AppCatalogController
 {
 	/** GET /v1/user/apps 可部署程序列表（含主机空间配额，供前端判断能否部署） */
-	public function deployable(array $params, array $ctx): bool
+	public function deployable(array $params, array $ctx): Response
 	{
 		$rows = Db::all("SELECT * FROM MN_bs WHERE qk='1' OR qk=1 ORDER BY id DESC");
 		if (!$rows) {
@@ -35,16 +36,15 @@ final class AppCatalogController
 			];
 		}
 		$host = (array)(NodeContext::host() ?? []);
-		$this->raw(['qk' => 1, 'code' => '获取成功', 'msg' => [
+		return Response::ok([
 			'list' => $list,
 			'web' => json_decode((string)($host['hxa'] ?? ''), true) ?: [],
 			'sql' => json_decode((string)($host['hxb'] ?? ''), true) ?: [],
-		]]);
-		return true;
+		], '获取成功');
 	}
 
 	/** GET /v1/user/site/password-dirs 密码访问目录列表 */
-	public function passwordDirs(array $params, array $ctx): bool
+	public function passwordDirs(array $params, array $ctx): Response
 	{
 		$host = (array)(NodeContext::host() ?? []);
 		$data = NodeContext::api()->GetLogs((string)($host['btid'] ?? '')) ?: [];
@@ -69,8 +69,7 @@ final class AppCatalogController
 				}
 			}
 		}
-		$this->raw(['qk' => 1, 'code' => '获取成功', 'msg' => ['list' => array_values((array)$list)]]);
-		return true;
+		return Response::ok(['list' => array_values((array)$list)], '获取成功');
 	}
 
 	/** 程序包里的 JSON 字段统一转数组 */
@@ -81,13 +80,5 @@ final class AppCatalogController
 		}
 		$decoded = json_decode((string)$value, true);
 		return is_array($decoded) ? $decoded : [];
-	}
-
-	private function raw(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 	}
 }

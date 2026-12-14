@@ -1,6 +1,6 @@
 /**
  * 在线文件管理 API（/v1/user/files*）
- * 后端契约：成功 {qk:1, code, ...payload 平铺}；失败 {success:false, qk:4, code}
+ * 后端统一返回 MNBT\Http\Response 包络：{success, code, msg, data, meta}
  * 路径一律站点相对路径（/ 开头，站点根为 /），详见 docs/api/user.md §3.3
  */
 import { apiRequest } from '@/shared/api/http'
@@ -8,10 +8,10 @@ import http from '@/shared/api/http'
 
 const S = { silent: true }
 
-/** 统一包装：views 只关心 {ok, code, raw} */
+/** 统一包装：views 只关心 {ok, code, data, raw}（code 即包络 msg 文案） */
 async function call(method, path, data = {}) {
   const r = await apiRequest(method, path, data, S)
-  return { ok: r.ok, code: r.message, raw: r.raw }
+  return { ok: r.ok, code: r.message, data: r.data, raw: r.raw }
 }
 
 export const listDir = (path, page, limit, sort, sortOrder) =>
@@ -47,17 +47,18 @@ export const setAccess = (path, access) => call('put', '/files/access', { path, 
 /** 从文件管理器导入 SQL 文件 */
 export async function importSql(path, filename) {
   const r = await apiRequest('post', '/site/import-sql', { path, filename })
-  return { ok: r.ok, code: r.message, raw: r.raw }
+  return { ok: r.ok, code: r.message, data: r.data, raw: r.raw }
 }
 
 /** 断点续传：查询节点已接收字节数（返回 {ok, size}) */
 export async function uploadPrepare(path, name, size) {
   const r = await call('post', '/files/upload/prepare', { path, name, size: String(size) })
-  return { ok: r.ok, code: r.code, size: r.ok ? Number(r.raw.size) || 0 : 0 }
+  const d = r.data && typeof r.data === 'object' ? r.data : {}
+  return { ok: r.ok, code: r.code, size: r.ok ? Number(d.size) || 0 : 0 }
 }
 
 /**
- * 分片上传（原始响应：{qk:1, size:下一偏移, done:false} / {qk:1, done:true} / {qk:4, code}）
+ * 分片上传（返回统一包络原始体：成功 data={size:下一偏移, done:false} / {done:true}，失败为非 2xx 抛错）
  * signal: AbortSignal，用于取消上传
  */
 export function uploadChunk(path, name, start, size, blob, signal) {

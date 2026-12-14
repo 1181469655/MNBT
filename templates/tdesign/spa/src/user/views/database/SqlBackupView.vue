@@ -120,12 +120,9 @@ async function create() {
   creating.value = true
   const r = await createBackup(dbId.value)
   creating.value = false
-  // 后端 json_exit 失败时 success 仍为 true,需按消息关键字判定真实结果
-  if (r.ok && /成功/.test(r.message || '')) {
+  if (r.ok) {
     MessagePlugin.success('备份成功')
     load()
-  } else if (r.ok) {
-    MessagePlugin.error(r.message || '备份失败')
   }
 }
 
@@ -137,7 +134,7 @@ async function download(row) {
   }
   const r = await downloadBackup(file)
   if (r.ok) {
-    const url = r.raw?.url || (r.data && typeof r.data === 'object' ? r.data.url : '')
+    const url = r.data && typeof r.data === 'object' ? r.data.url : ''
     if (url) {
       window.open(url, '_blank', 'noopener')
     } else {
@@ -155,11 +152,9 @@ function restore(row) {
     onConfirm: async () => {
       const r = await restoreBackup(dbUser.value, backupFile(row))
       dlg.destroy()
-      if (r.ok && /成功/.test(r.message || '')) {
+      if (r.ok) {
         MessagePlugin.success('恢复成功')
         load()
-      } else if (r.ok) {
-        MessagePlugin.error(r.message || '恢复失败')
       }
     },
     onClose: () => dlg.destroy(),
@@ -174,11 +169,9 @@ function del(row) {
     onConfirm: async () => {
       const r = await deleteBackup(row.id)
       dlg.destroy()
-      if (r.ok && /成功/.test(r.message || '')) {
+      if (r.ok) {
         MessagePlugin.success('删除成功')
         load()
-      } else if (r.ok) {
-        MessagePlugin.error(r.message || '删除失败')
       }
     },
     onClose: () => dlg.destroy(),

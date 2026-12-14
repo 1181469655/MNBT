@@ -3,19 +3,21 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端站点基础操作（R7：原 user/api/site.php 的 phpxg / tjmmfw / scmmfw / xgmrwd /
  * hqjt / setwjt / setyxml / xgpass）
  *
- * 阶段 1 保留旧响应形状：{"code":"..."} / 文本 / json_exit。
+ * 内部接口统一返回 MNBT\Http\Response 包络；GET /v1/user/site/rewrite 为纯文本通道。
  */
 final class SiteController
 {
 	/** PUT /v1/user/site/php 切换 PHP 版本 */
-	public function php(array $params, array $ctx): bool
+	public function php(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$version = (string)$request->input('php', '');
@@ -30,20 +32,18 @@ final class SiteController
 			Db::instance()
 		);
 		if ($ok) {
-			$this->raw(['code' => '修改成功', 'phpversion' => $version]);
-		} else {
-			$this->raw(['code' => '修改失败：' . ($data['msg'] ?? '未知错误')]);
+			return Response::ok(['phpversion' => $version], '修改成功');
 		}
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, '修改失败：' . ($data['msg'] ?? '未知错误'));
 	}
 
 	/** POST /v1/user/site/password-protection 添加密码访问目录 */
-	public function addPasswordDir(array $params, array $ctx): bool
+	public function addPasswordDir(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = (string)$request->input('mbml', '');
 		if (substr($dir, 0, 1) !== '/') {
-			NodeContext::message('目录格式错误！');
+			NodeContext::message('目录格式错误！', ErrorCode::VALIDATION_FAILED);
 		}
 		$data = NodeContext::api()->GetLogst(
 			$this->btid(),
@@ -53,34 +53,31 @@ final class SiteController
 			(string)$request->input('pass', '')
 		) ?: [];
 		logjl($this->user(), '密码访问', '添加了密码访问目录' . $dir, '添加成功', Db::instance());
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		return $this->nodeMessage($data);
 	}
 
 	/** DELETE /v1/user/site/password-protection 删除密码访问目录 */
-	public function deletePasswordDir(array $params, array $ctx): bool
+	public function deletePasswordDir(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$name = (string)$request->input('mb', '');
 		$data = NodeContext::api()->GetLogsr($this->btid(), $name) ?: [];
 		logjl($this->user(), '密码访问', '删除了密码访问目录' . $name, '删除成功', Db::instance());
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		return $this->nodeMessage($data);
 	}
 
 	/** PUT /v1/user/site/default-doc 修改默认文档 */
-	public function defaultDoc(array $params, array $ctx): bool
+	public function defaultDoc(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$index = (string)$request->input('ml', '');
 		$data = NodeContext::api()->GetLogsea($this->btid(), $index) ?: [];
 		logjl($this->user(), '默认文档', '修改默认文档为' . $index, '修改成功', Db::instance());
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		return $this->nodeMessage($data);
 	}
 
-	/** GET /v1/user/site/rewrite?xz=规则名 读取伪静态规则内容（xz=0.当前 读本站点） */
-	public function rewrite(array $params, array $ctx): bool
+	/** GET /v1/user/site/rewrite?xz=规则名 读取伪静态规则内容（xz=0.当前 读本站点；纯文本通道） */
+	public function rewrite(array $params, array $ctx): string
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$name = (string)$request->input('xz', '0.当前');
@@ -88,12 +85,11 @@ final class SiteController
 		$node = (array)(NodeContext::node() ?? []);
 		$base = (string)($node['btos'] ?? '') === '1' ? '/www/server/panel/' : 'D:/BtSoft/panel/';
 		$data = NodeContext::api()->GetLogswt($base . $relative . '.conf') ?: [];
-		$this->rawText((string)($data['data'] ?? ''));
-		return true;
+		return (string)($data['data'] ?? '');
 	}
 
 	/** PUT /v1/user/site/rewrite 写入伪静态规则 */
-	public function saveRewrite(array $params, array $ctx): bool
+	public function saveRewrite(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$content = (string)$request->input('wb', '');
@@ -103,35 +99,33 @@ final class SiteController
 		} else {
 			$data = NodeContext::api()->setwjt(['', '/www/server/panel/vhost/rewrite/' . NodeContext::site() . '.conf']) ?: [];
 		}
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		return $this->nodeMessage($data);
 	}
 
 	/** PUT /v1/user/site/run-path 设置运行目录 */
-	public function runPath(array $params, array $ctx): bool
+	public function runPath(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = (string)$request->input('wb', '');
 		if (substr($dir, 0, 1) !== '/') {
-			NodeContext::message('目录格式错误！');
+			NodeContext::message('目录格式错误！', ErrorCode::VALIDATION_FAILED);
 		}
 		$data = NodeContext::api()->setyxml([$this->btid(), $dir, NodeContext::osPrefix() . NodeContext::site()]) ?: [];
 		logjl($this->user(), '运行目录', '设置运行目录为' . $dir, '设置成功', Db::instance());
-		json_exit((string)($data['msg'] ?? ''));
-		return true;
+		return $this->nodeMessage($data);
 	}
 
 	/** PUT /v1/user/profile/passwords 修改 FTP / 数据库密码（都为空或过短直接拒绝） */
-	public function passwords(array $params, array $ctx): bool
+	public function passwords(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$ftpPass = (string)$request->input('ftp', '');
 		$sqlPass = (string)$request->input('sql', '');
 		if ((mb_strlen($ftpPass) < 6 && mb_strlen($ftpPass) != 0) || (mb_strlen($sqlPass) < 6 && mb_strlen($sqlPass) != 0)) {
-			NodeContext::message('错误！FTP密码和数据库密码都不能小于6位！');
+			NodeContext::message('错误！FTP密码和数据库密码都不能小于6位！', ErrorCode::VALIDATION_FAILED);
 		}
 		if ($ftpPass === '' && $sqlPass === '') {
-			NodeContext::message('错误！FTP密码和SQL密码不能全为空！');
+			NodeContext::message('错误！FTP密码和SQL密码不能全为空！', ErrorCode::VALIDATION_FAILED);
 		}
 		$host = (array)(NodeContext::host() ?? []);
 		$api = NodeContext::api();
@@ -150,8 +144,7 @@ final class SiteController
 			'update `MN_zj` set `sqlpass` =?, `pass` =? where `user`=?',
 			[mnbt_secret_encrypt($sqlPass), mnbt_secret_encrypt($ftpPass), $this->user()]
 		);
-		json_exit($ok ? '修改成功' : '修改失败');
-		return true;
+		return $ok ? Response::ok(null, '修改成功') : Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
 	}
 
 	/** 宝塔内站点 id（MN_zj.btid） */
@@ -189,19 +182,18 @@ final class SiteController
 		return $protocol . '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? '');
 	}
 
-	private function raw(array $payload): void
+	/**
+	 * 宝塔返回统一转为包络：缺 status 视为成功，status 为 false 视为上游失败。
+	 *
+	 * @param array<string,mixed> $data
+	 */
+	private function nodeMessage(array $data): Response
 	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
+		$msg = (string)($data['msg'] ?? '');
+		$ok = !array_key_exists('status', $data) || $data['status'] === true || $data['status'] === 'true';
+		if ($ok) {
+			return Response::ok(null, $msg);
 		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
-	}
-
-	private function rawText(string $text): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: text/html; charset=UTF-8');
-		}
-		echo $text;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, $msg !== '' ? $msg : '操作失败');
 	}
 }

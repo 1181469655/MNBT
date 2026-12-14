@@ -3,14 +3,16 @@
 namespace MNBT\Modules\Docker\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Docker\Console\ConsoleContext;
 
 /**
  * Docker 控制台应用商店（R7：原 docker/ajax.php 的 app_list / app_detail / app_dependence / app_create）
  *
  * 单容器模型 + 套餐配额校验 + 端口冲突检测，创建成功只写"创建中"状态，
- * 容器真实状态由 GET /v1/docker/container 回写。
+ * 容器真实状态由 GET /v1/docker/container 回写；响应统一为 MNBT\Http\Response 包络。
  */
 final class ConsoleAppController
 {
@@ -22,27 +24,27 @@ final class ConsoleAppController
 	}
 
 	/** GET /v1/docker/apps 应用商店列表 */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$me = $this->context->requireUser();
 		[$bt] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
-		return $this->context->json(200, 'ok', ['data' => $bt->app_list()]);
+		return Response::ok(['data' => $bt->app_list()]);
 	}
 
 	/** GET /v1/docker/apps/{appname} 单个应用详情（按 appname 过滤列表） */
-	public function show(array $params, array $ctx): bool
+	public function show(array $params, array $ctx): Response
 	{
 		$me = $this->context->requireUser();
 		[$bt] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
 		$appname = (string)($params['appname'] ?? '');
 		if ($appname === '') {
-			return $this->context->json(100, '缺少应用名');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '缺少应用名');
 		}
 		$r = $bt->app_list();
 		$list = $r['data'] ?? $r;
@@ -56,34 +58,34 @@ final class ConsoleAppController
 			}
 		}
 		if (!$found) {
-			return $this->context->json(100, '应用不存在');
+			return Response::fail(ErrorCode::NOT_FOUND, '应用不存在');
 		}
-		return $this->context->json(200, 'ok', ['app' => $found]);
+		return Response::ok(['app' => $found]);
 	}
 
 	/** GET /v1/docker/apps/{appname}/dependence 应用依赖 */
-	public function dependence(array $params, array $ctx): bool
+	public function dependence(array $params, array $ctx): Response
 	{
 		$me = $this->context->requireUser();
 		[$bt] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
-		return $this->context->json(200, 'ok', ['data' => $bt->app_dependence((string)($params['appname'] ?? ''))]);
+		return Response::ok(['data' => $bt->app_dependence((string)($params['appname'] ?? ''))]);
 	}
 
 	/** POST /v1/docker/apps 创建应用（开通容器） */
-	public function store(array $params, array $ctx): bool
+	public function store(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$me = $this->context->requireUser();
 		// 单容器：已有容器则拒绝
 		if (!empty($me['container_id']) || !empty($me['service_name'])) {
-			return $this->context->json(100, '每个账户仅允许创建一个容器，如需重建请联系管理员先删除现有容器');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '每个账户仅允许创建一个容器，如需重建请联系管理员先删除现有容器');
 		}
 		[$bt] = $this->context->userNode($me);
 		if (!$bt) {
-			return $this->context->json(100, '所属节点不存在，请联系管理员');
+			return Response::fail(ErrorCode::NOT_FOUND, '所属节点不存在，请联系管理员');
 		}
 		// 表单与 JSON 请求体都兼容：应用专属参数需要原样透传
 		$payload = array_merge((array)($_POST), $request->json());
@@ -93,7 +95,7 @@ final class ConsoleAppController
 		// s_version 允许为空：部分应用（如 frps）只有 m_version=latest 无子版本，
 		// 强制 s_version='0' 会拼出 latest.0 无效 tag
 		if ($appName === '' || $mVersion === '') {
-			return $this->context->json(100, '应用参数不完整');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '应用参数不完整');
 		}
 		// 配额校验
 		$plan = $this->context->plan($me);
@@ -162,14 +164,18 @@ final class ConsoleAppController
 			}
 			if ($conflicts) {
 				mnbt_log((string)$me['username'], 'Docker容器', '创建容器 ' . $appName . ' 端口冲突：' . implode('; ', $conflicts), '创建失败', Db::instance());
-				return $this->context->json(100, '端口冲突：' . implode('；', $conflicts) . '。请返回应用商店，系统将自动分配新端口。');
+				return Response::fail(ErrorCode::CONFLICT, '端口冲突：' . implode('；', $conflicts) . '。请返回应用商店，系统将自动分配新端口。');
 			}
 		}
 
 		$r = $bt->app_create($requestParams);
 		$ok = ($r['status'] ?? false) || ((($r['code'] ?? 1) === 0) && (($r['status'] ?? false) === true));
 		if (!$ok) {
-			return $this->context->json(100, '创建失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')), ['raw' => $r]);
+			return Response::fail(
+				ErrorCode::UPSTREAM_ERROR,
+				'创建失败：' . ($r['msg'] ?? ($r['message'] ?? '未知错误')),
+				['raw' => $r]
+			);
 		}
 		$spec = [
 			'app_name' => $appName, 'm_version' => $mVersion, 's_version' => $sVersion,
@@ -180,6 +186,6 @@ final class ConsoleAppController
 			[$serviceName, $appName, json_encode($spec, JSON_UNESCAPED_UNICODE), (int)$me['id']]
 		);
 		mnbt_log((string)$me['username'], 'Docker容器', '创建容器 ' . $appName . ' (' . $serviceName . ')', '创建中', Db::instance());
-		return $this->context->json(200, '应用创建请求已提交，请耐心等待 1-5 分钟初始化', ['service_name' => $serviceName]);
+		return Response::ok(['service_name' => $serviceName], '应用创建请求已提交，请耐心等待 1-5 分钟初始化');
 	}
 }

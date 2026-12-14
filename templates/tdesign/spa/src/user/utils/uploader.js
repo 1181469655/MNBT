@@ -70,19 +70,22 @@ export class ChunkUploader {
         raw = await uploadChunk(this.path, this.name, this.offset, this.file.size, blob, this.controller.signal)
       } catch (e) {
         if (this.stopped) return
-        this._error((e && e.message) || '网络错误，分片上传失败')
+        const body = e && e.response && e.response.data
+        this._error((body && typeof body === 'object' && body.msg) || (e && e.message) || '网络错误，分片上传失败')
         return
       }
       if (this.stopped) return
-      if (!raw || !(raw.qk === 1 || raw.qk === '1')) {
-        this._error((raw && raw.code) || '上传失败')
+      // 原始响应为统一包络 { success, code, msg, data }
+      if (!raw || raw.success !== true) {
+        this._error((raw && raw.msg) || '上传失败')
         return
       }
-      if (raw.done) {
+      const d = raw.data && typeof raw.data === 'object' ? raw.data : {}
+      if (d.done) {
         this._finish()
         return
       }
-      const next = Number(raw.size) || 0
+      const next = Number(d.size) || 0
       if (next <= this.offset) {
         this._error('上传未推进，请稍后重试')
         return

@@ -3,18 +3,19 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端面板初始化数据（R7：原 user/api/panel.php 的 set_init）
  *
- * 按 section 返回各功能页的初始数据；阶段 1 保留 {qk:1, code, msg:{...}} 形状与各
+ * 按 section 返回各功能页的初始数据；响应统一为 MNBT\Http\Response 包络，并保留各
  * 宝塔接口的兼容性处理（不同版本返回结构不一致的地方逐段容错）。
  */
 final class PanelInitController
 {
 	/** GET /v1/user/panel/init?section=php|mrwd|yxml|wjt|gzip|cache|mysqlcz|url|pass */
-	public function init(array $params, array $ctx): bool
+	public function init(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$section = trim((string)$request->input('section', 'php'));
@@ -104,8 +105,7 @@ final class PanelInitController
 				break;
 		}
 
-		$this->raw(['qk' => 1, 'code' => '获取成功', 'msg' => $msg]);
-		return true;
+		return Response::ok($msg, '获取成功');
 	}
 
 	/**
@@ -183,13 +183,5 @@ final class PanelInitController
 			$protocol . '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? ''),
 			(string)($node['btmy'] ?? '')
 		);
-	}
-
-	private function raw(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 	}
 }

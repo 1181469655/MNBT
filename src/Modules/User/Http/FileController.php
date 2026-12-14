@@ -3,25 +3,27 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\FileGuard;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端在线文件管理：浏览 / 读写 / 增删 / 重命名 / 复制（R7：原 user/api/file.php 前半）
  *
- * 响应形状沿用旧接口（json_exit_success / json_exit_error），前端按 qk 判定结果；
+ * 响应统一为 MNBT\Http\Response 包络；
  * 压缩解压见 FileArchiveController，上传下载见 FileTransferController。
  */
 final class FileController
 {
 	/** GET /v1/user/files 目录浏览（分页、排序） */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$path = FileGuard::normPath($request->input('path', ''));
 		if ($path === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		$page = max(1, (int)$request->input('page', 1));
 		$limit = (int)$request->input('limit', 100);
@@ -62,17 +64,16 @@ final class FileController
 		if ($total === 1 && empty($rows)) {
 			$total = 0;
 		}
-		json_exit_success('获取成功', ['rows' => $rows, 'total' => $total, 'path' => $currentPath]);
-		return true;
+		return Response::ok(['rows' => $rows, 'total' => $total, 'path' => $currentPath], '获取成功');
 	}
 
 	/** GET /v1/user/files/content 读取文件内容 */
-	public function read(array $params, array $ctx): bool
+	public function read(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$path = FileGuard::normPath($request->input('path', ''));
 		if ($path === null || $path === '/') {
-			json_exit_error('文件不存在！');
+			return Response::fail(ErrorCode::NOT_FOUND, '文件不存在！');
 		}
 		$result = NodeContext::api()->hqwjnr(FileGuard::abs($path));
 		if (!is_array($result)) {
@@ -87,7 +88,7 @@ final class FileController
 			if (!empty($result['status'])) {
 				$content = '';
 			} else {
-				json_exit_error((string)($result['msg'] ?? '文件读取失败！'));
+				return Response::fail(ErrorCode::UPSTREAM_ERROR, (string)($result['msg'] ?? '文件读取失败！'));
 			}
 		}
 		$encoding = '';
@@ -97,47 +98,45 @@ final class FileController
 				break;
 			}
 		}
-		json_exit_success('获取成功', ['content' => (string)$content, 'encoding' => $encoding]);
-		return true;
+		return Response::ok(['content' => (string)$content, 'encoding' => $encoding], '获取成功');
 	}
 
 	/** PUT /v1/user/files/content 保存文件内容 */
-	public function save(array $params, array $ctx): bool
+	public function save(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$path = FileGuard::normPath($request->input('path', ''));
 		if ($path === null || $path === '/') {
-			json_exit_error('被保存文件不存在！');
+			return Response::fail(ErrorCode::NOT_FOUND, '被保存文件不存在！');
 		}
 		if (basename($path) === '.user.ini') {
-			json_exit_error('错误！禁止修改配置文件(.user.ini)！');
+			return Response::fail(ErrorCode::FORBIDDEN, '错误！禁止修改配置文件(.user.ini)！');
 		}
 		// 文件内容原样保存，不做任何转义
 		$result = NodeContext::api()->setwj([(string)$request->input('content', ''), FileGuard::abs($path)]);
 		$ok = FileGuard::isOk($result);
 		$this->log('修改文件', '修改了文件' . $path, $ok, $result);
 		if ($ok) {
-			json_exit_success('保存成功');
+			return Response::ok(null, '保存成功');
 		}
-		json_exit_error(FileGuard::errorOf($result, '保存失败'));
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, FileGuard::errorOf($result, '保存失败'));
 	}
 
 	/** POST /v1/user/files 新建文件或目录 */
-	public function create(array $params, array $ctx): bool
+	public function create(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = FileGuard::normPath($request->input('path', ''));
 		$name = trim((string)$request->input('name', ''));
 		$type = (string)$request->input('type', 'file') === 'dir' ? 'dir' : 'file';
 		if ($dir === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		if (!FileGuard::checkName($name)) {
-			json_exit_error('名称格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '名称格式错误！');
 		}
 		if ($name === '.user.ini') {
-			json_exit_error('错误！禁止创建配置文件(.user.ini)！');
+			return Response::fail(ErrorCode::FORBIDDEN, '错误！禁止创建配置文件(.user.ini)！');
 		}
 		$api = NodeContext::api();
 		$abs = FileGuard::abs(FileGuard::child($dir, $name));
@@ -146,27 +145,26 @@ final class FileController
 		$label = $type === 'dir' ? '新建目录' : '新建文件';
 		$this->log($label, $label . FileGuard::child($dir, $name), $ok, $result);
 		if ($ok) {
-			json_exit_success('创建成功');
+			return Response::ok(null, '创建成功');
 		}
-		json_exit_error(FileGuard::errorOf($result, '创建失败'));
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, FileGuard::errorOf($result, '创建失败'));
 	}
 
 	/** DELETE /v1/user/files 删除单个文件或目录 */
-	public function destroy(array $params, array $ctx): bool
+	public function destroy(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = FileGuard::normPath($request->input('path', ''));
 		$name = trim((string)$request->input('name', ''));
 		$type = (string)$request->input('type', 'file') === 'dir' ? 'dir' : 'file';
 		if ($dir === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		if (!FileGuard::checkName($name)) {
-			json_exit_error('文件名格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '文件名格式错误！');
 		}
 		if ($name === '.user.ini') {
-			json_exit_error('错误！禁止删除配置文件(.user.ini)！');
+			return Response::fail(ErrorCode::FORBIDDEN, '错误！禁止删除配置文件(.user.ini)！');
 		}
 		$api = NodeContext::api();
 		$host = (array)(NodeContext::host() ?? []);
@@ -176,30 +174,29 @@ final class FileController
 		$ok = FileGuard::isOk($result);
 		$this->log('文件删除', '删除了文件' . FileGuard::child($dir, $name), $ok, $result);
 		if ($ok) {
-			json_exit_success('删除成功');
+			return Response::ok(null, '删除成功');
 		}
-		json_exit_error(FileGuard::errorOf($result, '删除失败'));
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, FileGuard::errorOf($result, '删除失败'));
 	}
 
 	/** DELETE /v1/user/files/batch 批量删除 */
-	public function destroyBatch(array $params, array $ctx): bool
+	public function destroyBatch(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = FileGuard::normPath($request->input('path', ''));
 		$names = FileGuard::names($request->input('names', []));
 		if ($dir === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		if ($names === null || empty($names)) {
-			json_exit_error('您未选择需要删除的文件或目录！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '您未选择需要删除的文件或目录！');
 		}
 		foreach ($names as $name) {
 			if (!FileGuard::checkName($name)) {
-				json_exit_error('文件名格式错误：' . $name);
+				return Response::fail(ErrorCode::VALIDATION_FAILED, '文件名格式错误：' . $name);
 			}
 			if ($name === '.user.ini') {
-				json_exit_error('错误！禁止删除配置文件(.user.ini)！');
+				return Response::fail(ErrorCode::FORBIDDEN, '错误！禁止删除配置文件(.user.ini)！');
 			}
 		}
 		$host = (array)(NodeContext::host() ?? []);
@@ -211,47 +208,46 @@ final class FileController
 		$ok = FileGuard::isOk($result);
 		$this->log('文件删除', '批量删除了' . count($names) . '个文件', $ok, $result);
 		if ($ok) {
-			json_exit_success('删除成功');
+			return Response::ok(null, '删除成功');
 		}
-		json_exit_error(FileGuard::errorOf($result, '删除失败'));
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, FileGuard::errorOf($result, '删除失败'));
 	}
 
 	/** PUT /v1/user/files/name 重命名 */
-	public function rename(array $params, array $ctx): bool
+	public function rename(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = FileGuard::normPath($request->input('path', ''));
 		$old = trim((string)$request->input('oldname', ''));
 		$new = trim((string)$request->input('newname', ''));
 		if ($dir === null) {
-			json_exit_error('目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '目录格式错误！');
 		}
 		if (!FileGuard::checkName($old)) {
-			json_exit_error('原文件名格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '原文件名格式错误！');
 		}
 		if (!FileGuard::checkName($new)) {
-			json_exit_error('新文件名格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '新文件名格式错误！');
 		}
 		if ($old === '.user.ini') {
-			json_exit_error('错误！禁止重命名配置文件(.user.ini)！');
+			return Response::fail(ErrorCode::FORBIDDEN, '错误！禁止重命名配置文件(.user.ini)！');
 		}
 		if ($new === '.user.ini') {
-			json_exit_error('错误！该文件(.user.ini)已存在！');
+			return Response::fail(ErrorCode::FORBIDDEN, '错误！该文件(.user.ini)已存在！');
 		}
 		if ($old === $new) {
-			json_exit_error('新名称与原名称相同！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '新名称与原名称相同！');
 		}
 		// cxname 内部含运行目录/域名绑定子目录保护
 		$result = NodeContext::api()->cxname([FileGuard::base(), $dir, $old, $new]);
 		$ok = FileGuard::isOk($result);
 		$this->log('重命名', '将' . $old . '重命名为' . $new, $ok, $result);
 		if ($ok) {
-			json_exit_success('重命名成功');
+			return Response::ok(null, '重命名成功');
 		}
-		json_exit_error(FileGuard::errorOf($result, '重命名失败'));
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, FileGuard::errorOf($result, '重命名失败'));
 	}
+
 	private function user(): string
 	{
 		return (string)(NodeContext::host()['user'] ?? '');

@@ -465,11 +465,12 @@ async function load() {
     return
   }
   // 服务端强制回落（站点目录异常时回到根目录），同步本地状态
-  if (r.raw.path && r.raw.path !== path.value) {
-    path.value = r.raw.path
+  const d = r.data && typeof r.data === 'object' ? r.data : {}
+  if (d.path && d.path !== path.value) {
+    path.value = d.path
   }
-  rows.value = (r.raw.rows || []).map((it) => ({ ...it }))
-  total.value = Number(r.raw.total) || 0
+  rows.value = (d.rows || []).map((it) => ({ ...it }))
+  total.value = Number(d.total) || 0
   selection.value = []
   selectedKeys.value = []
 }
@@ -511,7 +512,7 @@ function onSelectChange(keys, context) {
 async function calcSize(row) {
   const r = await dirSize(joinPath(row.name))
   if (r.ok) {
-    row.size = Number(r.raw.size) || 0
+    row.size = Number(r.data && r.data.size) || 0
     row.sizeShown = true
   }
 }
@@ -856,7 +857,7 @@ async function startUpload() {
 // ------------------------------------------------------------------
 async function getDownloadUrl(row) {
   const r = await fileDownload(path.value, row.name)
-  if (r.ok && r.raw.url) return r.raw.url
+  if (r.ok && r.data && r.data.url) return r.data.url
   MessagePlugin.error(r.code || '获取下载链接失败')
   return ''
 }
@@ -906,7 +907,7 @@ async function openPerm(row) {
   permVal.value = ''
   permVisible.value = true
   const r = await getAccess(permPath.value)
-  if (r.ok) permVal.value = r.raw.access || ''
+  if (r.ok) permVal.value = (r.data && r.data.access) || ''
 }
 
 async function doPerm() {
@@ -1144,7 +1145,7 @@ async function openEditor(row) {
       },
     })
     cm.setSize('100%', '560px')
-    cm.setValue(r.raw.content || '')
+    cm.setValue((r.data && r.data.content) || '')
     setTimeout(() => cm && cm.refresh(), 120)
   } catch (e) {
     MessagePlugin.error((e && e.message) || '编辑器加载失败')

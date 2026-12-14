@@ -83,7 +83,7 @@ $mnbtUserFileCopyController = new \MNBT\Modules\User\Http\FileCopyController();
 \MNBT\Http\Router::add('POST', '/v1/user/site/password-protection', [$mnbtUserSiteController, 'addPasswordDir'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('DELETE', '/v1/user/site/password-protection', [$mnbtUserSiteController, 'deletePasswordDir'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('PUT', '/v1/user/site/default-doc', [$mnbtUserSiteController, 'defaultDoc'], ['scope' => 'user', 'auth' => 'user']);
-\MNBT\Http\Router::add('GET', '/v1/user/site/rewrite', [$mnbtUserSiteController, 'rewrite'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/site/rewrite', [$mnbtUserSiteController, 'rewrite'], ['scope' => 'user', 'auth' => 'user', 'response' => 'text']);
 \MNBT\Http\Router::add('PUT', '/v1/user/site/rewrite', [$mnbtUserSiteController, 'saveRewrite'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('PUT', '/v1/user/site/run-path', [$mnbtUserSiteController, 'runPath'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('PUT', '/v1/user/profile/passwords', [$mnbtUserSiteController, 'passwords'], ['scope' => 'user', 'auth' => 'user']);

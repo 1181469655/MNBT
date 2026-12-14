@@ -3,6 +3,8 @@
 namespace MNBT\Modules\User;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
+use MNBT\Http\Response;
 use MNBT\Security\CurrentUser;
 
 /**
@@ -53,7 +55,7 @@ final class NodeContext
 	{
 		$node = self::node();
 		if ($node === null) {
-			self::message('宝塔服务器配置错误，请联系管理员');
+			self::message('宝塔服务器配置错误，请联系管理员', ErrorCode::SERVER_ERROR);
 		}
 		require_once SYSTEM_ROOT . 'bt_api.php';
 		$protocol = (string)($node['ptl'] ?? '') === 'true' ? 'https' : 'http';
@@ -63,12 +65,13 @@ final class NodeContext
 		);
 	}
 
-	/** 旧用户端响应：{"code":"提示信息"}（前端按文案判定成功/失败） */
-	public static function message(string $message): void
+	/**
+	 * 直接输出统一失败包络并终止（用于无法继续的节点/配置中止场景）。
+	 * 新代码优先由控制器返回 Response；保留该方法兼容既有调用点。
+	 */
+	public static function message(string $message, int $code = ErrorCode::BUSINESS_REJECTED): void
 	{
-		if (!headers_sent()) {
-			header('Content-Type: text/html; charset=UTF-8');
-		}
-		exit(json_encode(['code' => $message], JSON_UNESCAPED_UNICODE));
+		Response::fail($code, $message)->send();
+		exit;
 	}
 }

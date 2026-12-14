@@ -3,30 +3,32 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端站点用量与增强（R7：原 user/api/site.php 的 sqldr / sxsyxx / setgzip）
  *
- * 阶段 1 保留旧响应形状与旧判定口径（空间超限即停站、停 FTP）。
+ * 响应统一为 MNBT\Http\Response 包络，保留旧判定口径（空间超限即停站、停 FTP）。
  */
 final class SiteUsageController
 {
 	/** POST /v1/user/site/import-sql 导入站点目录下的 .sql 文件 */
-	public function importSql(array $params, array $ctx): bool
+	public function importSql(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$dir = (string)$request->input('path', '');
 		$name = (string)$request->input('filename', '');
 		if (substr($dir, 0, 1) !== '/') {
-			NodeContext::message('目录格式错误！');
+			NodeContext::message('目录格式错误！', ErrorCode::VALIDATION_FAILED);
 		}
 		if (strpos($name, '/') !== false) {
-			NodeContext::message('文件名格式错误！');
+			NodeContext::message('文件名格式错误！', ErrorCode::VALIDATION_FAILED);
 		}
 		if (substr(strtolower($name), -4, 4) !== '.sql') {
-			NodeContext::message('错误！您导入的文件不是SQL文件！');
+			NodeContext::message('错误！您导入的文件不是SQL文件！', ErrorCode::VALIDATION_FAILED);
 		}
 		$host = (array)(NodeContext::host() ?? []);
 		$path = NodeContext::osPrefix() . (string)($host['sqldz'] ?? '') . $dir;
@@ -40,29 +42,35 @@ final class SiteUsageController
 			}
 		}
 		if (!$file) {
-			NodeContext::message('错误！文件不存在！');
+			NodeContext::message('错误！文件不存在！', ErrorCode::NOT_FOUND);
 		}
 		$quota = json_decode((string)($host['hxb'] ?? ''), true) ?: [];
 		$size = (int)round((int)($file['size'] ?? 0) / 1048576);
 		$max = (float)($quota['max'] ?? 0);
 		$used = (float)($quota['dq'] ?? 0);
 		if ($size > $max) {
-			NodeContext::message('错误！导入的文件大于您的最大可用数据库空间！');
+			NodeContext::message('错误！导入的文件大于您的最大可用数据库空间！', ErrorCode::BUSINESS_REJECTED);
 		}
 		if ($max <= $used) {
-			NodeContext::message('错误！您的数据库空间已满！');
+			NodeContext::message('错误！您的数据库空间已满！', ErrorCode::BUSINESS_REJECTED);
 		}
 		if ($size > $max - $used) {
-			NodeContext::message('错误！导入的文件大于您现在可用的数据库空间大小！请清除数据库空间至剩余' . $size . 'MB为止！');
+			NodeContext::message('错误！导入的文件大于您现在可用的数据库空间大小！请清除数据库空间至剩余' . $size . 'MB为止！', ErrorCode::BUSINESS_REJECTED);
 		}
 		$result = $api->drsql([$path . $name, (string)($host['sqluser'] ?? '')]) ?: [];
-		logjl((string)($host['user'] ?? ''), '导入SQL', '导入SQL文件' . $name, '导入成功', Db::instance());
-		json_exit((string)($result['msg'] ?? ''));
-		return true;
+		$msg = (string)($result['msg'] ?? '');
+		$ok = array_key_exists('status', $result)
+			? in_array($result['status'], [true, 'true', 1, '1'], true)
+			: ($msg === '' || str_contains($msg, '成功'));
+		logjl((string)($host['user'] ?? ''), '导入SQL', '导入SQL文件' . $name, $ok ? '导入成功' : '导入失败', Db::instance());
+		if ($ok) {
+			return Response::ok(null, $msg);
+		}
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, $msg !== '' ? $msg : '导入失败');
 	}
 
 	/** POST /v1/user/site/refresh-usage 刷新网页空间 / 数据库空间 / 流量，超限即停站 */
-	public function refreshUsage(array $params, array $ctx): bool
+	public function refreshUsage(array $params, array $ctx): Response
 	{
 		$host = (array)(NodeContext::host() ?? []);
 		$id = (int)($host['id'] ?? 0);
@@ -136,12 +144,11 @@ final class SiteUsageController
 			$api->ztweb((string)($host['btid'] ?? ''), $site);
 			$api->ftpxg((string)($host['ftpid'] ?? ''), (string)($host['user'] ?? ''), '0');
 		}
-		json_exit('刷新成功！');
-		return true;
+		return Response::ok(null, '刷新成功！');
 	}
 
 	/** PUT /v1/user/site/gzip 开启 / 关闭 Gzip 压缩 */
-	public function gzip(array $params, array $ctx): bool
+	public function gzip(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$action = $request->input('action', $request->input('status', ''));
@@ -170,10 +177,9 @@ final class SiteUsageController
 		$user = (string)(NodeContext::host()['user'] ?? '');
 		if ($ok) {
 			logjl($user, 'Gzip配置', '修改Gzip压缩为: ' . $action, '修改成功', Db::instance());
-			json_exit('修改成功');
+			return Response::ok(null, '修改成功');
 		}
 		logjl($user, 'Gzip配置', '修改Gzip压缩为: ' . $action, '修改失败：' . ($result['msg'] ?? '未知错误'), Db::instance());
-		json_exit('操作失败：' . ($result['msg'] ?? '未知错误'));
-		return true;
+		return Response::fail(ErrorCode::UPSTREAM_ERROR, '操作失败：' . ($result['msg'] ?? '未知错误'));
 	}
 }

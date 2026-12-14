@@ -3,7 +3,9 @@
 namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\User\FileGuard;
 use MNBT\Modules\User\NodeContext;
 
@@ -11,11 +13,12 @@ use MNBT\Modules\User\NodeContext;
  * 用户端文件复制 / 剪切（R7：原 user/api/file.php 的 file_copy）
  *
  * 逐个文件复制，避免宝塔批量复制接口造成跨站点粘贴；剪切在复制成功后删除源文件。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class FileCopyController
 {
 	/** POST /v1/user/files/copy 复制 / 剪切（type=cut 表示剪切） */
-	public function copy(array $params, array $ctx): bool
+	public function copy(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$from = FileGuard::normPath($request->input('ypath', ''));
@@ -23,29 +26,29 @@ final class FileCopyController
 		$names = FileGuard::names($request->input('names', []));
 		$cut = (string)$request->input('type', 'copy') === 'cut';
 		if ($from === null) {
-			json_exit_error('原目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '原目录格式错误！');
 		}
 		if ($to === null) {
-			json_exit_error('粘贴目录格式错误！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '粘贴目录格式错误！');
 		}
 		if ($names === null || empty($names)) {
-			json_exit_error('错误！您未选择任何文件！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '错误！您未选择任何文件！');
 		}
 		foreach ($names as $name) {
 			if (!FileGuard::checkName($name)) {
-				json_exit_error('文件名格式错误：' . $name);
+				return Response::fail(ErrorCode::VALIDATION_FAILED, '文件名格式错误：' . $name);
 			}
 			if ($name === '.user.ini') {
-				json_exit_error('错误！禁止操作配置文件(.user.ini)！');
+				return Response::fail(ErrorCode::FORBIDDEN, '错误！禁止操作配置文件(.user.ini)！');
 			}
 		}
 		if ($from === $to) {
-			json_exit_error('错误！原目录与粘贴目录不能相同！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '错误！原目录与粘贴目录不能相同！');
 		}
 		if ($to !== '/') {
 			foreach ($names as $name) {
 				if (strpos($to, $from . $name . '/') === 0) {
-					json_exit_error('错误的逻辑，从' . $from . $name . '粘贴到' . $to . '有包含关系，存在无限循环复制风险！');
+					return Response::fail(ErrorCode::VALIDATION_FAILED, '错误的逻辑，从' . $from . $name . '粘贴到' . $to . '有包含关系，存在无限循环复制风险！');
 				}
 			}
 		}
@@ -81,12 +84,12 @@ final class FileCopyController
 			Db::instance()
 		);
 		if ($no === 0) {
-			json_exit_success($label . '成功！');
+			return Response::ok(null, $label . '成功！');
 		}
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		exit(json_encode(['qk' => 4, 'code' => $label . '成功' . $yes . '个文件，' . $label . '失败' . $no . '个文件'], JSON_UNESCAPED_UNICODE));
-		return true;
+		return Response::fail(
+			ErrorCode::UPSTREAM_ERROR,
+			$label . '成功' . $yes . '个文件，' . $label . '失败' . $no . '个文件',
+			['success_count' => $yes, 'fail_count' => $no]
+		);
 	}
 }
