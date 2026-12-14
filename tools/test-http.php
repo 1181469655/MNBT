@@ -15,6 +15,7 @@ use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
 use MNBT\Http\Response;
 use MNBT\Http\Router;
+use MNBT\Http\ScopeGateway;
 
 $passed = 0;
 $failed = 0;
@@ -110,6 +111,50 @@ Router::add('GET', '/v1/public/ping', fn () => Response::ok(['pong' => true]), [
 $core = Router::match('GET', '/v1/public/ping');
 check('核心路由可匹配', $core !== null && $core['route']['channel'] === 'core');
 check('核心路由按通道可见', Router::match('GET', '/t/sample/7', null) !== null);
+
+// ---- Scope 网关与基址（R21）----
+$subBase = ScopeGateway::computeBase(
+	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],
+	'/var/www/sub',
+	'/var/www'
+);
+check('子目录部署 path', $subBase['path'] === '/sub', $subBase['path']);
+check('子目录部署 url', $subBase['url'] === 'http://a.com/sub/', $subBase['url']);
+check('子目录安装地址', $subBase['install_url'] === 'http://a.com/sub/install', $subBase['install_url']);
+
+$rootBase = ScopeGateway::computeBase(
+	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/index.php', 'HTTP_HOST' => 'a.com', 'HTTPS' => 'on'],
+	'/var/www',
+	'/var/www'
+);
+check('根部署 path 为空', $rootBase['path'] === '', $rootBase['path']);
+check('HTTPS 识别', $rootBase['url'] === 'https://a.com/', $rootBase['url']);
+check('根部署 web_root', $rootBase['web_root'] === '/');
+
+$fallbackBase = ScopeGateway::computeBase(
+	['DOCUMENT_ROOT' => '/other', 'SCRIPT_NAME' => '/sub/admin/index.php', 'HTTP_HOST' => 'b.com'],
+	'/var/www/sub'
+);
+check('DOCUMENT_ROOT 不可信时回退入口目录', $fallbackBase['path'] === '/sub/admin', $fallbackBase['path']);
+
+foreach ([
+	'/v1/admin/hosts' => 'admin',
+	'/v1/user/panel' => 'user',
+	'/v1/docker/containers' => 'docker',
+	'/v1/open/orders' => 'open',
+	'/v1/public/captcha' => 'public',
+	'/app/v1/ping' => 'mobile',
+	'/admin/index.php' => 'admin',
+	'/user/pay.php' => 'user',
+	'/account' => 'public',
+] as $path => $expected) {
+	check('scope 推断 ' . $path, ScopeGateway::fromPath($path) === $expected, ScopeGateway::fromPath($path));
+}
+
+check('公开通道放行', ScopeGateway::check(null) === true && ScopeGateway::check('public') === true);
+check('后台未登录拒绝', ScopeGateway::check('admin') === false);
+check('base_url 默认站点根', ScopeGateway::baseUrl('') === rtrim(ScopeGateway::siteUrl(), '/') . '/');
+check('base_url(admin) 走 _r 形态', ScopeGateway::baseUrl('admin') === rtrim(ScopeGateway::siteUrl(), '/') . '/index.php?_r=/v1/admin');
 
 // ---- 汇总 ----
 $total = $passed + $failed;

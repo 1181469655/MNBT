@@ -135,6 +135,14 @@ function mnbt_csrf_inject_html($html)
 	if (preg_match('/<meta\b[^>]*\bname\s*=\s*(["\'])csrf-token\1/i', $html)) return $html;
 	return preg_replace('/<\/head\s*>/i', mnbt_csrf_head() . '</head>', $html, 1);
 }
+/**
+ * 站点/通道基址（R21）：由 MNBT\Http\ScopeGateway 统一计算
+ * base_url() 返回站点根；base_url('admin') 返回内部 SPA 使用的 /v1 基址
+ */
+function base_url($scope = '')
+{
+	return \MNBT\Http\ScopeGateway::baseUrl((string)$scope);
+}
 function curl_get($url)
 {
 $ch=curl_init($url);

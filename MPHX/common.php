@@ -54,13 +54,12 @@ session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $sessionS
 session_start();
 // 提前初始化 CSRF token 并下发双提交 Cookie，确保即使页面未注入 meta 也能通过 cookie 兜底校验
 mnbt_csrf_token();
-$scriptpath=str_replace('\\','/',$_SERVER['SCRIPT_NAME']);
-$sitepath = substr($scriptpath, 0, strrpos($scriptpath, '/'));
-$siteurl = ($_SERVER['SERVER_PORT'] == '443' ? 'https://' : 'http://').$_SERVER['HTTP_HOST'].$sitepath.'/';
-$docRoot = rtrim(str_replace('\\', '/', isset($_SERVER['DOCUMENT_ROOT']) ? realpath($_SERVER['DOCUMENT_ROOT']) : ''), '/');
-$projFs = rtrim(str_replace('\\', '/', realpath(ROOT)), '/');
-$siteWebRoot = ($docRoot && strpos($projFs, $docRoot) === 0) ? rtrim(substr($projFs, strlen($docRoot)), '/') . '/' : '/';
-$install_url = ($_SERVER['SERVER_PORT'] == '443' ? 'https://' : 'http://') . $_SERVER['HTTP_HOST'] . $siteWebRoot . 'install';
+// R21：基址由 ScopeGateway 统一计算，与入口文件无关（支持 index.php?_r= 与子目录部署）
+$mnbtBase = \MNBT\Http\ScopeGateway::computeBase($_SERVER, ROOT);
+$sitepath = $mnbtBase['path'];
+$siteurl = $mnbtBase['url'];
+$siteWebRoot = $mnbtBase['web_root'];
+$install_url = $mnbtBase['install_url'];
 if(is_file(SYSTEM_ROOT.'360safe/360webscan.php')){//360网站卫士
 require_once(SYSTEM_ROOT.'360safe/360webscan.php');
 }
