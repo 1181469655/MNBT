@@ -29,6 +29,5 @@ include("api/file.php");
 include("api/site.php");
 include("api/crontab.php");
 include("api/deploy.php");
-include("api/database.php");
 include("api/panel.php");
 exit('{"code":"请求错误！"}');

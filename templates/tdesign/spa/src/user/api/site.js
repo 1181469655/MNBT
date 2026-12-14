@@ -133,9 +133,9 @@ export function changePassword(ftp = '', sql = '') {
 export function getSqlAuth() {
   return apiGn('set_init', { section: 'mysqlcz' }, { silent: true })
 }
-/** 设置数据库权限 (gn=databaseaq1, dataAccess=127.0.0.1 或 % 或指定IP) */
+/** 设置数据库权限 (dataAccess=127.0.0.1 或 % 或指定IP) */
 export function setSqlAuth(dataAccess) {
-  return apiGn('databaseaq1', { dataAccess })
+  return apiRequest('put', '/site/database/access', { dataAccess })
 }
 
 // ============ 邮箱绑定 ============

@@ -13,6 +13,7 @@ $mnbtUserSiteStatsController = new \MNBT\Modules\User\Http\SiteStatsController()
 $mnbtUserSslController = new \MNBT\Modules\User\Http\SslController();
 $mnbtUserSiteConfigController = new \MNBT\Modules\User\Http\SiteConfigController();
 $mnbtUserMonitorController = new \MNBT\Modules\User\Http\MonitorController();
+$mnbtUserDatabaseController = new \MNBT\Modules\User\Http\DatabaseController();
 
 // 登录/注销不要求登录态（注销本身要能清掉过期 Cookie）
 \MNBT\Http\Router::add('POST', '/v1/user/session', [$mnbtUserSessionController, 'login'], ['scope' => 'user', 'auth' => 'none']);
@@ -48,3 +49,11 @@ $mnbtUserMonitorController = new \MNBT\Modules\User\Http\MonitorController();
 \MNBT\Http\Router::add('DELETE', '/v1/user/monitor/tasks/{id}', [$mnbtUserMonitorController, 'destroy'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('POST', '/v1/user/monitor/tasks/{id}/toggle', [$mnbtUserMonitorController, 'toggle'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('POST', '/v1/user/notices/read', [$mnbtUserMonitorController, 'readNotice'], ['scope' => 'user', 'auth' => 'user']);
+
+// 数据库备份与权限（备份列表仍在 panel.php）
+\MNBT\Http\Router::add('GET', '/v1/user/site/database/backups/download', [$mnbtUserDatabaseController, 'download'], ['scope' => 'user', 'auth' => 'user', 'priority' => 5]);
+\MNBT\Http\Router::add('POST', '/v1/user/site/database/backups/restore', [$mnbtUserDatabaseController, 'restore'], ['scope' => 'user', 'auth' => 'user', 'priority' => 5]);
+\MNBT\Http\Router::add('POST', '/v1/user/site/database/backups', [$mnbtUserDatabaseController, 'backup'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/site/database/backups/{id}', [$mnbtUserDatabaseController, 'destroyBackup'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/database/access', [$mnbtUserDatabaseController, 'access'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/site/database/tables', [$mnbtUserDatabaseController, 'truncateAll'], ['scope' => 'user', 'auth' => 'user']);

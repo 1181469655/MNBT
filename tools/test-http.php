@@ -294,6 +294,13 @@ $monitorToggle = Router::match('POST', '/v1/user/monitor/tasks/3/toggle');
 check('监控任务开关路由', $monitorToggle !== null && $monitorToggle['params']['id'] === '3');
 check('监控任务删除路由', Router::match('DELETE', '/v1/user/monitor/tasks/3') !== null);
 check('通知已读路由', Router::match('POST', '/v1/user/notices/read') !== null);
+check('数据库备份创建路由', Router::match('POST', '/v1/user/site/database/backups') !== null);
+$dbDownload = Router::match('GET', '/v1/user/site/database/backups/download');
+check('数据库备份下载路由优先于列表', $dbDownload !== null && $dbDownload['route']['path'] === '/v1/user/site/database/backups/download');
+check('数据库还原路由', Router::match('POST', '/v1/user/site/database/backups/restore') !== null);
+check('数据库备份删除路由', Router::match('DELETE', '/v1/user/site/database/backups/9') !== null);
+check('数据库权限路由', Router::match('PUT', '/v1/user/site/database/access') !== null);
+check('清空数据库路由', Router::match('DELETE', '/v1/user/site/database/tables') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
