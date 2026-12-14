@@ -5,7 +5,7 @@ description: MNBT 源码目录结构说明
 
 # 目录结构
 
-MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户控制面板）、`MPHX/`（核心框架）、`templates/`（前端主题）、`app_plugins/`（PHP 业务插件）、`api/`（外部 API 接口）等。
+MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户控制面板）、`MPHX/`（核心框架）、`templates/`（前端主题）、`plugins/`（PHP 业务插件）、`api/`（外部 API 接口）等。
 
 ```
 ├── admin/                    # 管理后台
@@ -79,7 +79,7 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │       ├── user/             # 用户控制面板视图
 │       └── admin/            # 管理后台视图
 │
-├── app_plugins/              # PHP 业务插件（非宝塔 Python 插件）
+├── plugins/              # PHP 业务插件（非宝塔 Python 插件）
 │   ├── README.md             # 插件开发说明
 │   ├── PLUGIN_DEV.md         # 插件开发手册
 │   ├── hello_demo/           # 官方示例（菜单 / AJAX / 配置）

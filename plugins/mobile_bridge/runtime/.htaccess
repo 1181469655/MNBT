@@ -1,5 +1,5 @@
 # 插件运行时状态（分片上传偏移量），拒绝一切 Web 访问
-# nginx 请在站点配置追加：location ~* ^/app_plugins/.*/runtime/ { deny all; }
+# nginx 请在站点配置追加：location ~* ^/plugins/.*/runtime/ { deny all; }
 <IfModule mod_authz_core.c>
 Require all denied
 </IfModule>

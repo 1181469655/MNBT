@@ -1,6 +1,6 @@
 # mobile_bridge 部署与运维指南（给站长/客户）
 
-插件：`app_plugins/mobile_bridge`（移动桥接（APP），v1.0.0）
+插件：`plugins/mobile_bridge`（移动桥接（APP），v1.0.0）
 作用：给「MNBT 主机管理 APP」提供 `/app/v1` JSON 接口和设备配对页。
 接口字段细节在 `api-contract.md`，本文只管**装起来、跑起来、出问题怎么查**。
 
@@ -20,10 +20,10 @@
 
 ## 2. 安装
 
-1. **上传整个插件目录**到站点 `app_plugins/mobile_bridge/`，目录结构必须完整：
+1. **上传整个插件目录**到站点 `plugins/mobile_bridge/`，目录结构必须完整：
 
    ```
-   app_plugins/mobile_bridge/
+   plugins/mobile_bridge/
    ├── plugin.json
    ├── bootstrap.php
    ├── install.sql / uninstall.sql
@@ -114,19 +114,19 @@ curl -s -X POST "https://你的域名/index.php?_r=/app/v1/host.profile" -d "x=1
 ### 4.2 两个目录要 Web 用户可写
 
 ```
-app_plugins/mobile_bridge/runtime/upload_state/   ← 分片上传的字节偏移状态
+plugins/mobile_bridge/runtime/upload_state/   ← 分片上传的字节偏移状态
 runtime/temp/throttle/                            ← 限流计数桶（核心已有目录，会自动建）
 ```
 
 ```
-chown -R www:www app_plugins/mobile_bridge/runtime && chmod -R 755 app_plugins/mobile_bridge/runtime
+chown -R www:www plugins/mobile_bridge/runtime && chmod -R 755 plugins/mobile_bridge/runtime
 ```
 
 不可写的症状：**文件上传传不完（永远收不到 `done:true`）**、`pair` 接口限流失效（不会崩，只是保护没了）。
 `runtime/` 目录里只存「偏移量 + 时间戳」，不含令牌与口令；插件已附 `.htaccess` 拒绝 Web 直读，**nginx 站点请加一条**：
 
 ```nginx
-location ~* ^/(runtime|app_plugins/.*/runtime)/ { deny all; }
+location ~* ^/(runtime|plugins/.*/runtime)/ { deny all; }
 ```
 
 ---
@@ -216,7 +216,7 @@ location ~* ^/(runtime|app_plugins/.*/runtime)/ { deny all; }
 后台 → 插件管理 → **卸载**：会执行 `uninstall.sql`，**DROP 掉 `MN_plugin_app_device` 和 `MN_plugin_app_pair` 两张表**，并清掉插件配置行。
 
 - 后果：**所有已配对设备令牌立即失效**，用户必须重新配对。核心数据（主机、站点、备份、日志）一律不动。
-- 代码目录 `app_plugins/mobile_bridge/` 手工删除即可；`runtime/` 里的状态文件随之删除。
+- 代码目录 `plugins/mobile_bridge/` 手工删除即可；`runtime/` 里的状态文件随之删除。
 - 想重装：直接装，表会重建，历史配对不恢复。
 
 ---

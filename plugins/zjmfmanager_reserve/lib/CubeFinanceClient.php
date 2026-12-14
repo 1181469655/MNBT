@@ -2,7 +2,7 @@
 /**
  * 魔方财务 (cube_finance / 智简魔方财务) API 客户端
  *
- * 改编自 app_plugins/zjmfmanager_reserve/example/sdk/CubeFinanceClient.php。
+ * 改编自 plugins/zjmfmanager_reserve/example/sdk/CubeFinanceClient.php。
  * 认证流程与魔方云 v10 上游对接一致：
  *   POST /zjmf_api_login  →  JWT
  *   Authorization: Bearer {jwt}

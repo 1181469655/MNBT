@@ -9,7 +9,7 @@ description: MNBT 代理分销魔方财务产品：商品同步加价、本地�
 > 日期：2026-08-12
 > 状态：评审中
 > 关联文档：[插件开发手册](../development/plugin/guide.md)、[user_info](../development/plugin/builtin/user-info.md)、
-> [balance](../development/plugin/builtin/balance.md)、示例 SDK `app_plugins/zjmfmanager_reserve/example/`
+> [balance](../development/plugin/builtin/balance.md)、示例 SDK `plugins/zjmfmanager_reserve/example/`
 
 ---
 

@@ -40,7 +40,7 @@ $boot = [
 	// 路由 API 入口（user_info 等插件通过 P2 通用路由暴露 /account/api/*）
 	'routeBase'   => $td_base . '/index.php?_r=',
 	// SPA 源码根：插件自带（account 作用域），@/ → 本插件 assets/spa/
-	'srcBase'     => $td_base . '/app_plugins/user_info/assets/spa/',
+	'srcBase'     => $td_base . '/plugins/user_info/assets/spa/',
 	// @/shared/ 仍指向主题共享源码（登录背景图、共享样式等）
 	'srcAliases'  => ['@/shared/' => $td_theme_base . 'spa/src/shared/'],
 	'realnameOcrBase' => 'https://cdn.jsdelivr.net/npm/tesseract.js@v5.1.1/dist/',

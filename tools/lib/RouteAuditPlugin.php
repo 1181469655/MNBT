@@ -13,7 +13,7 @@ final class RouteAuditPlugin
 	public const EXPECT_ROUTE = 110;
 	public const EXPECT_AJAX = 71;
 	/** 插件路由基线规范签名哈希（路径/方法/参数任意变化即视为 A9 漂移） */
-	public const EXPECT_HASH = '40aaa99dca028bdb1fb69bdfb80f94d79d92cc372ec2fc268251fcb2f46f0c44';
+	public const EXPECT_HASH = '759f8bb1253a25964d631f73504f0f32de1e88036371fb1d745188722b170978';
 	/** 既有插件路由前缀白名单（A9 冻结范围，新插件接口不得使用 /v1，统一走 /v1/ext） */
 	private const LEGACY_PREFIXES = ['pay', 'balance', 'docker-shop', 'domain', 'shop', 'app', 'site', 'realname', 'account', 'reserve'];
 

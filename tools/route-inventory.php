@@ -10,7 +10,7 @@
  *
  * 说明：
  *   - 核心路由来自 Router::routes(null)（唯一事实来源），导出时去掉 handler 闭包。
- *   - 插件路由来自静态扫描 app_plugins/**\/*.php 中的 mnbt_register_route()/mnbt_register_ajax()，
+ *   - 插件路由来自静态扫描 plugins/**\/*.php 中的 mnbt_register_route()/mnbt_register_ajax()，
  *     不启动插件引擎（不依赖数据库与运行环境）。
  *   - qmzl_domain 等拼接路径保留表达式原文（path_literal=false）。
  */

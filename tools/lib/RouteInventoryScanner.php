@@ -8,13 +8,13 @@
 declare(strict_types=1);
 
 /**
- * 收集 app_plugins 下的 PHP 文件（排除 vendor/runtime），相对路径正斜杠并按字母序排序。
+ * 收集 plugins 下的 PHP 文件（排除 vendor/runtime），相对路径正斜杠并按字母序排序。
  *
  * @return array<int, string>
  */
 function mnbt_contract_plugin_files(string $root): array
 {
-	$base = $root . '/app_plugins';
+	$base = $root . '/plugins';
 	if (!is_dir($base)) {
 		return [];
 	}
@@ -40,13 +40,13 @@ function mnbt_contract_plugin_files(string $root): array
 	return $files;
 }
 
-/** 相对路径 app_plugins/{slug}/... 提取插件 slug */
+/** 相对路径 plugins/{slug}/... 提取插件 slug */
 function mnbt_contract_plugin_slug(string $rel): string
 {
-	if (preg_match('#^app_plugins/([^/]+)/#', $rel, $m)) {
+	if (preg_match('#^plugins/([^/]+)/#', $rel, $m)) {
 		return $m[1];
 	}
-	if (preg_match('#^app_plugins/([^/]+)$#', $rel, $m)) {
+	if (preg_match('#^plugins/([^/]+)$#', $rel, $m)) {
 		return $m[1];
 	}
 	return '';

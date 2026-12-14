@@ -148,4 +148,4 @@ status 枚举：`Active`（正常）、`Suspended`（已暂停）、`Pending`（
 
 统一格式：`{ "status": 400, "msg": "错误描述" }`
 
-> 完整原始文档见 `app_plugins/qmzl_domain/域名注册API对接文档.md`
+> 完整原始文档见 `plugins/qmzl_domain/域名注册API对接文档.md`

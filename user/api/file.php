@@ -3,7 +3,7 @@
  * 文件管理兼容层（R7/P1-6 后仅保留路径规范化函数）
  *
  * 业务动作已迁到 src/Modules/User/Http/File*Controller.php；本文件保留 mnbt_file_* 函数，
- * 供 app_plugins/mobile_bridge 以 __bridge_defs__ 方式只取函数定义（file.read / file.copy /
+ * 供 plugins/mobile_bridge 以 __bridge_defs__ 方式只取函数定义（file.read / file.copy /
  * file.delete_batch / file.upload* 与 SQL 导入都用这套规范化再自己调宝塔接口）。
  * 这些函数依赖入口预置的 $os_xt / $yhc，请在 user 作用域下使用。
  */

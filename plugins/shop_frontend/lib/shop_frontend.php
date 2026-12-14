@@ -10,7 +10,7 @@ function shop_frontend_asset_url(string $path): string {
     if (function_exists('mnbt_plugin_url')) {
         return mnbt_plugin_url($slug, 'assets/' . ltrim($path, '/'));
     }
-    return '../app_plugins/' . $slug . '/assets/' . ltrim($path, '/');
+    return '../plugins/' . $slug . '/assets/' . ltrim($path, '/');
 }
 
 function shop_frontend_option(string $key, $default = null) {
@@ -152,7 +152,7 @@ function shop_frontend_brand_mark(string $title): string {
 function shop_frontend_render(string $view, array $vars = []): void {
     $brandInfo = shop_frontend_brand();
     $vars['current_user'] = $vars['current_user'] ?? shop_frontend_get_current_user();
-    $vars['asset_url'] = function_exists('mnbt_plugin_url') ? mnbt_plugin_url('shop_frontend', 'assets/') : '/app_plugins/shop_frontend/assets/';
+    $vars['asset_url'] = function_exists('mnbt_plugin_url') ? mnbt_plugin_url('shop_frontend', 'assets/') : '/plugins/shop_frontend/assets/';
     $vars['has_balance'] = function_exists('balance_get');
     $vars['has_hosting'] = function_exists('hosting_plan_list_active');
     $vars['brand'] = $brandInfo['title'];

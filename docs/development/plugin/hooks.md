@@ -110,7 +110,7 @@ $rows = $DB->get_all_prepare("SELECT * FROM plg_my_plugin_log ORDER BY id DESC L
 ### 页面 404 / 插件页面文件无效？
 
 - `mnbt_register_page` 的文件路径相对于插件根目录  
-- 文件必须在 `app_plugins/{slug}/` 内（realpath 校验）
+- 文件必须在 `plugins/{slug}/` 内（realpath 校验）
 
 ### 钩子不触发？
 
@@ -120,7 +120,7 @@ $rows = $DB->get_all_prepare("SELECT * FROM plg_my_plugin_log ORDER BY id DESC L
 
 ### 与在线更新冲突？
 
-插件放在 `app_plugins/`，官方更新包应避免覆盖该目录；自定义插件勿改核心文件。
+插件放在 `plugins/`，官方更新包应避免覆盖该目录；自定义插件勿改核心文件。
 
 ---
 

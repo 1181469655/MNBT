@@ -75,7 +75,7 @@
 ### 5.1 插件结构（参照 hosting_shop）
 
 ```
-app_plugins/official_site/
+plugins/official_site/
 ├── bootstrap.php          # 插件注册、路由、admin 页面/菜单注册、安装数据
 ├── install.sql            # 3 张表
 ├── uninstall.sql
@@ -153,8 +153,8 @@ V1.88 起，站点根路径 `/` 的官网首页整体迁入本插件，核心 `M
 | 事项 | V1.87 及以前 | V1.88 起 |
 | --- | --- | --- |
 | 首页渲染 | 核心 `mnbt_home_dispatch()` 渲染主题 `home/index.php` | 插件 `mnbt_register_home('official_site_home_handle', 9000)` 兜底渲染（shop_frontend 等第三方接管仍优先） |
-| 入口模板 | `templates/{主页主题}/home/index.php` | `app_plugins/official_site/views/tdesign/home.php`（单份，不随主题） |
-| SPA 源码 | `templates/tdesign/spa/src/home/` + `main-home.js` + `App-home.vue` | `app_plugins/official_site/assets/spa/`（`srcBase` 指插件，`@/shared/` 经 `srcAliases` 指回主题共享目录） |
+| 入口模板 | `templates/{主页主题}/home/index.php` | `plugins/official_site/views/tdesign/home.php`（单份，不随主题） |
+| SPA 源码 | `templates/tdesign/spa/src/home/` + `main-home.js` + `App-home.vue` | `plugins/official_site/assets/spa/`（`srcBase` 指插件，`@/shared/` 经 `srcAliases` 指回主题共享目录） |
 | 基础配置 | `MN_config.home_*` 11 列 | 插件 options（升级 SQL 自动拷贝后删列，插件引导亦有兜底迁移） |
 | 内容设置 | 主题 `theme.php` 注册 + `MN_config.home_theme_settings` | 插件 `lib/home.php` `official_site_home_fields()` + options JSON |
 | 后台入口 | 系统设置「主页内容」卡片 | 插件菜单「官网内容 → 主页设置」（`views/admin/home_settings.php`） |

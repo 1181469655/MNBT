@@ -48,8 +48,8 @@ description: tdesign 主题与 PHP 的对接:三端入口映射、__TD_BOOT__ �
 ## 主页入口映射(official_site 插件,V1.88 起不再属于主题)
 
 > V1.88 起主页（站点根路径 `/`）由 `official_site` 插件承接：入口模板在
-> `app_plugins/official_site/views/tdesign/home.php`，SPA 源码在
-> `app_plugins/official_site/assets/spa/`。tdesign 主题仅提供共享运行时
+> `plugins/official_site/views/tdesign/home.php`，SPA 源码在
+> `plugins/official_site/assets/spa/`。tdesign 主题仅提供共享运行时
 > （`assets/td-boot.js`、`spa/src/shared/`），经 `__TD_BOOT__.srcBase / srcAliases`
 > 供插件侧 SPA 引用。
 

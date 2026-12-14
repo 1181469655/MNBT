@@ -54,7 +54,7 @@ description: PHP 运行环境安全基线（php2shell）、同批次 CVE 影响�
 | CVE-2026-93682 | 同一批 PHP 修复项 | 随升级到上表版本一并处理 |
 | CVE-2026-6103 | phar 归档处理 | 本仓库源码只用 `ZipArchive`（`MPHX/function.php`、`admin/api/cx.php` 等），无 `Phar` / `PharData` 调用；风险主要在节点侧与第三方依赖 |
 | CVE-2026-6735 | PHP-FPM status 页 XSS | `$fpm_conf` 未设置 `pm.status_path`，默认不暴露 status 页；节点自行开启过 status 的需升级 |
-| CVE-2026-14355 | `openssl_encrypt` 的 AES-WRAP-PAD | 本面板加密链路用的是 `aes-256-gcm`（`MPHX/secret.php`、`app_plugins/zjmfmanager_reserve`）与 `aes-256-cbc`/`aes-128-cbc`（`app_plugins/realname`、`app_plugins/qmzl_domain`），未使用 AES-WRAP-PAD；随版本一并收口 |
+| CVE-2026-14355 | `openssl_encrypt` 的 AES-WRAP-PAD | 本面板加密链路用的是 `aes-256-gcm`（`MPHX/secret.php`、`plugins/zjmfmanager_reserve`）与 `aes-256-cbc`/`aes-128-cbc`（`plugins/realname`、`plugins/qmzl_domain`），未使用 AES-WRAP-PAD；随版本一并收口 |
 | CVE-2026-12184 | https + 代理场景下 `file_get_contents` 凭证泄漏 | 面板出站请求走 cURL 且代码内不配置代理；若在 `php.ini` 或环境中为 HTTPS 配了代理，仍需升级 |
 | CVE-2026-17543 / CVE-2025-14179 | pgsql 扩展 | **本产品不使用 pgsql**（全仓库无 `pg_*` / `pgsql_` 调用，数据库为 MySQL/MariaDB + SQLite PDO），不构成本地风险 |
 
@@ -64,8 +64,8 @@ description: PHP 运行环境安全基线（php2shell）、同批次 CVE 影响�
 
 | 档位 | 调用点 | 缺省行为 | 可调开关 |
 |-----|-------|---------|---------|
-| `node`（自管机器） | 宝塔节点 API `MPHX/bt_api.php` 的 `HttpPostCookie()`、Docker 节点 `MPHX/bt_docker.php`、反向代理节点 `MPHX/bt_proxy.php`、魔方财务 server module `mf_modules/servers/mnbthost`、`mnbtdocker`、预约网关 `app_plugins/zjmfmanager_reserve/lib/CubeFinanceClient.php` | **不校验证书**（宝塔面板与自架魔方财务默认就是自签证书，一刀切强校验会让存量客户的节点对接当场失败） | `panel/ssl_strict=1` 收紧 |
-| `public`（公网服务） | 通用取回 `MPHX/function.php` 的 `curl_get()`、插件与更新下载 `MPHX/plugin.php`、`MPHX/github_updater.php`、监控探活 `MPHX/monitor.function.php`、聚名网域名 API `app_plugins/qmzl_domain/lib/api.php`、支付宝官方插件 | **强校验**（这些站点有公网 CA 签发的证书，校验零成本） | `panel/ssl_insecure=1` 放宽 |
+| `node`（自管机器） | 宝塔节点 API `MPHX/bt_api.php` 的 `HttpPostCookie()`、Docker 节点 `MPHX/bt_docker.php`、反向代理节点 `MPHX/bt_proxy.php`、魔方财务 server module `mf_modules/servers/mnbthost`、`mnbtdocker`、预约网关 `plugins/zjmfmanager_reserve/lib/CubeFinanceClient.php` | **不校验证书**（宝塔面板与自架魔方财务默认就是自签证书，一刀切强校验会让存量客户的节点对接当场失败） | `panel/ssl_strict=1` 收紧 |
+| `public`（公网服务） | 通用取回 `MPHX/function.php` 的 `curl_get()`、插件与更新下载 `MPHX/plugin.php`、`MPHX/github_updater.php`、监控探活 `MPHX/monitor.function.php`、聚名网域名 API `plugins/qmzl_domain/lib/api.php`、支付宝官方插件 | **强校验**（这些站点有公网 CA 签发的证书，校验零成本） | `panel/ssl_insecure=1` 放宽 |
 
 - 两个开关都存既有键值表 `MN_plugin_option`（`plugin_slug=panel`，`k=ssl_insecure` / `ssl_strict`，值 `1` 或 `true` 生效），没有新增表也没有新增列。**后台已有开关**：系统设置 → 控制面板页面的「自管节点强制证书校验」「全局关闭证书校验(紧急退路)」两行（读取用 `gn=getpaneltls`，随该页保存走 `gn=setkzmb` 的 `ssl_strict` / `ssl_insecure` 字段）。改完当次请求不生效——两个判定各自在进程内缓存，下一次请求才读到新值。需要直接操作数据库时：
 

@@ -1,13 +1,13 @@
 <?php
 /**
  * MNBT PHP 插件引擎（P0 + P1）
- * 目录：app_plugins/{slug}/plugin.json + bootstrap.php
+ * 目录：plugins/{slug}/plugin.json + bootstrap.php
  */
 if (!defined('IN_CRONLITE')) {
 	exit;
 }
 
-define('MNBT_PLUGIN_ROOT', ROOT . 'app_plugins/');
+define('MNBT_PLUGIN_ROOT', ROOT . 'plugins/');
 
 $GLOBALS['mnbt_plugin_actions'] = [];
 $GLOBALS['mnbt_plugin_filters'] = [];
@@ -78,7 +78,7 @@ function mnbt_plugin_url($slug = null, $rel = '')
 	if (!mnbt_plugin_slug_valid($slug)) {
 		return '';
 	}
-	$base = '/app_plugins/' . rawurlencode($slug) . '/';
+	$base = '/plugins/' . rawurlencode($slug) . '/';
 	$rel = ltrim(str_replace('\\', '/', (string)$rel), '/');
 	if ($rel === '' || strpos($rel, '..') !== false) {
 		return $base;

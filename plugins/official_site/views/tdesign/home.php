@@ -72,7 +72,7 @@ $boot = [
 	'version'      => '0.4.0',
 	'scope'        => 'home',
 	// SPA 源码根：插件自带（home 作用域），@/ → 本插件 assets/spa/
-	'srcBase'      => $td_base . '/app_plugins/official_site/assets/spa/',
+	'srcBase'      => $td_base . '/plugins/official_site/assets/spa/',
 	// @/shared/ 仍指向 tdesign 主题共享源码（登录背景图、共享样式等）
 	'srcAliases'   => ['@/shared/' => $td_theme_base . 'spa/src/shared/'],
 	'themeBase'    => $td_theme_base,

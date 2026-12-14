@@ -18,7 +18,7 @@ if (!defined('IN_CRONLITE')) {
 
 require_once __DIR__ . '/idcard.php';
 
-define('REALNAME_ROOT', dirname(__DIR__)); // .../app_plugins/realname
+define('REALNAME_ROOT', dirname(__DIR__)); // .../plugins/realname
 
 /* ============================================================
  *  基础工具

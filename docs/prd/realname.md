@@ -83,7 +83,7 @@ MNBT（梦奈宝塔主机系统）通过 `user_info` 插件建立了独立用户
 
 | 项 | 值 |
 |----|----|
-| 插件目录 | `app_plugins/realname/` |
+| 插件目录 | `plugins/realname/` |
 | 插件 ID | `realname` |
 | 显示名 | 实名认证 |
 | 用户端页面 | `user/plugin.php?p=realname&page=apply`（申请） / `...&page=status`（状态） |
@@ -345,7 +345,7 @@ pay.dispatch.before:
 ## 10. 文件结构
 
 ```
-app_plugins/realname/
+plugins/realname/
 ├── plugin.json                  # id/name/version/requires_mnbt/requires_plugins
 ├── bootstrap.php                # 路由/页面/菜单/filter/AJAX 注册
 ├── install.sql                  # plg_realname_auth 建表

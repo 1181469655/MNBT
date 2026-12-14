@@ -10,7 +10,7 @@ description: MNBT Docker 容器管理能力的产品需求文档（历史 PRD，
 > 版本：v0.2（完全独立方案，待评审）
 > 日期：2026-08-04
 > 状态：待评审
-> 关联文档：[API.md](../api/overview.md)、[README.md](../guide/intro.md)、[app_plugins/PLUGIN_DEV.md](../development/plugin/guide.md)
+> 关联文档：[API.md](../api/overview.md)、[README.md](../guide/intro.md)、[plugins/PLUGIN_DEV.md](../development/plugin/guide.md)
 
 ## 1. 背景与目标
 

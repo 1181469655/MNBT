@@ -1,7 +1,7 @@
 # MNBT 主机管理 APP — 服务端接口契约（mobile_bridge v1.0.0）
 
 > 读者：APP 端（Android / Kotlin）开发。
-> 本文档描述 **站点侧插件 `app_plugins/mobile_bridge` 实际会返回什么**，不是 PRD 的复述。
+> 本文档描述 **站点侧插件 `plugins/mobile_bridge` 实际会返回什么**，不是 PRD 的复述。
 > 凡与 PRD / mock server（`tools/mock/server.mjs`）不一致的地方，以本文为准，差异都收在 §12「APP 侧需要改的地方」。
 > 部署与运维要求见同目录 `deploy-guide.md`。
 

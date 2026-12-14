@@ -33,6 +33,6 @@ description: MNBT 内置 PHP 业务插件清单与快速索引
 
 | 插件 | 目录 | 说明 |
 |------|------|------|
-| domain_shop | `app_plugins/domain_shop/` | 域名商店：二级域名售卖 + DNSPod DNS 解析 |
-| auto_deploy | `app_plugins/auto_deploy/` | 自动部署插件 |
-| qmzl_domain | `app_plugins/qmzl_domain/` | 启明智联域名注册插件 |
+| domain_shop | `plugins/domain_shop/` | 域名商店：二级域名售卖 + DNSPod DNS 解析 |
+| auto_deploy | `plugins/auto_deploy/` | 自动部署插件 |
+| qmzl_domain | `plugins/qmzl_domain/` | 启明智联域名注册插件 |

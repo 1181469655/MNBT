@@ -185,8 +185,8 @@ docker_shop/
 - 侧栏「Docker」分组：Docker 商城 / 我的 Docker / Docker 订单
 - 概览页「我的 Docker」资产数卡片与快速入口
 - Docker 控制台入口（`boot.dockerUrl` → `{base}/docker/`）
-- 视图文件：`app_plugins/user_info/assets/spa/account/views/DockerShopView.vue` / `DockerAssetsView.vue` / `DockerOrdersView.vue`
-- API 封装：`app_plugins/user_info/assets/spa/account/api/plugins.js`（`getDockerShopPlans` 等）
+- 视图文件：`plugins/user_info/assets/spa/account/views/DockerShopView.vue` / `DockerAssetsView.vue` / `DockerOrdersView.vue`
+- API 封装：`plugins/user_info/assets/spa/account/api/plugins.js`（`getDockerShopPlans` 等）
 
 ## 相关文档
 

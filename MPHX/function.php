@@ -43,7 +43,7 @@ function mnbt_set_cookie($name, $value, $expires = 0, $httpOnly = true, $sameSit
 function mnbt_set_auth_cookie($name, $value, $expires)
 {
 	$deleteAt = time() - 604800;
-	foreach (['/admin', '/user', '/app_plugins/user_info', '/app_plugins/user_info/lib'] as $legacyPath) mnbt_set_cookie($name, '', $deleteAt, true, 'Lax', $legacyPath);
+	foreach (['/admin', '/user', '/plugins/user_info', '/plugins/user_info/lib'] as $legacyPath) mnbt_set_cookie($name, '', $deleteAt, true, 'Lax', $legacyPath);
 	return mnbt_set_cookie($name, $value, $expires, true, 'Lax', '/');
 }
 function mnbt_rotate_login_session()

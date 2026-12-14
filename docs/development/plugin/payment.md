@@ -161,7 +161,7 @@ mnbt_register_route('*', '/pay/my_pay/return', function ($params, $ctx) {
 
 ## 3.12.9 完整示例
 
-参考 `app_plugins/epay/`（易支付协议）与 `app_plugins/alipay_official/`（支付宝官方 API）。
+参考 `plugins/epay/`（易支付协议）与 `plugins/alipay_official/`（支付宝官方 API）。
 
 - **epay**：3 个子方式（alipay/wxpay/qqpay），MD5 签名，自动迁移旧 `MN_config.hxe/hxr/hxt` 配置
 - **alipay_official**：2 个子方式（pc 电脑网站支付 / qrcode 当面付），RSA2 签名，基于 dedemao/alipay SDK

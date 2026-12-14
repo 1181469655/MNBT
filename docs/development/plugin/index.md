@@ -17,7 +17,7 @@ PHP 业务插件目录。与宝塔侧 `plugins/mnbt_connector`（Python 节点�
 
 ## 快速启用
 
-1. 将插件文件夹放入 `app_plugins/{slug}/`（需 `plugin.json` + `bootstrap.php`）
+1. 将插件文件夹放入 `plugins/{slug}/`（需 `plugin.json` + `bootstrap.php`）
 2. 后台 → 系统管理 → **插件管理** → 安装 → 启用
 3. **整页刷新**后台；侧栏出现「插件」分组（若注册了菜单）
 4. 已有站点可执行 `update/update_v181_plugin.sql`（或首次访问自动建表）
@@ -27,7 +27,7 @@ PHP 业务插件目录。与宝塔侧 `plugins/mnbt_connector`（Python 节点�
 ## 目录结构
 
 ```
-app_plugins/{slug}/
+plugins/{slug}/
   plugin.json      # 必填：名称、版本等
   bootstrap.php    # 必填：注册钩子/菜单/AJAX
   install.sql      # 可选
@@ -114,7 +114,7 @@ Webhook 验签：请求头 `X-MNBT-Signature: sha256=<hex>`，
 ## 安全约定
 
 - 仅管理员可安装/启用/卸载  
-- 插件文件必须在 `app_plugins/{slug}/` 内  
+- 插件文件必须在 `plugins/{slug}/` 内  
 - 配置只用 option 表，勿改 `MN_config` 结构  
 - 不覆盖核心文件；不远程执行代码  
 - 详见 [钩子与数据库 §9](./hooks.md#9-安全清单)

@@ -59,7 +59,7 @@
         ]
       },
       {
-        "file": "app_plugins/mobile_bridge/bootstrap.php",
+        "file": "plugins/mobile_bridge/bootstrap.php",
         "contains": [
           "mnbt_register_route('POST', '/app/v1/{action}', 'mnbt_app_dispatch', 10, null, true);",
           "mnbt_register_route('GET', '/app/v1/pair_page', 'mnbt_app_pair_page', 10, null, true);"
@@ -129,7 +129,7 @@
   {
     "id": "a9-frozen-entrypoints-static",
     "channel": "static",
-    "note": "A1/A2/A9 冻结入口检查：api/api.php 保持旧外部协议；api/docker.php 与 api/node.php 仍委托 Docker Open / NodeAgent 旧端点；src/Modules/Docker/Open 保持旧 a1 响应形状（success/code/msg），不迁移为统一包络；app_plugins 保持 mnbt_register_route 插件注册路径。",
+    "note": "A1/A2/A9 冻结入口检查：api/api.php 保持旧外部协议；api/docker.php 与 api/node.php 仍委托 Docker Open / NodeAgent 旧端点；src/Modules/Docker/Open 保持旧 a1 响应形状（success/code/msg），不迁移为统一包络；plugins 保持 mnbt_register_route 插件注册路径。",
     "static_checks": [
       {
         "file": "api/api.php",

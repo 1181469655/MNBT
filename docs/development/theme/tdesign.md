@@ -55,7 +55,7 @@ description: tdesign 主题说明:特性、目录结构、编译、启用、设�
 ### 主页(V1.88 起随 official_site 插件,不再属于主题)
 
 > 主页（站点根路径 `/`）与官网内容页面已随 `official_site` 插件迁移
-> （`app_plugins/official_site/assets/spa/`），tdesign 主题仅保留三端
+> （`plugins/official_site/assets/spa/`），tdesign 主题仅保留三端
 > （用户端 / 管理端 / Docker 端）与共享运行时。下文为主页仍随主题时的历史说明。
 
 完整售卖系统前端,通过**插件 API 路由**(`index.php?_r=/xxx/api/xxx`)驱动,不依赖 iframe。依赖 `user_info`(认证)、`balance`(余额)、`hosting_shop`(商店)插件;官网页面由 `official_site` 插件提供。

@@ -19,7 +19,7 @@
 - ✅ **MySQL 8.x 兼容**：兼容 MySQL 8 默认严格模式（sql_mode）与 caching_sha2_password 认证
 - ✅ **完善的操作日志**：所有关键操作可追溯
 - ✅ **可切换前端主题**：用户端 / 管理端独立皮肤，缺页回退 default
-- ✅ **PHP 业务插件**：`app_plugins/` 目录插件，钩子 / AJAX / 菜单 / 配置（与宝塔节点 Python 插件分离）
+- ✅ **PHP 业务插件**：`plugins/` 目录插件，钩子 / AJAX / 菜单 / 配置（与宝塔节点 Python 插件分离）
 
 ---
 

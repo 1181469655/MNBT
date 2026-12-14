@@ -17,7 +17,7 @@ description: MNBT 目录归位、分层边界、单入口、API 契约与插件�
 
 MNBT 长期以“能跑优先”的方式迭代，V1.79 至 V1.89 期间提交 253 次，功能持续叠加，但结构没有同步收敛。当前主要表现为五类问题：
 
-1. **根目录混放不同性质的内容**：入口（`index.php`）、内核（`MPHX/`）、页面（`admin/`、`user/`、`docker/`）、插件（`app_plugins/`）、第三方 Python（`bt_plugins/`）、魔方模块（`mf_modules/`）、静态资源（`imsetes/`）、上传数据（`filecx/`）、SQL 脚本（`update/`）、安装器（`install/`）、邮件依赖（`mail/vendor/`）全部平铺在一层，没有“什么该放哪”的约定。
+1. **根目录混放不同性质的内容**：入口（`index.php`）、内核（`MPHX/`）、页面（`admin/`、`user/`、`docker/`）、插件（`plugins/`）、第三方 Python（`bt_plugins/`）、魔方模块（`mf_modules/`）、静态资源（`imsetes/`）、上传数据（`filecx/`）、SQL 脚本（`update/`）、安装器（`install/`）、邮件依赖（`mail/vendor/`）全部平铺在一层，没有“什么该放哪”的约定。
 2. **命名不可读**：`sy.php`（首页）、`wjxz.php`（文件下载）、`idcdl.php`（一键登录）、`fn.php`（表单处理）、`cx/dd/gg/zj.php`（程序/订单/公告/主机）、`sqlgl.php`（SQL 管理）、`webgl.php`（网站管理）等拼音缩写；`add.php`、`list.php`、`test.php` 之类无意义泛名；同一业务在 `admin/api/`、`user/api/`、`api/` 三处各有入口。
 3. **边界缺失**：1,104 个函数只有 17 个类；349 处 `global $` 让函数真实依赖无法从签名看出；157 处 `include/require` 中还有文件中途 include。
 4. **请求分发靠 if 链**：204 个 `?gn=` / `$egn` action 分支散落在物理接口文件中，鉴权、CSRF、JSON 响应、日志在各分支重复实现。
@@ -149,7 +149,7 @@ MNBT 长期以“能跑优先”的方式迭代，V1.79 至 V1.89 期间提交 2
 - **入口层**：`index.php`（唯一 Web 入口）、`install/`（安装期入口，逻辑在 `src/Installer`）、`xx.php`（外部版本探测契约，薄文件）、`jk.php`/`jk_monitor.php`/`docker_cron.php`（外部定时任务契约，薄文件，只做签名校验与调度）。
 - **模块层**：`src/Modules/*`，按业务划分（Hosting、Billing、Provisioning、Docker 等）。
 - **内核层**：`src/Kernel`、`src/Http`、`src/Database`、`src/Security`、`src/Support`。
-- **扩展层**：`app_plugins/`（插件）、`templates/`（主题）。
+- **扩展层**：`plugins/`（插件）、`templates/`（主题）。
 
 依赖方向：模块 → 内核；插件 → 内核；主题只被视图层使用。内核不得 `require` 任何模块、插件或主题文件。
 
@@ -179,7 +179,7 @@ src/
     Provisioning/         # 宝塔 API 适配
     Docker/
     Site/
-app_plugins/              # 插件：只依赖 src/ 公开 API
+plugins/                  # 插件：只依赖 src/ 公开 API
 templates/                # 主题：只有视图与静态资源
 assets/                   # 静态资源（原 imsetes/）
 integrations/             # mf_modules（魔方）；bt_plugins 待评估（Q2）
@@ -234,7 +234,7 @@ Modules/Hosting/
 | `MPHX/` | `src/Kernel`、`src/Http`、`src/Database`、`src/Security`、`src/Support` | 按职责拆分；同版本切换全部调用方，不保留 `require` shim |
 | `admin/*.php`、`user/*.php` | `src/Modules/*/Http` + 视图 | 按 §4.10 重命名并归位；旧拼音路径不保留跳转 |
 | `admin/api/*`、`user/api/*`、`api/*` | 对应模块 Controller | 30 个端点按业务合并，`$egn` 分支拆为方法；`cx.php` 归 `Program` |
-| `app_plugins/` | 保持目录名 | 内部启用 PSR-4，保留 `/app_plugins/{slug}/` 市场路径（A 类） |
+| `app_plugins/` | `plugins/` | 目录从 `app_plugins/` 更名为 `plugins/`，市场/公开路径为 `/plugins/{slug}/`（A 类）；内部启用 PSR-4 |
 | `templates/` | 保持 | 仅约束“视图不含业务逻辑”；`theme.json` 与渲染契约不变（A 类） |
 | `install/` | 入口保留 + `src/Installer` | 完整重构（§4.11）；删除自带 `db.class.php`，安装期复用 `src/Database` |
 | `imsetes/` | `assets/` | 先改引用再改名；服务器加 `/imsetes/* → /assets/*` 永久重写规则（第三方主题引用兜底） |
@@ -249,7 +249,7 @@ Modules/Hosting/
 
 | 编号 | 规则 | 检查方式 |
 | --- | --- | --- |
-| S1 | 依赖只能指向内核；内核不反向依赖 | 检查 `src/Kernel`、`src/Http`、`src/Database`、`src/Security`、`src/Support` 是否引用 `Modules`/`app_plugins`/`templates` |
+| S1 | 依赖只能指向内核；内核不反向依赖 | 检查 `src/Kernel`、`src/Http`、`src/Database`、`src/Security`、`src/Support` 是否引用 `Modules`/`plugins`/`templates` |
 | S2 | 新增接口必须注册路由，禁止新增物理接口文件 | 目录新增白名单 + 路由表比对 |
 | S3 | 命名使用业务英文，禁止拼音缩写 | 新增文件命名白名单正则 |
 | S4 | 模块之间不互相 `require` | 跨模块 include 扫描 |
@@ -398,7 +398,7 @@ Modules/Hosting/
 | --- | --- | --- | --- |
 | A1 | 外部 API `api/api.php` | 协议、错误文案、`100/200/300` 码、`mn_vs` 校验 | 魔方模块回归 |
 | A2 | 移动端 `/app/v1` | `success/code/msg/data/meta`、错误码表、Bearer | 契约快照 |
-| A3 | 插件市场 `/app_plugins/{slug}/` | 路径、`plugin.json`、安装/启用流程 | 市场安装演练 |
+| A3 | 插件市场 `/plugins/{slug}/` | 路径、`plugin.json`、安装/启用流程 | 市场安装演练 |
 | A4 | 主题契约 | `theme.json`、`mnbt_render`、主题覆盖机制 | 主题渲染快照 |
 | A5 | 支付回调地址 | 各支付插件的 notify/return URL 与签名参数 | 支付回调用例 |
 | A6 | 用户定时任务 | `/jk.php`、`/jk_monitor.php`、`/docker_cron.php` 路径与 HMAC 协议 | 任务调用演练 |
@@ -420,7 +420,7 @@ Modules/Hosting/
 | 前端组件 | PascalCase；组合式函数 `useXxx` | `HostList.vue`、`useHostFilter.js` |
 | 静态资源 | kebab-case | `host-card.css` |
 | 迁移 SQL | `v{版本号}_{snake_case}.sql`，与 `MN_dbver` 游标一致 | `v190_rename_host_table.sql` |
-| 插件 | 目录 slug 用 snake_case（市场契约）；内部类 PascalCase | `app_plugins/mobile_bridge/` |
+| 插件 | 目录 slug 用 snake_case（市场契约）；内部类 PascalCase | `plugins/mobile_bridge/` |
 | 配置键 / 环境变量 | snake_case / UPPER_SNAKE | `$conf['mail_host']` |
 | 禁止 | 拼音、泛名（`list/add/set/test/tmp`）、`_new/_old/_bak`、大小写混写 | — |
 
@@ -620,7 +620,7 @@ src/Installer/
 | 定时任务入口 | `/jk.php`、`/jk_monitor.php`、`/docker_cron.php` 的路径与 HMAC 协议不变（A6）；实现迁 `src`，入口保留薄文件 |
 | 上传目录 | 统一 `runtime/upload/`；存量数据由升级钩子从 `filecx/uploads/` 迁移；更新器不得删除该目录 |
 | Web 访问保护 | `src/`、`database/`、`runtime/` 必须返回 403，保护规则随安装包与更新包下发 |
-| 插件市场 | `/app_plugins/{slug}/` 路径与 `plugin.json` 契约不变（A3） |
+| 插件市场 | `/plugins/{slug}/` 路径与 `plugin.json` 契约不变（A3） |
 | 主题契约 | `theme.json`、`mnbt_render`、主题覆盖机制不变（A4） |
 | URL 兼容 | 只保障 A 类路径（A3~A7、A9）；B 类旧路径同版本删除，不承诺兼容 |
 | 内部接口 | `?gn=` 与旧字段（`qk`、字符串 `code`）不做跨版本兼容，前后端同版本切换 |
@@ -674,7 +674,7 @@ src/Installer/
 | --- | --- | --- | --- | --- | --- |
 | A1 | `api/api.php` | 魔方模块 `mf_modules/servers/*` | 错误文案、`code` 取值、参数名、`100/200/300`、`mn_vs` | 行为与文案冻结，只加字段 | 不删除 |
 | A2 | `/app/v1` | APP | `success/code/msg/data/meta`、错误码表 | 只加字段，`meta` 只扩不缩 | 插件大版本且旧版本停用 |
-| A3 | `/app_plugins/{slug}/` | 插件市场与已装插件 | 路径、`plugin.json`、启用流程 | 路径与契约不变 | 市场规范大版本 |
+| A3 | `/plugins/{slug}/` | 插件市场与已装插件 | 路径、`plugin.json`、启用流程 | 路径与契约不变 | 市场规范大版本 |
 | A4 | 主题 | 第三方主题 | `theme.json`、`mnbt_render`、覆盖机制 | 只加能力不改签名 | 主题引擎大版本 |
 | A5 | 支付回调 | 支付网关、支付插件 | notify/return URL、签名参数 | URL 与参数不变 | 支付插件大版本 |
 | A6 | 定时任务 | 用户宝塔计划任务 | `/jk.php`、`/jk_monitor.php`、`/docker_cron.php` 路径与 HMAC | 路径与协议不变 | 不删除 |
@@ -842,7 +842,7 @@ B 类（内部 `?gn=`、页面路径、`MPHX/`、`cf_up.php`、`filecx/`、`upda
 | 页面文件内含业务函数 | `admin/sy.php:7` |
 | 重复 DB 类 | `MPHX/db.class.php`、`install/db.class.php` |
 | 重复前端提示函数 | 各插件 `views/*.php` 中共 10 处 `showMsg` |
-| 最大单文件 | `app_plugins/zjmfmanager_reserve/lib/upstream.php`（1,996 行） |
+| 最大单文件 | `plugins/zjmfmanager_reserve/lib/upstream.php`（1,996 行） |
 | 插件注册与钩子 | `MPHX/plugin.php` |
 | 主题渲染与覆盖 | `MPHX/theme.php:346` |
 | API 物理分发器 | `admin/ajax.php:11`、`user/ajax.php:28`、`api/api.php:7` |

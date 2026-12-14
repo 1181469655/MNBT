@@ -13,7 +13,7 @@
 
 ## 安装
 
-1. 将 `zjmfmanager_reserve` 目录放入 `app_plugins/`。
+1. 将 `zjmfmanager_reserve` 目录放入 `plugins/`。
 2. 后台 → 系统管理 → 插件管理 → 安装 → 启用（自动执行 `install.sql` 建表）。
 3. 供应商管理页新增供应商（名称、站点 URL、API 用户名、API 密钥、加价规则），保存后点击「连通测试」验证。
 4. 商品管理页「同步商品」弹窗选择供应商并勾选商品同步，或「手动添加」商品；按需配置单品加价并上架。
@@ -22,7 +22,7 @@
 ## 目录结构
 
 ```text
-app_plugins/zjmfmanager_reserve/
+plugins/zjmfmanager_reserve/
 ├── plugin.json           # 插件元信息（声明依赖 user_info/balance）
 ├── bootstrap.php         # 主入口：注册钩子/路由/菜单/AJAX
 ├── install.sql           # 建表（supplier/product/order/host/log）

@@ -7,7 +7,7 @@
     "register_route": [
         {
             "plugin": "alipay_official",
-            "file": "app_plugins/alipay_official/bootstrap.php",
+            "file": "plugins/alipay_official/bootstrap.php",
             "line": 201,
             "method": "POST",
             "path": "/pay/alipay_official/notify",
@@ -27,7 +27,7 @@
         },
         {
             "plugin": "alipay_official",
-            "file": "app_plugins/alipay_official/bootstrap.php",
+            "file": "plugins/alipay_official/bootstrap.php",
             "line": 237,
             "method": "GET",
             "path": "/pay/alipay_official/return",
@@ -44,7 +44,7 @@
         },
         {
             "plugin": "balance",
-            "file": "app_plugins/balance/bootstrap.php",
+            "file": "plugins/balance/bootstrap.php",
             "line": 59,
             "method": "GET",
             "path": "/balance",
@@ -61,7 +61,7 @@
         },
         {
             "plugin": "balance",
-            "file": "app_plugins/balance/bootstrap.php",
+            "file": "plugins/balance/bootstrap.php",
             "line": 75,
             "method": "GET",
             "path": "/balance/recharge",
@@ -78,7 +78,7 @@
         },
         {
             "plugin": "balance",
-            "file": "app_plugins/balance/bootstrap.php",
+            "file": "plugins/balance/bootstrap.php",
             "line": 101,
             "method": "GET",
             "path": "/balance/api/info",
@@ -95,7 +95,7 @@
         },
         {
             "plugin": "balance",
-            "file": "app_plugins/balance/bootstrap.php",
+            "file": "plugins/balance/bootstrap.php",
             "line": 120,
             "method": "GET",
             "path": "/balance/api/methods",
@@ -112,7 +112,7 @@
         },
         {
             "plugin": "balance",
-            "file": "app_plugins/balance/bootstrap.php",
+            "file": "plugins/balance/bootstrap.php",
             "line": 138,
             "method": "POST",
             "path": "/balance/api/create_recharge",
@@ -129,7 +129,7 @@
         },
         {
             "plugin": "balance",
-            "file": "app_plugins/balance/bootstrap.php",
+            "file": "plugins/balance/bootstrap.php",
             "line": 271,
             "method": "POST",
             "path": "/pay/balance/pay",
@@ -146,7 +146,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 76,
             "method": "GET",
             "path": "/docker-shop",
@@ -163,7 +163,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 87,
             "method": "GET",
             "path": "/docker-shop/order/{plan_id}",
@@ -180,7 +180,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 106,
             "method": "GET",
             "path": "/docker-shop/assets",
@@ -197,7 +197,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 117,
             "method": "GET",
             "path": "/docker-shop/orders",
@@ -214,7 +214,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 129,
             "method": "GET",
             "path": "/docker-shop/renew/{asset_id}",
@@ -231,7 +231,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 153,
             "method": "GET",
             "path": "/docker-shop/api/plans",
@@ -248,7 +248,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 163,
             "method": "GET",
             "path": "/docker-shop/api/plan/{plan_id}",
@@ -265,7 +265,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 178,
             "method": "GET",
             "path": "/docker-shop/api/assets",
@@ -282,7 +282,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 189,
             "method": "GET",
             "path": "/docker-shop/api/orders",
@@ -299,7 +299,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 202,
             "method": "GET",
             "path": "/docker-shop/api/methods",
@@ -316,7 +316,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 208,
             "method": "POST",
             "path": "/docker-shop/api/create_order",
@@ -333,7 +333,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 319,
             "method": "POST",
             "path": "/docker-shop/api/renew",
@@ -350,7 +350,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 406,
             "method": "POST",
             "path": "/docker-shop/api/reset_password",
@@ -367,7 +367,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 432,
             "method": "POST",
             "path": "/docker-shop/api/sync_status",
@@ -384,7 +384,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 315,
             "method": "POST",
             "path": "/domain/buy",
@@ -401,7 +401,7 @@
         },
         {
             "plugin": "epay",
-            "file": "app_plugins/epay/bootstrap.php",
+            "file": "plugins/epay/bootstrap.php",
             "line": 119,
             "method": "*",
             "path": "/pay/epay/notify",
@@ -421,7 +421,7 @@
         },
         {
             "plugin": "epay",
-            "file": "app_plugins/epay/bootstrap.php",
+            "file": "plugins/epay/bootstrap.php",
             "line": 162,
             "method": "GET",
             "path": "/pay/epay/return",
@@ -438,7 +438,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 76,
             "method": "GET",
             "path": "/shop",
@@ -455,7 +455,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 87,
             "method": "GET",
             "path": "/shop/order/{plan_id}",
@@ -472,7 +472,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 107,
             "method": "GET",
             "path": "/shop/assets",
@@ -489,7 +489,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 118,
             "method": "GET",
             "path": "/shop/orders",
@@ -506,7 +506,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 130,
             "method": "GET",
             "path": "/shop/renew/{asset_id}",
@@ -523,7 +523,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 154,
             "method": "GET",
             "path": "/shop/api/plans",
@@ -540,7 +540,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 187,
             "method": "GET",
             "path": "/shop/api/plan/{plan_id}",
@@ -557,7 +557,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 220,
             "method": "GET",
             "path": "/shop/api/assets",
@@ -574,7 +574,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 231,
             "method": "GET",
             "path": "/shop/api/orders",
@@ -591,7 +591,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 244,
             "method": "GET",
             "path": "/shop/api/methods",
@@ -608,7 +608,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 250,
             "method": "POST",
             "path": "/shop/api/create_order",
@@ -625,7 +625,7 @@
         },
         {
             "plugin": "hosting_shop",
-            "file": "app_plugins/hosting_shop/bootstrap.php",
+            "file": "plugins/hosting_shop/bootstrap.php",
             "line": 354,
             "method": "POST",
             "path": "/shop/api/renew",
@@ -642,7 +642,7 @@
         },
         {
             "plugin": "mobile_bridge",
-            "file": "app_plugins/mobile_bridge/bootstrap.php",
+            "file": "plugins/mobile_bridge/bootstrap.php",
             "line": 63,
             "method": "POST",
             "path": "/app/v1/{action}",
@@ -662,7 +662,7 @@
         },
         {
             "plugin": "mobile_bridge",
-            "file": "app_plugins/mobile_bridge/bootstrap.php",
+            "file": "plugins/mobile_bridge/bootstrap.php",
             "line": 66,
             "method": "GET",
             "path": "/app/v1/pair_page",
@@ -682,7 +682,7 @@
         },
         {
             "plugin": "official_site",
-            "file": "app_plugins/official_site/bootstrap.php",
+            "file": "plugins/official_site/bootstrap.php",
             "line": 41,
             "method": "GET",
             "path": "/site/api/products",
@@ -699,7 +699,7 @@
         },
         {
             "plugin": "official_site",
-            "file": "app_plugins/official_site/bootstrap.php",
+            "file": "plugins/official_site/bootstrap.php",
             "line": 66,
             "method": "GET",
             "path": "/site/api/products/{product_id}",
@@ -716,7 +716,7 @@
         },
         {
             "plugin": "official_site",
-            "file": "app_plugins/official_site/bootstrap.php",
+            "file": "plugins/official_site/bootstrap.php",
             "line": 88,
             "method": "GET",
             "path": "/site/api/news",
@@ -733,7 +733,7 @@
         },
         {
             "plugin": "official_site",
-            "file": "app_plugins/official_site/bootstrap.php",
+            "file": "plugins/official_site/bootstrap.php",
             "line": 114,
             "method": "GET",
             "path": "/site/api/news/popular",
@@ -750,7 +750,7 @@
         },
         {
             "plugin": "official_site",
-            "file": "app_plugins/official_site/bootstrap.php",
+            "file": "plugins/official_site/bootstrap.php",
             "line": 129,
             "method": "GET",
             "path": "/site/api/news/{news_id}",
@@ -767,7 +767,7 @@
         },
         {
             "plugin": "official_site",
-            "file": "app_plugins/official_site/bootstrap.php",
+            "file": "plugins/official_site/bootstrap.php",
             "line": 147,
             "method": "POST",
             "path": "/site/api/contact",
@@ -784,7 +784,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 183,
             "method": "GET",
             "path": "'/' . $qzRoute",
@@ -801,7 +801,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 189,
             "method": "GET",
             "path": "'/' . $qzRoute . '/templates'",
@@ -818,7 +818,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 195,
             "method": "GET",
             "path": "'/' . $qzRoute . '/domains'",
@@ -835,7 +835,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 202,
             "method": "GET",
             "path": "'/' . $qzRoute . '/account'",
@@ -852,7 +852,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 208,
             "method": "GET",
             "path": "'/' . $qzRoute . '/pay'",
@@ -869,7 +869,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 226,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/account_info'",
@@ -886,7 +886,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 249,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/captcha_refresh'",
@@ -903,7 +903,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 257,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/captcha_verify'",
@@ -920,7 +920,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 268,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/save_account'",
@@ -937,7 +937,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 305,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/unbind'",
@@ -954,7 +954,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 313,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/config'",
@@ -971,7 +971,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 345,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/check_domain'",
@@ -988,7 +988,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 369,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/price'",
@@ -1005,7 +1005,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 387,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/gateways'",
@@ -1022,7 +1022,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 407,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/templates'",
@@ -1039,7 +1039,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 430,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/template_save'",
@@ -1056,7 +1056,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 500,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/template_delete'",
@@ -1073,7 +1073,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 515,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/template_certify'",
@@ -1090,7 +1090,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 539,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/place_order'",
@@ -1107,7 +1107,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 666,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/pay'",
@@ -1124,7 +1124,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 687,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/pay_status'",
@@ -1141,7 +1141,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 706,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/domains'",
@@ -1158,7 +1158,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 714,
             "method": "POST",
             "path": "'/' . $qzRoute . '/api/orders'",
@@ -1175,7 +1175,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 31,
             "method": "GET",
             "path": "/realname/apply",
@@ -1194,7 +1194,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 49,
             "method": "GET",
             "path": "/realname/status",
@@ -1213,7 +1213,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 67,
             "method": "GET",
             "path": "/realname/api/me",
@@ -1232,7 +1232,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 94,
             "method": "POST",
             "path": "/realname/api/submit",
@@ -1251,7 +1251,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 151,
             "method": "GET",
             "path": "/realname/api/img",
@@ -1268,7 +1268,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 175,
             "method": "GET",
             "path": "/account/login",
@@ -1286,7 +1286,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 184,
             "method": "GET",
             "path": "/account/register",
@@ -1304,7 +1304,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 193,
             "method": "GET",
             "path": "/account/profile",
@@ -1322,7 +1322,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 202,
             "method": "GET",
             "path": "/account/password",
@@ -1340,7 +1340,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 215,
             "method": "GET",
             "path": "/balance",
@@ -1358,7 +1358,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 231,
             "method": "GET",
             "path": "/balance/recharge",
@@ -1376,7 +1376,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 252,
             "method": "GET",
             "path": "/shop",
@@ -1394,7 +1394,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 261,
             "method": "GET",
             "path": "/shop/order/{plan_id}",
@@ -1412,7 +1412,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 282,
             "method": "GET",
             "path": "/shop/assets",
@@ -1430,7 +1430,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 291,
             "method": "GET",
             "path": "/shop/orders",
@@ -1448,7 +1448,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 311,
             "method": "GET",
             "path": "/pay/{plugin}/return",
@@ -1466,7 +1466,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 28,
             "method": "GET",
             "path": "/account",
@@ -1485,7 +1485,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 33,
             "method": "GET",
             "path": "/account/login",
@@ -1502,7 +1502,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 43,
             "method": "GET",
             "path": "/account/register",
@@ -1519,7 +1519,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 53,
             "method": "GET",
             "path": "/account/logout",
@@ -1536,7 +1536,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 60,
             "method": "GET",
             "path": "/account/profile",
@@ -1555,7 +1555,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 65,
             "method": "GET",
             "path": "/account/password",
@@ -1574,7 +1574,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 74,
             "method": "GET",
             "path": "/account/api/me",
@@ -1591,7 +1591,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 94,
             "method": "POST",
             "path": "/account/api/login",
@@ -1608,7 +1608,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 121,
             "method": "POST",
             "path": "/account/api/register",
@@ -1625,7 +1625,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 175,
             "method": "POST",
             "path": "/account/api/update_profile",
@@ -1644,7 +1644,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 202,
             "method": "POST",
             "path": "/account/api/change_password",
@@ -1663,7 +1663,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 875,
             "method": "GET",
             "path": "/reserve/shop",
@@ -1680,7 +1680,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 883,
             "method": "GET",
             "path": "/reserve/api/public_products",
@@ -1697,7 +1697,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 905,
             "method": "GET",
             "path": "/reserve/product/{product_id}",
@@ -1714,7 +1714,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 934,
             "method": "POST",
             "path": "/reserve/api/create_order",
@@ -1731,7 +1731,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1025,
             "method": "GET",
             "path": "/reserve/api/products",
@@ -1748,7 +1748,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1048,
             "method": "GET",
             "path": "/reserve/api/methods",
@@ -1765,7 +1765,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1055,
             "method": "GET",
             "path": "/reserve/api/hosts",
@@ -1782,7 +1782,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1085,
             "method": "GET",
             "path": "/reserve/api/orders",
@@ -1799,7 +1799,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1098,
             "method": "GET",
             "path": "/reserve/orders",
@@ -1816,7 +1816,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1110,
             "method": "GET",
             "path": "/reserve/hosts",
@@ -1833,7 +1833,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1125,
             "method": "GET",
             "path": "/reserve/hosts/{host_id}",
@@ -1850,7 +1850,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1207,
             "method": "POST",
             "path": "/reserve/api/host_action",
@@ -1867,7 +1867,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1326,
             "method": "POST",
             "path": "/reserve/api/host_password",
@@ -1884,7 +1884,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1367,
             "method": "GET",
             "path": "/reserve/hosts/{host_id}/upgrade",
@@ -1901,7 +1901,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1399,
             "method": "POST",
             "path": "/reserve/api/upgrade",
@@ -1920,7 +1920,7 @@
     "register_ajax": [
         {
             "plugin": "alipay_official",
-            "file": "app_plugins/alipay_official/bootstrap.php",
+            "file": "plugins/alipay_official/bootstrap.php",
             "line": 265,
             "side": "admin",
             "gn": "alipay_official_save",
@@ -1935,7 +1935,7 @@
         },
         {
             "plugin": "auto_deploy",
-            "file": "app_plugins/auto_deploy/bootstrap.php",
+            "file": "plugins/auto_deploy/bootstrap.php",
             "line": 113,
             "side": "user",
             "gn": "p_auto_deploy_hosts",
@@ -1950,7 +1950,7 @@
         },
         {
             "plugin": "auto_deploy",
-            "file": "app_plugins/auto_deploy/bootstrap.php",
+            "file": "plugins/auto_deploy/bootstrap.php",
             "line": 120,
             "side": "user",
             "gn": "p_auto_deploy_packages",
@@ -1965,7 +1965,7 @@
         },
         {
             "plugin": "auto_deploy",
-            "file": "app_plugins/auto_deploy/bootstrap.php",
+            "file": "plugins/auto_deploy/bootstrap.php",
             "line": 140,
             "side": "user",
             "gn": "p_auto_deploy_setup",
@@ -1980,7 +1980,7 @@
         },
         {
             "plugin": "auto_deploy",
-            "file": "app_plugins/auto_deploy/bootstrap.php",
+            "file": "plugins/auto_deploy/bootstrap.php",
             "line": 185,
             "side": "user",
             "gn": "p_auto_deploy_history",
@@ -1995,7 +1995,7 @@
         },
         {
             "plugin": "auto_deploy",
-            "file": "app_plugins/auto_deploy/bootstrap.php",
+            "file": "plugins/auto_deploy/bootstrap.php",
             "line": 208,
             "side": "admin",
             "gn": "p_auto_deploy_history",
@@ -2010,7 +2010,7 @@
         },
         {
             "plugin": "balance",
-            "file": "app_plugins/balance/bootstrap.php",
+            "file": "plugins/balance/bootstrap.php",
             "line": 379,
             "side": "admin",
             "gn": "balance_admin_adjust",
@@ -2025,7 +2025,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 483,
             "side": "admin",
             "gn": "p_docker_shop_plan_save",
@@ -2040,7 +2040,7 @@
         },
         {
             "plugin": "docker_shop",
-            "file": "app_plugins/docker_shop/bootstrap.php",
+            "file": "plugins/docker_shop/bootstrap.php",
             "line": 508,
             "side": "admin",
             "gn": "p_docker_shop_plan_delete",
@@ -2055,7 +2055,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 85,
             "side": "admin",
             "gn": "p_domain_addym",
@@ -2070,7 +2070,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 99,
             "side": "admin",
             "gn": "p_domain_xgym",
@@ -2085,7 +2085,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 114,
             "side": "admin",
             "gn": "p_domain_ymsc",
@@ -2100,7 +2100,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 121,
             "side": "admin",
             "gn": "p_domain_ymscxz",
@@ -2115,7 +2115,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 129,
             "side": "admin",
             "gn": "p_domain_listym",
@@ -2130,7 +2130,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 142,
             "side": "admin",
             "gn": "p_dns_provider_save",
@@ -2145,7 +2145,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 174,
             "side": "admin",
             "gn": "p_dns_provider_delete",
@@ -2160,7 +2160,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 185,
             "side": "admin",
             "gn": "p_dns_provider_test",
@@ -2175,7 +2175,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 199,
             "side": "admin",
             "gn": "p_dns_record_delete",
@@ -2190,7 +2190,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 210,
             "side": "user",
             "gn": "p_dns_record_list",
@@ -2205,7 +2205,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 218,
             "side": "user",
             "gn": "p_dns_record_add",
@@ -2220,7 +2220,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/bootstrap.php",
+            "file": "plugins/domain_shop/bootstrap.php",
             "line": 252,
             "side": "user",
             "gn": "p_dns_record_delete",
@@ -2235,7 +2235,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/user/api/bind.php",
+            "file": "plugins/domain_shop/user/api/bind.php",
             "line": 14,
             "side": "user",
             "gn": "urllist",
@@ -2250,7 +2250,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/user/api/bind.php",
+            "file": "plugins/domain_shop/user/api/bind.php",
             "line": 42,
             "side": "user",
             "gn": "erurl",
@@ -2265,7 +2265,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/user/api/bind.php",
+            "file": "plugins/domain_shop/user/api/bind.php",
             "line": 56,
             "side": "user",
             "gn": "p_domain_tjurl",
@@ -2280,7 +2280,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/user/api/bind.php",
+            "file": "plugins/domain_shop/user/api/bind.php",
             "line": 120,
             "side": "user",
             "gn": "p_domain_scurl",
@@ -2295,7 +2295,7 @@
         },
         {
             "plugin": "domain_shop",
-            "file": "app_plugins/domain_shop/user/api/bind.php",
+            "file": "plugins/domain_shop/user/api/bind.php",
             "line": 147,
             "side": "user",
             "gn": "p_domain_seturl",
@@ -2310,7 +2310,7 @@
         },
         {
             "plugin": "epay",
-            "file": "app_plugins/epay/bootstrap.php",
+            "file": "plugins/epay/bootstrap.php",
             "line": 205,
             "side": "admin",
             "gn": "epay_save",
@@ -2325,7 +2325,7 @@
         },
         {
             "plugin": "geetest_captcha",
-            "file": "app_plugins/geetest_captcha/bootstrap.php",
+            "file": "plugins/geetest_captcha/bootstrap.php",
             "line": 102,
             "side": "admin",
             "gn": "p_geetest4_setting_save",
@@ -2340,7 +2340,7 @@
         },
         {
             "plugin": "mobile_bridge",
-            "file": "app_plugins/mobile_bridge/bootstrap.php",
+            "file": "plugins/mobile_bridge/bootstrap.php",
             "line": 84,
             "side": "user",
             "gn": "p_mobile_bridge_gen_code",
@@ -2355,7 +2355,7 @@
         },
         {
             "plugin": "mobile_bridge",
-            "file": "app_plugins/mobile_bridge/bootstrap.php",
+            "file": "plugins/mobile_bridge/bootstrap.php",
             "line": 105,
             "side": "user",
             "gn": "p_mobile_bridge_device_list",
@@ -2370,7 +2370,7 @@
         },
         {
             "plugin": "mobile_bridge",
-            "file": "app_plugins/mobile_bridge/bootstrap.php",
+            "file": "plugins/mobile_bridge/bootstrap.php",
             "line": 127,
             "side": "user",
             "gn": "p_mobile_bridge_device_revoke",
@@ -2385,7 +2385,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 73,
             "side": "admin",
             "gn": "p_qmzl_setting_save",
@@ -2400,7 +2400,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 99,
             "side": "admin",
             "gn": "p_qmzl_agent_test",
@@ -2415,7 +2415,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 114,
             "side": "admin",
             "gn": "p_qmzl_admin_accounts",
@@ -2430,7 +2430,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 124,
             "side": "admin",
             "gn": "p_qmzl_admin_account_unbind",
@@ -2445,7 +2445,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 133,
             "side": "admin",
             "gn": "p_qmzl_admin_orders",
@@ -2460,7 +2460,7 @@
         },
         {
             "plugin": "qmzl_domain",
-            "file": "app_plugins/qmzl_domain/bootstrap.php",
+            "file": "plugins/qmzl_domain/bootstrap.php",
             "line": 144,
             "side": "admin",
             "gn": "p_qmzl_admin_order_retry",
@@ -2475,7 +2475,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 202,
             "side": "admin",
             "gn": "realname_admin_list",
@@ -2490,7 +2490,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 203,
             "side": "admin",
             "gn": "realname_admin_approve",
@@ -2505,7 +2505,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 204,
             "side": "admin",
             "gn": "realname_admin_reject",
@@ -2520,7 +2520,7 @@
         },
         {
             "plugin": "realname",
-            "file": "app_plugins/realname/bootstrap.php",
+            "file": "plugins/realname/bootstrap.php",
             "line": 205,
             "side": "admin",
             "gn": "realname_admin_decrypt",
@@ -2535,8 +2535,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 158,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 160,
             "side": "admin",
             "gn": "p_respool_save",
             "gn_literal": true,
@@ -2550,8 +2550,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 195,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 197,
             "side": "admin",
             "gn": "p_respool_delete",
             "gn_literal": true,
@@ -2565,8 +2565,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 208,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 210,
             "side": "admin",
             "gn": "p_respool_status",
             "gn_literal": true,
@@ -2580,8 +2580,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 222,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 224,
             "side": "admin",
             "gn": "p_respool_open_host",
             "gn_literal": true,
@@ -2595,8 +2595,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 246,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 248,
             "side": "admin",
             "gn": "p_respool_bind_host",
             "gn_literal": true,
@@ -2610,8 +2610,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 260,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 262,
             "side": "admin",
             "gn": "p_respool_unbind_host",
             "gn_literal": true,
@@ -2625,8 +2625,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 277,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 279,
             "side": "admin",
             "gn": "p_respool_prune",
             "gn_literal": true,
@@ -2640,8 +2640,8 @@
         },
         {
             "plugin": "resource_pool",
-            "file": "app_plugins/resource_pool/bootstrap.php",
-            "line": 292,
+            "file": "plugins/resource_pool/bootstrap.php",
+            "line": 294,
             "side": "admin",
             "gn": "p_respool_repair",
             "gn_literal": true,
@@ -2655,7 +2655,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 114,
             "side": "admin",
             "gn": "shop_frontend_save_settings",
@@ -2670,7 +2670,7 @@
         },
         {
             "plugin": "shop_frontend",
-            "file": "app_plugins/shop_frontend/bootstrap.php",
+            "file": "plugins/shop_frontend/bootstrap.php",
             "line": 125,
             "side": "admin",
             "gn": "shop_frontend_upload_icon",
@@ -2685,7 +2685,7 @@
         },
         {
             "plugin": "user_info",
-            "file": "app_plugins/user_info/bootstrap.php",
+            "file": "plugins/user_info/bootstrap.php",
             "line": 252,
             "side": "admin",
             "gn": "user_info_admin_reset_password",
@@ -2701,7 +2701,7 @@
         },
         {
             "plugin": "webhook_notify",
-            "file": "app_plugins/webhook_notify/bootstrap.php",
+            "file": "plugins/webhook_notify/bootstrap.php",
             "line": 182,
             "side": "admin",
             "gn": "p_webhook_notify_save",
@@ -2716,7 +2716,7 @@
         },
         {
             "plugin": "webhook_notify",
-            "file": "app_plugins/webhook_notify/bootstrap.php",
+            "file": "plugins/webhook_notify/bootstrap.php",
             "line": 218,
             "side": "admin",
             "gn": "p_webhook_notify_test",
@@ -2731,7 +2731,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 122,
             "side": "admin",
             "gn": "p_zjmf_admin_save_supplier",
@@ -2746,7 +2746,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 204,
             "side": "admin",
             "gn": "p_zjmf_admin_toggle_supplier",
@@ -2761,7 +2761,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 223,
             "side": "admin",
             "gn": "p_zjmf_admin_delete_supplier",
@@ -2776,7 +2776,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 234,
             "side": "admin",
             "gn": "p_zjmf_admin_test_supplier",
@@ -2791,7 +2791,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 248,
             "side": "admin",
             "gn": "p_zjmf_admin_supplier_balance",
@@ -2806,7 +2806,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 265,
             "side": "admin",
             "gn": "p_zjmf_admin_upstream_products",
@@ -2821,7 +2821,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 302,
             "side": "admin",
             "gn": "p_zjmf_admin_upstream_owned_products",
@@ -2836,7 +2836,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 371,
             "side": "admin",
             "gn": "p_zjmf_admin_assign_host",
@@ -2851,7 +2851,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 536,
             "side": "admin",
             "gn": "p_zjmf_admin_sync_products",
@@ -2866,7 +2866,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 559,
             "side": "admin",
             "gn": "p_zjmf_admin_search_users",
@@ -2881,7 +2881,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 578,
             "side": "admin",
             "gn": "p_zjmf_admin_assign_open",
@@ -2896,7 +2896,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 710,
             "side": "admin",
             "gn": "p_zjmf_admin_add_product",
@@ -2911,7 +2911,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 756,
             "side": "admin",
             "gn": "p_zjmf_admin_save_product",
@@ -2926,7 +2926,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 801,
             "side": "admin",
             "gn": "p_zjmf_admin_save_cycles",
@@ -2941,7 +2941,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 851,
             "side": "admin",
             "gn": "p_zjmf_admin_toggle_product",
@@ -2956,7 +2956,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1526,
             "side": "admin",
             "gn": "p_zjmf_admin_fetch_host",
@@ -2971,7 +2971,7 @@
         },
         {
             "plugin": "zjmfmanager_reserve",
-            "file": "app_plugins/zjmfmanager_reserve/bootstrap.php",
+            "file": "plugins/zjmfmanager_reserve/bootstrap.php",
             "line": 1562,
             "side": "admin",
             "gn": "p_zjmf_admin_fetch_all_hosts",

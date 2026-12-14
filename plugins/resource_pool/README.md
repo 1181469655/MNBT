@@ -18,7 +18,7 @@
 
 ## 安装
 
-1. 目录放到 `app_plugins/resource_pool/`
+1. 目录放到 `plugins/resource_pool/`
 2. 后台 → 插件管理 → **安装** → **启用**
 3. **整页刷新**后台（侧栏菜单在框架页渲染，只刷 iframe 不够）
 

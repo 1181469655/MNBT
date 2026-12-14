@@ -44,8 +44,8 @@ tdesign 主题下 Docker 端与用户端/管理端一致:`login.php`、`console.
 ## 3.5 主页（V1.88 起不属于主题）
 
 > 独立主页系统（V1.84 引入的第四个主题 scope）已于 V1.88 移回 `official_site` 插件：
-> 入口模板在 `app_plugins/official_site/views/tdesign/home.php`，SPA 源码在
-> `app_plugins/official_site/assets/spa/`，主页设置在后台「官网内容 → 主页设置」。
+> 入口模板在 `plugins/official_site/views/tdesign/home.php`，SPA 源码在
+> `plugins/official_site/assets/spa/`，主页设置在后台「官网内容 → 主页设置」。
 > 主题不再包含 `home/` 目录，`mnbt_theme_name()` 等也不再接受 `home` 作用域。
 > 历史说明见本文档旧版或 [独立主页系统 PRD](../../prd/home.md)。
 

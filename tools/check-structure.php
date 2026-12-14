@@ -91,7 +91,7 @@ function s4ResolveTarget(string $rel, string $expr): string
 	$expr = implode('', $lm[1]);
 	$expr = str_replace(['__ROOT__/', '__MPHX__/'], ['', 'MPHX/'], $expr);
 	$expr = str_replace('\\', '/', trim($expr));
-	if (!preg_match('#^(?:src/|MPHX/|templates/|app_plugins/|admin/|user/|docker/)#', $expr)
+	if (!preg_match('#^(?:src/|MPHX/|templates/|plugins/|admin/|user/|docker/)#', $expr)
 		&& (str_starts_with($expr, '../') || str_starts_with($expr, './'))
 	) {
 		$expr = $fileDir . '/' . $expr;
@@ -222,7 +222,7 @@ $stats = collectStats();
 // ---- S1 内核层不得反向依赖 ----
 foreach (phpFiles() as $rel) {
 	if (in_array(dirname($rel), $kernelDirs, true) || dirname(dirname($rel)) === 'src/Kernel') {
-		$hits = grepCount($rel, '#(require|include)(_once)?\\s*\\(?\\s*[^;]*(Modules|app_plugins|templates|MPHX|admin/|user/)#');
+		$hits = grepCount($rel, '#(require|include)(_once)?\\s*\\(?\\s*[^;]*(Modules|plugins|templates|MPHX|admin/|user/)#');
 		if ($hits > 0) {
 			$failures[] = "S1 内核层反向依赖: $rel ($hits 处)";
 		}

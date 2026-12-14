@@ -9,7 +9,7 @@ description: MNBT 插件开发手册：设计原则、新建插件（最短路�
 先读 [插件系统总览](./index.md) 了解启用方式与目录约定。
 
 > **注意**：本文的插件与宝塔侧 `plugins/mnbt_connector`（Python 节点代理）**无关**。  
-> PHP 业务插件只放在站点根目录 `app_plugins/` 下。
+> PHP 业务插件只放在站点根目录 `plugins/` 下。
 
 ---
 
@@ -18,9 +18,9 @@ description: MNBT 插件开发手册：设计原则、新建插件（最短路�
 1. **不改核心 URL**：业务接口仍走 `user/ajax.php` / `admin/ajax.php`；页面走 `plugin.php?p=slug&page=...`。
 2. **插件只注册、不劫持核心 `gn`**：自定义 AJAX 的 `gn` 必须用前缀，建议 `p_{slug}_{action}`。
 3. **配置进 option 表**：用 `MN_plugin_option`，不要往 `MN_config` 加列。
-4. **文件只在插件目录内**：页面路径禁止跳出 `app_plugins/{slug}/`。
+4. **文件只在插件目录内**：页面路径禁止跳出 `plugins/{slug}/`。
 5. **与主题分离**：主题管外观（`templates/`）；插件管业务能力。
-6. **升级友好**：自定义代码放在 `app_plugins/`，避免改 `MPHX/`、`user/`、`admin/` 核心文件。
+6. **升级友好**：自定义代码放在 `plugins/`，避免改 `MPHX/`、`user/`、`admin/` 核心文件。
 
 ---
 
@@ -29,7 +29,7 @@ description: MNBT 插件开发手册：设计原则、新建插件（最短路�
 ### 步骤 1：创建目录
 
 ```text
-app_plugins/
+plugins/
 └── my_plugin/              # 目录名 = 插件 ID（字母数字下划线横线，≤63）
     ├── plugin.json         # 必填
     ├── bootstrap.php       # 必填
@@ -136,7 +136,7 @@ $('#btn-ping').on('click', function () {
 
 ### 步骤 5：启用
 
-1. 将目录放到 `app_plugins/my_plugin/`
+1. 将目录放到 `plugins/my_plugin/`
 2. 后台 → 系统管理 → **插件管理** → **安装** → **启用**
 3. **整页刷新**后台（侧栏菜单才会出现）
 
@@ -161,7 +161,7 @@ $('#btn-ping').on('click', function () {
 | `mnbt_plugin_register($id, $meta)` | 注册元信息（可选，推荐写） |
 | `mnbt_plugin_id()` | 当前插件 slug（钩子/AJAX 回调内有效） |
 | `mnbt_plugin_path($slug = null)` | 插件绝对路径，末尾带 `/` |
-| `mnbt_plugin_url($slug = null, $rel = '')` | 资源 URL，如 `/app_plugins/my_plugin/assets/a.css` |
+| `mnbt_plugin_url($slug = null, $rel = '')` | 资源 URL，如 `/plugins/my_plugin/assets/a.css` |
 | `mnbt_plugin_enabled($slug)` | 是否已启用 |
 
 ### 3.2 钩子（Action / Filter）
@@ -304,7 +304,7 @@ mnbt_log($user ?: '系统', '插件-我的插件', '做了某事', '成功', $DB
 ## 8. 完整示例：监听开通并写日志
 
 ```php
-// app_plugins/open_log/bootstrap.php
+// plugins/open_log/bootstrap.php
 <?php
 if (!defined('IN_CRONLITE')) exit;
 

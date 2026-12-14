@@ -16,7 +16,7 @@ description: 将主页接管能力下沉为核心一等公民、内置默认主�
 > 日期：2026-08-09
 > 状态：评审中
 > 分支：dev/v1.84
-> 关联文档：[主题开发手册](../development/theme/guide.md)、[API.md](../api/overview.md)、`app_plugins/shop_frontend/README.md`（现有主页实现）
+> 关联文档：[主题开发手册](../development/theme/guide.md)、[API.md](../api/overview.md)、`plugins/shop_frontend/README.md`（现有主页实现）
 
 ---
 
@@ -27,7 +27,7 @@ description: 将主页接管能力下沉为核心一等公民、内置默认主�
 MNBT 当前的主页（站点根路径 `/` 的落地页）替换完全依赖插件 `shop_frontend` 实现：
 
 - 访问 `/` → `index.php` 依次执行：插件通用路由 → 插件首页接管（`mnbt_plugin_dispatch_home()`，MPHX/plugin.php#L1209-L1251）→ 默认 `header("Location:user")`
-- `shop_frontend` 通过 `mnbt_register_home(callback, 100)` 注册首页接管，渲染品牌落地页（`app_plugins/shop_frontend/views/homepage.php`）
+- `shop_frontend` 通过 `mnbt_register_home(callback, 100)` 注册首页接管，渲染品牌落地页（`plugins/shop_frontend/views/homepage.php`）
 
 ### 1.2 现状问题
 
