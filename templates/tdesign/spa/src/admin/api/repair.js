@@ -1,6 +1,6 @@
-import { apiGn } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
 /** 系统修复 */
 export function repair(xx, xe) {
-  return apiGn('xtxf', { xx, xe })
+  return apiRequest('post', '/repair', { xx, xe })
 }

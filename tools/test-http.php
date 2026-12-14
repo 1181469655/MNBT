@@ -203,6 +203,10 @@ check('主机删除路由', $hostDel !== null && $hostDel['params']['id'] === '9
 $hostBatch = Router::match('DELETE', '/v1/admin/hosts');
 check('主机批量删除路由', $hostBatch !== null && $hostBatch['route']['path'] === '/v1/admin/hosts');
 
+// ---- 模块路由：系统修复（P1-5）----
+$repairRoute = Router::match('POST', '/v1/admin/repair');
+check('系统修复路由', $repairRoute !== null && $repairRoute['route']['auth'] === 'admin');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

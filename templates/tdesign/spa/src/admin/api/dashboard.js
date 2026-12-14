@@ -34,5 +34,5 @@ export function updaterProgress() {
 
 /** 系统修复 */
 export function systemRepair(xx, xe) {
-  return apiGn('xtxf', { xx, xe })
+  return apiRequest('post', '/repair', { xx, xe })
 }
