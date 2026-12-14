@@ -97,7 +97,7 @@ final class SiteController
 		if ($this->isWindowsNode()) {
 			$data = $this->winApi()->setwjt([NodeContext::site(), $content]) ?: [];
 		} else {
-			$data = NodeContext::api()->setwjt(['', '/www/server/panel/vhost/rewrite/' . NodeContext::site() . '.conf']) ?: [];
+			$data = NodeContext::api()->setwjt([$content, '/www/server/panel/vhost/rewrite/' . NodeContext::site() . '.conf']) ?: [];
 		}
 		return $this->nodeMessage($data);
 	}

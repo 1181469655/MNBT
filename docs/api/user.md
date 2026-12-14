@@ -51,7 +51,7 @@ description: user/ajax.php 用户控制面板 AJAX 接口（站点配置、文�
 
 ## 3.3 文件管理（file）
 
-文件：user/api/file.php
+实现：`src/Modules/User/Http/File*Controller.php`（路由 `/v1/user/files*`）
 
 > V1.86 重构：动作名与参数对齐宝塔官方 `/files` 接口（[docs.bt.cn/api/files](https://docs.bt.cn/api/files/)）。
 > 路径一律为**站点相对路径**（以 `/` 开头，站点根目录为 `/`），服务端统一规范化并拒绝 `..` 穿越。

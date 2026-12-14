@@ -4,14 +4,22 @@
  *
  * - read / delete_batch / copy / upload_prepare / upload 在插件内自实现并直调 bt_api：
  *   核心对应分支以 json_exit 收尾会截断 reshape，且 GBK 文件内容撞上 json 编码失败；
- *   这些分支只 include 核心 file.php 取路径校验函数（不动 $_POST），校验规则照抄核心。
- * - 其余分支直通核心 file.php，由 adapter 归一化包络。
+ *   路径校验统一走 src/Modules/User/FileGuard（与旧 user/api/file.php 规则一致）。
+ * - 其余分支由 adapter 经 v1_bridge 调用新控制器并归一化包络。
  * - 核心上传是宝塔分片协议（start=累计字节偏移、size=文件总字节数且全程不可变），APP 发的是
  *   index/total 分片序号：bridge 按 主机|目录|文件名 记偏移量做序号->偏移翻译，index<=1 视为重头开始。
  *   宝塔按 name.<size>.upload.tmp 落分片，所以 file.upload 必须带 size（总字节数），缺失直接 1007。
  * - file.download 直接返回节点外链（宝塔 token 型 URL，24h），APP 用 rawClient GET。
  */
 if (!defined('IN_CRONLITE')) exit;
+
+if (!function_exists('mnbt_app_file_names_from_post')) {
+	/** 复刻旧 mnbt_file_names_from_post()：读取 $_POST[$key] 名称数组，非法输入返回 null */
+	function mnbt_app_file_names_from_post($key = 'names')
+	{
+		return \MNBT\Modules\User\FileGuard::names($_POST[$key] ?? []);
+	}
+}
 
 if (!function_exists('mnbt_app_upload_offset_file')) {
 	function mnbt_app_upload_offset_file($key)
@@ -110,13 +118,11 @@ if (!function_exists('mnbt_app_actions_file')) {
 			'file.read' => ['auth' => 'ctx', 'cb' => function () {
 				global $api;
 				$path = mnbt_app_p('path', mnbt_app_p('file'));
-				// 借用核心 file.php 的路径校验/读取语义，但不经其 JSON 出口：
+				// 借用 FileGuard 的路径校验/读取语义，但不经其 JSON 出口：
 				// GBK/二进制字节直接 base64 回传，避免核心 json_encode 对非法 UTF-8 整体失败
-				$defs = mnbt_app_core_include('file.php', '__bridge_defs__', null);
-				if ($defs === false || !function_exists('mnbt_file_norm_path')) mnbt_app_err_5000('missing_core_api:file.php');
-				$rel = mnbt_file_norm_path((string)$path);
+				$rel = \MNBT\Modules\User\FileGuard::normPath((string)$path);
 				if ($rel === null || $rel === '/') mnbt_app_err(1007, '路径格式错误');
-				$r = $api->hqwjnr(mnbt_file_abs($rel)) ?: [];
+				$r = $api->hqwjnr(\MNBT\Modules\User\FileGuard::abs($rel)) ?: [];
 				if (!is_array($r)) $r = [];
 				$content = $r['DATA'] ?? $r['data'] ?? null;
 				if ($content !== null && !is_scalar($content)) $content = null;
@@ -124,7 +130,7 @@ if (!function_exists('mnbt_app_actions_file')) {
 					if (!empty($r['status'])) {
 						$content = '';
 					} else {
-						mnbt_app_err(1009, (string)($r['msg'] ?? '文件读取失败'));
+						mnbt_app_err(1009, \MNBT\Modules\User\FileGuard::errorOf($r, '文件读取失败'));
 					}
 				}
 				$content = (string)$content;
@@ -175,8 +181,6 @@ if (!function_exists('mnbt_app_actions_file')) {
 				// 数组协议正式化：paths[] 为全路径数组，按目录分组调宝塔 xzdelwj（含运行目录/绑定子目录保护）。
 				// 不复用核心 file_delete_batch 分支：它以 json_exit 结束请求，多目录分组时第一批后即终止。
 				global $api, $yhc;
-				mnbt_app_core_include('file.php', '__bridge_defs__', null);
-				if (!function_exists('mnbt_file_check_name')) mnbt_app_err_5000('missing_core_api:file.php');
 				$paths = $_POST['paths'] ?? [];
 				if (is_string($paths)) $paths = json_decode($paths, true);
 				if (!is_array($paths) || $paths === []) mnbt_app_err(1007, '缺少 paths[] 数组');
@@ -184,8 +188,8 @@ if (!function_exists('mnbt_app_actions_file')) {
 				foreach ($paths as $p) {
 					[$dir, $name] = mnbt_app_split_path((string)$p);
 					if ($name === '') continue;
-					$nd = mnbt_file_norm_path($dir);
-					if ($nd === null || !mnbt_file_check_name($name)) { $groups = []; break; }
+					$nd = \MNBT\Modules\User\FileGuard::normPath($dir);
+					if ($nd === null || !\MNBT\Modules\User\FileGuard::checkName($name)) { $groups = []; break; }
 					if ($name === '.user.ini') { $groups = []; break; }
 					$groups[$nd][] = $name;
 				}
@@ -193,11 +197,11 @@ if (!function_exists('mnbt_app_actions_file')) {
 				$deleted = 0;
 				$failed = [];
 				foreach ($groups as $dir => $names) {
-					$r = $api->xzdelwj($dir, json_encode($names, JSON_UNESCAPED_UNICODE), [$yhc['btid'], mnbt_file_base()]);
-					if (mnbt_file_is_ok(is_array($r) ? $r : [])) {
+					$r = $api->xzdelwj($dir, json_encode($names, JSON_UNESCAPED_UNICODE), [$yhc['btid'], \MNBT\Modules\User\FileGuard::base()]);
+					if (\MNBT\Modules\User\FileGuard::isOk($r)) {
 						$deleted += count($names);
 					} else {
-						$err = is_array($r) ? (string)($r['msg'] ?? '删除失败') : '删除失败';
+						$err = \MNBT\Modules\User\FileGuard::errorOf($r, '删除失败');
 						foreach ($names as $n) $failed[] = $dir . '/' . $n . ': ' . $err;
 					}
 				}
@@ -221,8 +225,6 @@ if (!function_exists('mnbt_app_actions_file')) {
 				// 自定义实现：dest 允许是目录（结尾 /）或含改名后的完整目标路径，
 				// 核心 file_copy 只支持同名跨目录且同目录直接拒绝，覆盖不了 APP 的复制语义
 				global $api, $yhc;
-				mnbt_app_core_include('file.php', '__bridge_defs__', null);
-				if (!function_exists('mnbt_file_norm_path')) mnbt_app_err_5000('missing_core_api:file.php');
 				$src = (string)mnbt_app_p('src');
 				$dest = (string)mnbt_app_p('dest');
 				[$ypathRaw, $name] = mnbt_app_split_path($src);
@@ -234,27 +236,27 @@ if (!function_exists('mnbt_app_actions_file')) {
 					[$xpathRaw, $tname] = mnbt_app_split_path($dest);
 					if ($tname === '') $tname = $name;
 				}
-				$ypath = mnbt_file_norm_path($ypathRaw);
-				$xpath = $xpathRaw === '' ? '/' : mnbt_file_norm_path($xpathRaw);
-				if ($ypath === null || $xpath === null || !mnbt_file_check_name($tname) || $tname === '.user.ini') {
+				$ypath = \MNBT\Modules\User\FileGuard::normPath($ypathRaw);
+				$xpath = $xpathRaw === '' ? '/' : \MNBT\Modules\User\FileGuard::normPath($xpathRaw);
+				if ($ypath === null || $xpath === null || !\MNBT\Modules\User\FileGuard::checkName($tname) || $tname === '.user.ini') {
 					mnbt_app_err(1007, '路径或文件名格式错误');
 				}
-				$abs_src = mnbt_file_abs(mnbt_file_rel_child($ypath, $name));
-				$abs_dst = mnbt_file_abs(mnbt_file_rel_child($xpath, $tname));
+				$abs_src = \MNBT\Modules\User\FileGuard::abs(\MNBT\Modules\User\FileGuard::child($ypath, $name));
+				$abs_dst = \MNBT\Modules\User\FileGuard::abs(\MNBT\Modules\User\FileGuard::child($xpath, $tname));
 				if ($abs_src === $abs_dst) mnbt_app_err(1007, '源路径与目标路径相同');
 				if ($xpath !== '/' && substr($xpath, 0, mb_strlen($ypath . $name . '/')) === $ypath . $name . '/') {
 					mnbt_app_err(1007, '目标目录在源目录内，存在无限递归复制风险');
 				}
 				$type = (string)mnbt_app_p('type', 'copy') === 'cut' ? 'cut' : 'copy';
 				$r = $api->filecopy($abs_src, $abs_dst);
-				$ok = is_array($r) && mnbt_file_is_ok($r);
+				$ok = \MNBT\Modules\User\FileGuard::isOk($r);
 				if ($ok && $type === 'cut') {
-					$api->xzdelwj($ypath, json_encode([$name], JSON_UNESCAPED_UNICODE), [$yhc['btid'], mnbt_file_base()]);
+					$api->xzdelwj($ypath, json_encode([$name], JSON_UNESCAPED_UNICODE), [$yhc['btid'], \MNBT\Modules\User\FileGuard::base()]);
 				}
-				mnbt_app_log('文件操作', ($type === 'cut' ? '剪切' : '复制') . $src . '到' . mnbt_file_rel_child($xpath, $tname), $ok ? '成功' : '失败:' . (is_array($r) ? (string)($r['msg'] ?? '未知错误') : '未知错误'));
-				if (!$ok) mnbt_app_err(1009, is_array($r) ? (string)($r['msg'] ?? '操作失败') : '操作失败');
+				mnbt_app_log('文件操作', ($type === 'cut' ? '剪切' : '复制') . $src . '到' . \MNBT\Modules\User\FileGuard::child($xpath, $tname), $ok ? '成功' : '失败:' . \MNBT\Modules\User\FileGuard::errorOf($r, '未知错误'));
+				if (!$ok) mnbt_app_err(1009, \MNBT\Modules\User\FileGuard::errorOf($r, '操作失败'));
 				mnbt_app_ok($type === 'cut' ? '剪切成功' : '复制成功', [
-					'src' => $src, 'dest' => mnbt_file_rel_child($xpath, $tname), 'type' => $type,
+					'src' => $src, 'dest' => \MNBT\Modules\User\FileGuard::child($xpath, $tname), 'type' => $type,
 				]);
 			}],
 			'file.compress' => ['auth' => 'ctx', 'cb' => function () {
@@ -291,20 +293,18 @@ if (!function_exists('mnbt_app_actions_file')) {
 			'file.upload_prepare' => ['auth' => 'ctx', 'cb' => function () {
 				// 自定义实现（核心分支 json_exit 会截断 reshape）；校验与偏移探测逻辑照抄核心
 				global $api, $yhc;
-				mnbt_app_core_include('file.php', '__bridge_defs__', null);
-				if (!function_exists('mnbt_file_norm_path')) mnbt_app_err_5000('missing_core_api:file.php');
 				$full = (string)mnbt_app_p('path');
 				[$dirRaw, $name] = mnbt_app_split_path($full);
-				$dir = mnbt_file_norm_path($dirRaw);
-				if ($name === '' || !mnbt_file_check_name($name) || $name === '.user.ini') mnbt_app_err(1007, 'path 必须包含合法文件名');
+				$dir = \MNBT\Modules\User\FileGuard::normPath($dirRaw);
+				if ($name === '' || !\MNBT\Modules\User\FileGuard::checkName($name) || $name === '.user.ini') mnbt_app_err(1007, 'path 必须包含合法文件名');
 				if ($dir === null) mnbt_app_err(1007, '目录格式错误');
 				// size 是文件总字节数：宝塔的分片协议按它判定「传完没有」，缺了就拼不出完整文件
 				$size = (string)mnbt_app_p('size', '0');
 				if (!ctype_digit($size)) $size = '0';
 				$offset = 0.0;
 				if ($size !== '0') {
-					$r = $api->fileupa(mnbt_file_abs($dir) . '/' . $name . '.' . $size . '.upload.tmp');
-					if (is_array($r) && mnbt_file_is_ok($r)) {
+					$r = $api->fileupa(\MNBT\Modules\User\FileGuard::abs($dir) . '/' . $name . '.' . $size . '.upload.tmp');
+					if (\MNBT\Modules\User\FileGuard::isOk($r)) {
 						$m = $r['msg'] ?? 0;
 						if (is_array($m)) $offset = is_numeric($m['size'] ?? null) ? (float)$m['size'] : 0;
 						elseif (is_numeric($m)) $offset = (float)$m;
@@ -316,7 +316,7 @@ if (!function_exists('mnbt_app_actions_file')) {
 				$maxmb = (float)($quota['max'] ?? 0);
 				mnbt_app_ok('ok', [
 					'upload_id' => $dir . '|' . $name,
-					'path' => mnbt_file_rel_child($dir, $name),
+					'path' => \MNBT\Modules\User\FileGuard::child($dir, $name),
 					'name' => $name,
 					'size' => (int)$size,
 					'max_size' => $maxmb > 0 ? (int)($maxmb * 1048576) : 0,
@@ -329,7 +329,6 @@ if (!function_exists('mnbt_app_actions_file')) {
 				// size 必须由客户端给出（宝塔按 name.<size>.upload.tmp 落分片，中途不能变），
 				// start 由 bridge 按 主机|目录|文件名 记偏移量，index<=1 视为重头开始
 				global $api, $yhc;
-				mnbt_app_core_include('file.php', '__bridge_defs__', null);
 				$upload_id = (string)mnbt_app_p('upload_id');
 				[$dir, $fname] = array_pad(explode('|', $upload_id, 2), 2, '');
 				if ($dir === '' || $fname === '') {
@@ -360,17 +359,17 @@ if (!function_exists('mnbt_app_actions_file')) {
 				if ($max > 0 && $mb > $max) mnbt_app_err(1007, '错误！上传的文件大于您的最大可用网页空间，无法上传此文件！');
 				if ($max > 0 && $max <= $used) mnbt_app_err(1007, '错误！网页空间已满！');
 				if ($max > 0 && $mb > $max - $used) mnbt_app_err(1007, '错误！上传的文件大于当前可使用的网页空间，请清理空间后再试！');
-				$r = $api->fileups(mnbt_file_abs($dir) . '/', $_FILES['file'], (string)$start, $fname, $size);
+				$r = $api->fileups(\MNBT\Modules\User\FileGuard::abs($dir) . '/', $_FILES['file'], (string)$start, $fname, $size);
 				if (is_numeric($r)) {
 					mnbt_app_upload_offset_set($key, (float)$r);
 					mnbt_app_ok('分片已接收', ['size' => (int)$r, 'received' => (int)$r, 'total_size' => (int)$size, 'done' => false]);
 				}
-				if (is_array($r) && mnbt_file_is_ok($r)) {
+				if (\MNBT\Modules\User\FileGuard::isOk($r)) {
 					mnbt_app_upload_offset_set($key, 0);
 					mnbt_app_log('上传文件', '上传了' . rtrim($dir, '/') . '/' . $fname, '成功');
 					mnbt_app_ok('上传成功', ['done' => true, 'path' => rtrim($dir, '/') . '/' . $fname, 'size' => (int)$size]);
 				}
-				mnbt_app_err(1009, is_array($r) ? (string)($r['msg'] ?? '上传失败') : '上传失败');
+				mnbt_app_err(1009, \MNBT\Modules\User\FileGuard::errorOf($r, '上传失败'));
 			}],
 			'file.download' => ['auth' => 'ctx', 'cb' => function () {
 				$full = mnbt_app_p('file', mnbt_app_p('path'));

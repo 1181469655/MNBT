@@ -24,8 +24,11 @@ final class AppDeployController
 	public function form(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
-		$program = $this->loadProgram((string)$request->input('id', '0'));
+		$program = $this->loadProgram((string)$request->input('id', '0'), '无法部署已经下架从程序！');
 		$this->checkQuota($program, '您的配置未达到要求');
+		if ($this->notPurchased($program)) {
+			NodeContext::message('您未购买该程序！');
+		}
 		return Response::ok(['form' => $program['inp'] ?? ''], '获取成功！');
 	}
 
@@ -39,9 +42,7 @@ final class AppDeployController
 		$program = $this->loadProgram($id);
 		$this->checkQuota($program, '您的配置未达到要求！');
 		$host = (array)(NodeContext::host() ?? []);
-		if (!in_array((string)($host['user'] ?? ''), json_decode((string)($program['tj'] ?? ''), true) ?: [], true)
-			&& (string)($program['jg'] ?? '0') != '0'
-		) {
+		if ($this->notPurchased($program)) {
 			NodeContext::message('您未购买该程序');
 		}
 
@@ -136,13 +137,22 @@ final class AppDeployController
 	}
 
 	/** 读取在售程序行；下架/不存在时按旧文案拒绝 */
-	private function loadProgram(string $id): array
+	private function loadProgram(string $id, string $message = '禁止部署已经下架的程序'): array
 	{
 		$row = Db::row('SELECT * FROM MN_bs WHERE id=? limit 1', [$id]);
 		if (!is_array($row) || !in_array((string)($row['qk'] ?? ''), ['true', '1', 'TRUE', 'True'], true)) {
-			NodeContext::message('禁止部署已经下架的程序');
+			NodeContext::message($message);
 		}
 		return $row;
+	}
+
+	/** 付费程序校验：未购买且价格非 0 时拒绝 */
+	private function notPurchased(array $program): bool
+	{
+		$host = (array)(NodeContext::host() ?? []);
+		$buyers = json_decode((string)($program['tj'] ?? ''), true) ?: [];
+		return !in_array((string)($host['user'] ?? ''), $buyers, true)
+			&& ($program['jg'] ?? 0) != 0;
 	}
 
 	/** 程序包要求的空间配置不得高于主机配额 */

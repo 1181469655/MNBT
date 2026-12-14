@@ -197,15 +197,14 @@ if (!function_exists('mnbt_app_action_device_info')) {
 if (!function_exists('mnbt_app_host_overview_finish')) {
 	/**
 	 * host.overview 的收尾：从（可能已被 sxsyxx 刷新过的）MN_zj 重新读一行并装配配额包络。
-	 * 正常路径与 sxsyxx 的 exit() 兜底路径共用这里，保证两条路发出的形状完全一致。
+	 * 正常路径与刷新失败路径共用这里，保证发出的形状完全一致。
 	 */
 	function mnbt_app_host_overview_finish()
 	{
 		global $DB, $yhc;
-		// 核心 sxsyxx 分支以 json_exit() 收尾，exit 时上面为吞它输出而开的 ob 仍然活着，
-		// 里面是面板那句裸 JSON；PHP 会先跑 shutdown 回调、最后才 flush 缓冲区。
-		// 不清干净的话这里 echo 的包络会拼在那句后面，APP 收到「两段 JSON 相连」直接解析失败
-		// （表现就是用量整段拉不到）。通用兜底也是先清到 0 再发，口径保持一致。
+		if (!empty($GLOBALS['mnbt_app_replied'])) return;
+		// 刷新调用期间可能已有缓冲残留；清干净，防止包络前拼入旧文本导致 APP 解析失败。
+		// 通用兜底也是先清到 0 再发，口径保持一致。
 		while (ob_get_level() > 0) ob_end_clean();
 		$fresh = $DB->get_row_prepare("SELECT * FROM `MN_zj` WHERE `id`=? LIMIT 1", [(int)$yhc['id']]);
 		if (is_array($fresh)) $yhc = $fresh;
@@ -226,29 +225,21 @@ if (!function_exists('mnbt_app_host_overview_finish')) {
 
 if (!function_exists('mnbt_app_action_host_overview')) {
 	/**
-	 * 先跑核心 sxsyxx 刷新用量（输出静默吞掉），再从刷新后的 MN_zj 组包。
-	 *
-	 * 核心 sxsyxx 分支以 json_exit() 收尾，而 json_exit 内部是 exit()（src/Kernel/Functions.php），
-	 * try/catch 抓不到 exit：请求会在刷新那一步就地终止，下面的组包代码根本没机会跑，
-	 * 最终被 adapter 的通用 shutdown 兜底成 data:{} —— APP 解出全 null，整段用量消失。
-	 * 所以这里额外注册一个只服务本次请求的收尾回调：若刷新分支 exit() 了，
-	 * 由它从已刷新的 MN_zj 补发正确的配额包络（通用 shutdown 见 replied 已置位会自动让路）。
+	 * 先跑 sxsyxx 刷新用量（输出静默吞掉），再从刷新后的 MN_zj 组包。
+	 * 内部经 v1_bridge 直接调用 SiteUsageController::refreshUsage()，不再 include 旧核心文件。
 	 */
 	function mnbt_app_action_host_overview($params, $ctx)
 	{
 		global $DB, $yhc;
-		$GLOBALS['mnbt_app_overview_shutdown'] = true;
-		register_shutdown_function('mnbt_app_host_overview_finish');
 		$level = ob_get_level();
 		ob_start();
 		try {
-			mnbt_app_core_include('site.php', 'sxsyxx', []);
+			mnbt_app_v1_run('site.php', 'sxsyxx', []);
 		} catch (Throwable $e) {
 			error_log('[mobile_bridge] sxsyxx refresh failed: ' . $e->getMessage());
 		}
 		while (ob_get_level() > $level) ob_end_clean();
 
-		// 核心分支若正常 return（未 exit）则走这里；已 exit 的情况由上面的收尾回调处理
 		mnbt_app_host_overview_finish();
 	}
 }

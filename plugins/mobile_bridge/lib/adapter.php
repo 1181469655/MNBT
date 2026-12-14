@@ -2,13 +2,15 @@
 /**
  * mobile_bridge - 核心 handler 适配器（PRD §6.4）
  *
- * 在插件内 include 核心 user/api/*.php 分支（只读复用，不修改核心文件），
- * ob_start 捕获输出并归一化为标准包络。三条硬规则：
+ * 旧核心 user/api/*.php 分支已迁入 v1 控制器，这里经 v1_bridge 进程内调用对应控制器，
+ * 把结果还原成旧核心响应形态并交给归一化/reshape 处理。三条硬规则：
  *  1. 任何情况下不得把 HTML/明文透传给 APP —— 非 JSON 捕获一律转 5000 或按纯文本载荷处理；
  *  2. 包络永远显式携带 success 布尔（APP 判定优先级 success > qk > 数字 code）；
- *  3. 核心 handler 的 exit() 由 shutdown 兜底收尾，防止引擎外层缓冲把错误页吐出去。
+ *  3. 意外 exit()/fatal 由 shutdown 兜底收尾，防止引擎外层缓冲把错误页吐出去。
  */
 if (!defined('IN_CRONLITE')) exit;
+
+require_once __DIR__ . '/v1_bridge.php';
 
 $GLOBALS['mnbt_app_replied'] = false;
 
@@ -166,45 +168,12 @@ if (!function_exists('mnbt_app_finish_raw')) {
 	}
 }
 
-if (!function_exists('mnbt_app_core_include')) {
-	/**
-	 * 在函数作用域内包含核心 api 文件：核心代码按全局作用域书写（$yhc/$api/$DB 等），
-	 * 必须先 extract($GLOBALS) 注入同名局部变量；EXTR_SKIP 保护本函数自身的参数变量。
-	 * $params 传 null 表示“只取函数定义”：不动 $_POST，用不存在的 gn 让核心白名单直接 return。
-	 * 返回 include 结果（核心分支 return 时为 true；文件缺失为 false）。
-	 */
-	function mnbt_app_core_include($coreFile, $gn, $params)
-	{
-		$GLOBALS['mnbt_app_resolved_gn'] = $gn;
-		if ($params !== null) {
-			$_POST = array_merge(is_array($params) ? $params : [], ['gn' => $gn]);
-		}
-		$egn = $gn;
-		$GLOBALS['egn'] = $gn;
-		extract($GLOBALS, EXTR_SKIP);
-		$file = ROOT . 'user/api/' . $coreFile;
-		if (!is_file($file)) return false;
-		// 核心分支内部全是相对 include（../src/Support/BtApi.php、../src/Support/Monitor.php），
-		// 面板走 user/ajax.php 时 CWD 就是 ROOT/user；本插件由 index.php 的通用路由承载，
-		// CWD 是 ROOT，不切目录这些相对路径会指到 ROOT 之外（include 失败 -> 致命错误 -> 5000）。
-		$cwd = getcwd();
-		$switched = @chdir(ROOT . 'user');
-		try {
-			include $file;
-		} finally {
-			if ($switched && $cwd !== false) @chdir($cwd);
-		}
-		return true;
-	}
-}
-
 if (!function_exists('mnbt_app_proxy_run')) {
 	/**
-	 * 代理执行一个核心 gn：装配参数 -> include handler -> 捕获归一化。
-	 * 核心分支大多以 exit() 结束请求，此时本函数不会走到收束，
-	 * 由 mnbt_app_register_shutdown 的兜底共用 mnbt_app_finish_raw 完成同样的事。
-	 * @param string $coreFile ROOT/user/api/ 下的文件名
-	 * @param string $gn       核心 $egn
+	 * 代理执行一个旧核心 gn：内部 v1 桥接调用控制器 -> 捕获归一化。
+	 * 控制器返回的 Response 由 v1_bridge 还原成旧核心响应形态，后续归一化/reshape 与旧口径一致。
+	 * @param string $coreFile 旧核心接口文件名（仅用于映射，不读取物理文件）
+	 * @param string $gn       旧核心操作名
 	 * @param array  $params   已按核心参数名转换好的 POST 字段
 	 * @param callable|null $reshape function(bool $success,int $code,string $msg,array $data):array{0:bool,1:int,2:string,3:array}
 	 * @param bool $allow_empty 核心分支合法输出空串时置 true（如 hqjt 的空白伪静态文件），否则空输出算 5000
@@ -215,20 +184,28 @@ if (!function_exists('mnbt_app_proxy_run')) {
 		ob_start();
 		$GLOBALS['mnbt_app_pending_reshape'] = $reshape;
 		$GLOBALS['mnbt_app_allow_empty'] = $allow_empty;
-		if (mnbt_app_core_include($coreFile, $gn, $params) === false) {
+		try {
+			$raw = mnbt_app_v1_run($coreFile, $gn, is_array($params) ? $params : []);
+		} catch (Throwable $e) {
+			while (ob_get_level() > $level) ob_end_clean();
+			$GLOBALS['mnbt_app_pending_reshape'] = null;
+			error_log('[mobile_bridge] v1 dispatch failed ' . $coreFile . ':' . $gn . ' - ' . $e->getMessage());
+			mnbt_app_err_5000('v1_dispatch_failed:' . $coreFile . '/' . $gn);
+		}
+		if ($raw === false) {
 			while (ob_get_level() > $level) ob_end_clean();
 			$GLOBALS['mnbt_app_pending_reshape'] = null;
 			mnbt_app_err_5000('missing_core_api:' . $coreFile);
 		}
-		$raw = '';
-		while (ob_get_level() > $level) $raw .= (string)ob_get_clean();
-		mnbt_app_finish_raw($raw, $GLOBALS['mnbt_app_action'] ?? $gn);
+		// 控制器不应直接 echo；意外输出一律丢弃，防止 HTML/调试文本混入包络
+		while (ob_get_level() > $level) ob_end_clean();
+		mnbt_app_finish_raw(is_string($raw) ? $raw : '', $GLOBALS['mnbt_app_action'] ?? $gn);
 	}
 }
 
 if (!function_exists('mnbt_app_register_shutdown')) {
 	/**
-	 * 兜底：核心 handler 大多以 exit()/fatal 结束请求，reshape/send 都跑不到；
+	 * 兜底：意外 exit()/fatal 结束请求时 reshape/send 可能跑不到；
 	 * 这里统一收束所有缓冲（含路由引擎的外层 ob），把捕获内容归一化成包络 JSON，
 	 * 绝不把 HTML/裸文本吐给 APP（红线 3）。
 	 */
@@ -236,10 +213,6 @@ if (!function_exists('mnbt_app_register_shutdown')) {
 	{
 		register_shutdown_function(function () {
 			if (empty($GLOBALS['mnbt_app_dispatched']) || !empty($GLOBALS['mnbt_app_replied'])) return;
-			// 个别 action（host.overview）会先跑一个以 exit() 收尾的核心分支，再自己补发正确包络。
-			// 通用兜底注册在前、会先执行，若不认这个标志就会把核心那句文案当成最终响应发出去，
-			// 把 action 自己那份配额数据挤掉，所以这里必须主动让路。
-			if (!empty($GLOBALS['mnbt_app_overview_shutdown'])) return;
 			$GLOBALS['mnbt_app_replied'] = true; // 防重入
 			$err = error_get_last();
 			$fatal = $err && in_array($err['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true);

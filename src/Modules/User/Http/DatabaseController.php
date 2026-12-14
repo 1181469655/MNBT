@@ -82,9 +82,13 @@ final class DatabaseController
 		if ($path === '' || $name === '') {
 			return Response::fail(ErrorCode::SERVER_ERROR, '备份文件路径异常');
 		}
-		$token = database_backup_extract_download_token($api->wailkq($path, $name));
+		$downloadData = $api->wailkq($path, $name);
+		$token = database_backup_extract_download_token($downloadData);
 		if ($token === '') {
-			return Response::fail(ErrorCode::UPSTREAM_ERROR, '获取下载链接失败');
+			$message = is_array($downloadData) && isset($downloadData['msg']) && is_scalar($downloadData['msg'])
+				? (string)$downloadData['msg']
+				: '获取下载链接失败';
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, $message !== '' ? $message : '获取下载链接失败');
 		}
 		$node = (array)(NodeContext::node() ?? []);
 		$protocol = (string)($node['ptl'] ?? '') === 'true' ? 'https' : 'http';

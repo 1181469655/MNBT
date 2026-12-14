@@ -259,7 +259,7 @@ if (!function_exists('mnbt_app_actions_db')) {
 			}],
 
 			'db.delete_all' => ['auth' => 'ctx', 'cb' => function () {
-				// 核心分支的 logjl 在 json_exit 之后，永远跑不到：日志与计数由 bridge 补
+				// 控制器记系统日志；APP 审计日志与清空计数由 bridge 补
 				$before = mnbt_app_db_table_count();
 				mnbt_app_proxy_run('database.php', 'Delalldatabase', [], function ($s, $c, $m, $d) use ($before) {
 					mnbt_app_log('清空数据库', '在APP清空了所有数据库表', $s ? '成功' : '失败:' . $m);
@@ -334,8 +334,6 @@ if (!function_exists('mnbt_app_actions_db')) {
 			// 大文件导入的两种形态见文件头：multipart 直投 / 先 file.upload 再传 path
 			'db.sql.import' => ['auth' => 'ctx', 'cb' => function () {
 				global $yhc;
-				mnbt_app_core_include('file.php', '__bridge_defs__', null);
-				if (!function_exists('mnbt_file_abs')) mnbt_app_err_5000('missing_core_api:file.php');
 
 				$user = (string)($yhc['sqluser'] ?? '');
 				$target = mnbt_app_p('data_account', mnbt_app_p('db'));
@@ -352,7 +350,7 @@ if (!function_exists('mnbt_app_actions_db')) {
 					// 客户端文件名不可信：只保留时间戳+摘要生成的安全名，原名仅用于回显
 					$raw = basename(str_replace('\\', '/', (string)($upload['name'] ?? 'dump.sql')));
 					$name = 'app_' . date('YmdHis') . '_' . substr(md5($raw . microtime()), 0, 6) . '.sql';
-					$tmp_abs = rtrim(mnbt_file_abs('/'), '/') . '/' . $name;
+					$tmp_abs = rtrim(\MNBT\Modules\User\FileGuard::abs('/'), '/') . '/' . $name;
 					if (!@move_uploaded_file($upload['tmp_name'], $tmp_abs)) {
 						mnbt_app_err(1007, 'SQL 文件落盘失败，请改用分片上传（file.upload）后再导入');
 					}
@@ -365,7 +363,7 @@ if (!function_exists('mnbt_app_actions_db')) {
 
 				$display = basename(str_replace('\\', '/', (string)($upload['name'] ?? $name)));
 				mnbt_app_proxy_run('site.php', 'sqldr', ['path' => $dir, 'filename' => $name], function ($s, $c, $m, $d) use ($tmp_abs, $display, $user) {
-					// 核心 site.php:41 已记导入日志；这里只清掉 bridge 自己落的临时文件
+					// SiteUsageController::importSql 已记导入日志；这里只清掉 bridge 自己落的临时文件
 					if ($tmp_abs !== '' && is_file($tmp_abs)) @unlink($tmp_abs);
 					return [$s, $c, $m, ['file' => $display, 'db' => $user, 'imported' => (bool)$s]];
 				});

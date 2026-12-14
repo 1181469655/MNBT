@@ -55,6 +55,21 @@ final class Request
 		return self::$current;
 	}
 
+	/**
+	 * 在内部子请求期间临时切换 current 请求，结束后恢复原值。
+	 * 仅用于进程内直接调用控制器（如插件桥接），不改变外部请求解析语义。
+	 */
+	public static function withCurrent(self $request, callable $callback): mixed
+	{
+		$previous = self::$current;
+		self::$current = $request;
+		try {
+			return $callback();
+		} finally {
+			self::$current = $previous;
+		}
+	}
+
 	public function method(): string
 	{
 		return $this->method;

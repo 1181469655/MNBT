@@ -15,6 +15,20 @@ use MNBT\Security\CurrentUser;
  */
 final class NodeContext
 {
+	/** @var callable|null 内部子请求中止消息拦截器（如插件桥接转换为旧响应形态） */
+	private static $messageHandler = null;
+
+	/** 设置消息拦截器；传 null 恢复默认「直接输出并终止」行为 */
+	public static function setMessageHandler(?callable $handler): void
+	{
+		self::$messageHandler = $handler;
+	}
+
+	public static function messageHandler(): ?callable
+	{
+		return self::$messageHandler;
+	}
+
 	/** 当前登录用户的主机行（MN_zj），未登录返回 null */
 	public static function host(): ?array
 	{
@@ -71,6 +85,9 @@ final class NodeContext
 	 */
 	public static function message(string $message, int $code = ErrorCode::BUSINESS_REJECTED): void
 	{
+		if (self::$messageHandler !== null) {
+			(self::$messageHandler)($message, $code);
+		}
 		Response::fail($code, $message)->send();
 		exit;
 	}

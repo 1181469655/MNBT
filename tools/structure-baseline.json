@@ -5,8 +5,7 @@
         "physical_api_files": [
             "api/api.php",
             "api/docker.php",
-            "api/node.php",
-            "user/api/file.php"
+            "api/node.php"
         ],
         "large_files": [
             "integrations/servers/mnbtdocker/mnbtdocker.php",
@@ -36,9 +35,9 @@
         "legacy_files": [],
         "legacy_lines": 0,
         "compat_files": [],
-        "global_count": 292,
+        "global_count": 291,
         "daddslashes_count": 0,
-        "gn_action_count": 20,
+        "gn_action_count": 19,
         "concat_sql_count": 0,
         "view_violations": [],
         "installer_db_refs": 0,
@@ -146,6 +145,7 @@
         "plugins/mobile_bridge/lib/pair.php",
         "plugins/mobile_bridge/lib/throttle.php",
         "plugins/mobile_bridge/lib/token.php",
+        "plugins/mobile_bridge/lib/v1_bridge.php",
         "plugins/mobile_bridge/views/app_bind.php",
         "plugins/official_site/bootstrap.php",
         "plugins/official_site/lib/home.php",
@@ -415,7 +415,6 @@
         "tools/test-provisioning.php",
         "upgrade/1890.php",
         "user/ajax.php",
-        "user/api/file.php",
         "user/crontab.php",
         "user/ftp.php",
         "user/head.php",
