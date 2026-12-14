@@ -3,6 +3,10 @@ title: 后台管理接口
 description: admin/ajax.php 后台管理 AJAX 接口（登录、宝塔节点、主机管理、一键部署、订单、系统设置等）
 ---
 
+::: warning 存量文档（旧协议 · A 类冻结兼容）
+本文档描述重构前的旧接口协议与存量实现，仅作历史与外部契约参考，不再作为新增接口依据。当前内部 `/v1` 接口以统一包络与自动生成的 [API 路由参考](./generated/routes.md)（[生成说明与统一包络](./generated/overview.md)）为准；A1 `api/api.php`、A2 `/app/v1`、A9 插件既有路由仍按旧契约冻结兼容。
+:::
+
 # 后台管理接口（admin/ajax.php）
 
 **入口**：`POST /admin/ajax.php`  

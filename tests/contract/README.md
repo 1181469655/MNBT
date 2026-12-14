@@ -2,6 +2,7 @@
 
 本目录存放路由清单基线、A1/A2/A9 冻结用例与 P0 核心链路 HTTP 用例，供重构期间回归比对。
 用例执行器为 `tools/run-contracts.php`，路由/基线生成器为 `tools/route-inventory.php`。
+API 文档生成器为 `tools/gen-api-docs.php`：由 `Router::routes(null)` 生成 `docs/api/generated/overview.md` 与 `docs/api/generated/routes.md`，`--check` 只校验不写文件（文档与路由表一致且 `method+path` 100% 覆盖，缺路由/多路由/内容漂移均非 0 退出），供覆盖率门禁与 CI 使用。
 
 ## 目录结构
 
@@ -22,6 +23,10 @@
 # 生成/刷新基线（需要 PHP >= 8.2 与项目依赖）
 php tools/route-inventory.php
 php tools/route-inventory.php --write
+
+# 生成/校验 API 参考文档（--check 不写文件，不一致非 0 退出）
+php tools/gen-api-docs.php
+php tools/gen-api-docs.php --check
 
 # 运行全部契约用例（无环境配置时静态用例 PASS，HTTP 用例明确 SKIP）
 php tools/run-contracts.php

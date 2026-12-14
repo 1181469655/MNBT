@@ -3,6 +3,10 @@ title: 用户控制面板接口
 description: user/ajax.php 用户控制面板 AJAX 接口（站点配置、文件管理、域名、SSL、数据库、监控等）
 ---
 
+::: warning 存量文档（旧协议 · A 类冻结兼容）
+本文档描述重构前的旧接口协议与存量实现，仅作历史与外部契约参考，不再作为新增接口依据。当前内部 `/v1` 接口以统一包络与自动生成的 [API 路由参考](./generated/routes.md)（[生成说明与统一包络](./generated/overview.md)）为准；A1 `api/api.php`、A2 `/app/v1`、A9 插件既有路由仍按旧契约冻结兼容。
+:::
+
 # 用户控制面板接口（user/ajax.php）
 
 **入口**：`POST /user/ajax.php`  

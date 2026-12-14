@@ -3,6 +3,10 @@ title: Docker 控制台与内部实现
 description: 宝塔 Docker API 封装（bt_docker）、Docker 认证机制与数据库表结构
 ---
 
+::: warning 存量文档（旧协议 · A 类冻结兼容）
+本文档描述重构前的旧接口协议与存量实现，仅作历史与外部契约参考，不再作为新增接口依据。当前内部 `/v1` 接口以统一包络与自动生成的 [API 路由参考](./generated/routes.md)（[生成说明与统一包络](./generated/overview.md)）为准；A1 `api/api.php`、A2 `/app/v1`、A9 插件既有路由仍按旧契约冻结兼容。
+:::
+
 # Docker 控制台与内部实现
 
 > 本文为 Docker API 文档的配套篇，覆盖宝塔 Docker API 封装（`bt_docker`）、认证机制与数据库表结构。外部开通 API、用户控制台 AJAX、后台管理与魔方财务对接见 [Docker API](./docker.md)。

@@ -15,6 +15,7 @@ export default defineConfig({
     nav: [
       { text: '使用指南', link: '/guide/intro' },
       { text: 'API 参考', link: '/api/overview' },
+      { text: 'API 路由参考', link: '/api/generated/routes' },
       {
         text: '开发文档',
         items: [
@@ -48,7 +49,11 @@ export default defineConfig({
         ]},
       ],
       '/api/': [
-        { text: 'API 参考', items: [
+        { text: '自动生成（路由表）', items: [
+          { text: 'API 路由参考', link: '/api/generated/routes' },
+          { text: '生成说明与统一包络', link: '/api/generated/overview' },
+        ]},
+        { text: 'API 参考（存量文档 · 冻结标注）', items: [
           { text: '通用约定', link: '/api/overview' },
           { text: '后台管理接口', link: '/api/admin' },
           { text: '用户控制面板接口', link: '/api/user' },

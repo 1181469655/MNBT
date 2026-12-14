@@ -3,6 +3,10 @@ title: 外部运维 API（魔方财务对接）
 description: 魔方财务（idcsmart）server module 调用的 Docker 外部运维接口（zt/jc/tj/xf/bg/czmm/ztcx/sy/start/stop/restart）
 ---
 
+::: warning 存量文档（旧协议 · A 类冻结兼容）
+本文档描述重构前的旧接口协议与存量实现，仅作历史与外部契约参考，不再作为新增接口依据。当前内部 `/v1` 接口以统一包络与自动生成的 [API 路由参考](./generated/routes.md)（[生成说明与统一包络](./generated/overview.md)）为准；A1 `api/api.php`、A2 `/app/v1`、A9 插件既有路由仍按旧契约冻结兼容。
+:::
+
 # 外部运维 API（魔方财务对接）
 
 以下 `gn` 供魔方财务（idcsmart）server module 调用，鉴权方式与 [Docker API §2.1 鉴权](./docker.md#21-鉴权) 完全一致。
