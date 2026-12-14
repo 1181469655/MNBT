@@ -2,13 +2,15 @@ import axios from 'axios'
 import { MessagePlugin } from 'tdesign-vue-next'
 
 /**
- * MNBT 管理端 AJAX 统一走 ./ajax.php
+ * SPA 统一请求封装（P1：/v1/{scope}/... 版本化通道）
+ *
+ * 内部核心接口自 P2-2 起全部返回统一包络
+ * { success: boolean, code: number, msg: string, data: any, meta: { request_id, ts } }，
+ * P2-6 已移除旧 qk / 字符串 code / 裸数据响应形状的临时兼容分支；
+ * 非 JSON 文本通道（如 GET /v1/user/site/rewrite）仍按纯文本载荷解析。
+ * A9 插件 AJAX（admin/ajax.php、user/ajax.php 及 /v1/{scope}/ajax）由插件页面 iframe 自行消费，
+ * 不经过这里的 parseResult。
  */
-function ajaxUrl() {
-  const boot = window.__TD_BOOT__ || {}
-  return boot.ajaxBase || './ajax.php'
-}
-
 const http = axios.create({
   timeout: 60000,
   headers: {
@@ -17,65 +19,8 @@ const http = axios.create({
 })
 
 /**
- * POST 表单到 ajax.php
- * data 为 FormData 时按 multipart 原样发送（文件上传走这条路径）
- */
-export async function postGn(gn, data = {}) {
-  if (data instanceof FormData) {
-    if (!data.has('gn')) data.append('gn', gn)
-    const res = await http.post(ajaxUrl(), data, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
-    return res.data
-  }
-
-  const body = new URLSearchParams()
-  body.append('gn', gn)
-  Object.keys(data).forEach((k) => {
-    const v = data[k]
-    if (v === undefined || v === null) return
-    if (Array.isArray(v)) {
-      v.forEach((item, i) => body.append(`${k}[${i}]`, String(item)))
-      return
-    }
-    if (typeof v === 'object') {
-      body.append(k, JSON.stringify(v))
-      return
-    }
-    body.append(k, String(v))
-  })
-
-  const res = await http.post(ajaxUrl(), body, {
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-  })
-  return res.data
-}
-
-/**
- * 判断是否为「纯数据载荷」(无统一 code/qk 包装)
- * 如 listbt / listzj / listlog / listbs / listdd / listnode 等表格数据
- */
-function isDataPayload(obj) {
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false
-  if (obj.qk === 4 || obj.qk === '4') return false
-  if (obj.success === false) return false
-  if (obj.qk === 1 || obj.qk === '1') return false
-  if (obj.success === true) return false
-  if (typeof obj.code === 'string' && obj.code !== '') return false
-  const keys = Object.keys(obj)
-  if (!keys.length) return true
-  const dataHints = [
-    'total', 'rows', 'data', 'msg', 'list', 'items',
-    'ip', 'dk', 'my', 'kg', 'btos', 'versions', 'latest',
-    'current_default', 'config', 'config_json',
-  ]
-  return keys.some((k) => dataHints.includes(k))
-}
-
-/**
  * 判断是否为统一响应包络（R13 / PRD §4.6.3）
  * { success: boolean, code: number, msg: string, data: any, meta: { request_id, ts } }
- * 仅当 success 为布尔且 code 为数值时才认作新包络，避免误吞旧格式（旧 code 多为中文文案）
  */
 function isUnifiedEnvelope(obj) {
   return (
@@ -92,14 +37,8 @@ function isUnifiedEnvelope(obj) {
 /**
  * 解析 MNBT 响应
  *
- * 格式 0: { success:boolean, code:number, msg, data, meta } — 统一包络（优先判定）
- * 格式 A: { qk:1|4, code, msg }  — panel / 部分业务
- * 格式 B: { success, code, msg } — 旧 json_exit（切换窗口兼容）
- * 格式 C: { code: 'xxx成功' }    — 旧接口
- * 格式 D: 纯数据 { total, rows } / { ip, dk }
- * 格式 E: 纯文本
- *
- * 旧 A~E 分支仅为切换窗口临时兼容（其他批次仍在转换），最终清理由 P2-6 负责。
+ * 格式 0: { success:boolean, code:number, msg, data, meta } — 统一包络（唯一 JSON 形状）
+ * 格式 E: 纯文本 — 非 JSON 通道（response=text，如伪静态规则读取）原样作为 data
  */
 export function parseResult(data) {
   if (data == null || data === '') {
@@ -108,6 +47,9 @@ export function parseResult(data) {
 
   if (typeof data === 'string') {
     const trimmed = data.trim()
+    if (trimmed === '') {
+      return { ok: false, message: '无响应', data: null, raw: data }
+    }
     if (
       (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
       (trimmed.startsWith('[') && trimmed.endsWith(']'))
@@ -115,102 +57,32 @@ export function parseResult(data) {
       try {
         return parseResult(JSON.parse(trimmed))
       } catch {
-        /* fallthrough as text */
+        /* 非 JSON，按文本通道载荷处理 */
       }
     }
-    if (trimmed === 'false' || trimmed === 'FALSE') {
-      return { ok: true, message: 'ok', data: false, raw: data }
-    }
-    if (/失败|错误|请登陆|禁止|无法/.test(trimmed) && trimmed.length < 80) {
-      return { ok: false, message: trimmed, data: null, raw: data }
-    }
-    return { ok: true, message: 'ok', data: data, raw: data }
-  }
-
-  if (typeof data !== 'object') {
     return { ok: true, message: 'ok', data, raw: data }
   }
 
-  // 统一包络必须最先判定：旧 success===true 分支会把 msg 当业务载荷、且不会区分数值 code
-  if (isUnifiedEnvelope(data)) {
-    const ok = data.success === true
-    // 失败提示只取 msg，绝不把数值 code 当作用户可见文案（PRD §10.3）
-    const msg = typeof data.msg === 'string' && data.msg.trim() !== ''
-      ? data.msg
-      : (ok ? 'ok' : '操作失败')
-    return {
-      ok,
-      message: msg,
-      data: data.data !== undefined ? data.data : null,
-      raw: data,
-    }
-  }
-
-  if (data.qk === 4 || data.qk === '4') {
-    return {
-      ok: false,
-      message: data.code || data.msg || '操作失败',
-      data: null,
-      raw: data,
-    }
-  }
-  if (data.success === false) {
-    return {
-      ok: false,
-      message: data.code || data.msg || data.message || '操作失败',
-      data: null,
-      raw: data,
-    }
-  }
-
-  if (data.qk === 1 || data.qk === '1') {
-    return {
-      ok: true,
-      message: data.code || data.msg || 'ok',
-      data: data.msg !== undefined ? data.msg : data.data !== undefined ? data.data : data,
-      raw: data,
-    }
-  }
-
-  if (data.success === true || data.success === 1 || data.success === '1') {
-    return {
-      ok: true,
-      message: data.code || data.msg || 'ok',
-      data: data.msg !== undefined ? data.msg : data.data !== undefined ? data.data : data,
-      raw: data,
-    }
-  }
-
-  if (typeof data.code === 'string' && data.code !== '') {
-    const code = data.code
-    if (code === '请登陆' || code.includes('请登录')) {
-      return { ok: false, message: code, data: null, raw: data }
-    }
-    if (
-      code.includes('成功') ||
-      code.includes('完成') ||
-      code.includes('已保存') ||
-      code === '文件已保存!'
-    ) {
-      return {
-        ok: true,
-        message: code,
-        data: data.msg !== undefined ? data.msg : data.data !== undefined ? data.data : data,
-        raw: data,
-      }
-    }
-    return { ok: false, message: code, data: null, raw: data }
-  }
-
-  if (isDataPayload(data) || Array.isArray(data)) {
+  if (typeof data !== 'object' || Array.isArray(data)) {
     return { ok: true, message: 'ok', data, raw: data }
   }
 
-  if (Object.keys(data).length > 0) {
-    return { ok: true, message: 'ok', data, raw: data }
+  if (!isUnifiedEnvelope(data)) {
+    // 内部 /v1 只允许统一包络，非包络对象按异常响应处理，避免误把旧形状当成功
+    return { ok: false, message: '响应格式异常', data: null, raw: data }
   }
 
-  return { ok: false, message: '操作失败', data: null, raw: data }
+  const ok = data.success === true
+  // 失败提示只取 msg，绝不把数值 code 当作用户可见文案（PRD §10.3）
+  const msg = typeof data.msg === 'string' && data.msg.trim() !== ''
+    ? data.msg
+    : (ok ? 'ok' : '操作失败')
+  return {
+    ok,
+    message: msg,
+    data: data.data !== undefined ? data.data : null,
+    raw: data,
+  }
 }
 
 function reportResult(label, raw, silent) {
@@ -232,26 +104,13 @@ function reportError(label, e, silent) {
     if (plain) msg = plain.slice(0, 160)
   } else if (body && typeof body === 'object') {
     // 统一包络失败提示以 body.msg 为准；数值 code 不能当提示文案（PRD §10.3）
-    const pickText = (v) => (typeof v === 'string' && v.trim() !== '' ? v : '')
-    msg = pickText(body.msg) || pickText(body.message) || pickText(body.code) || msg
+    if (typeof body.msg === 'string' && body.msg.trim() !== '') {
+      msg = body.msg
+    }
   }
   console.error(`[api] ${label} 异常:`, e, body)
   if (!silent) MessagePlugin.error(msg)
   return { ok: false, message: msg, data: null, raw: body ?? null }
-}
-
-/**
- * 旧 gn 通道请求（B 类，随模块迁移逐步下线）
- * @param {string} gn
- * @param {Record<string, any>} data
- * @param {{ silent?: boolean }} options silent=true 时失败不弹窗
- */
-export async function apiGn(gn, data = {}, { silent = false } = {}) {
-  try {
-    return reportResult(gn, await postGn(gn, data), silent)
-  } catch (e) {
-    return reportError(gn, e, silent)
-  }
 }
 
 /**

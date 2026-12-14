@@ -2,7 +2,7 @@ import { apiRequest } from '@/shared/api/http'
 
 /**
  * 获取用户端首页配置（公告、空间、PHP版本、FTP/SQL信息等）
- * 返回 {qk:1, code:'获取成功', msg:{gg, web, sql, lls, php, config, qk}}
+ * 统一包络 {success, code, msg, data, meta}，data 含 gg/web/sql/lls/php/config/qk
  */
 export function getIndexConf() {
   return apiRequest('get', '/overview', {}, { silent: true })

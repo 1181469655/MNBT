@@ -20,7 +20,7 @@ async function dkApi(method, path, data = {}, { silent = false } = {}) {
   const obj = raw && typeof raw === 'object' ? raw : null
 
   // 会话过期：鉴权中间件输出统一失败包络 code=1000，统一跳回登录页（登录接口的凭证错误不算会话过期）
-  if (path !== '/session' && obj && (obj.code === 1000 || obj.code === '1000')) {
+  if (path !== '/session' && obj && obj.code === 1000) {
     MessagePlugin.warning('登录已过期，正在跳转登录页…')
     setTimeout(() => { window.location.href = './login.php' }, 800)
     return { ok: false, message: '登录已过期', data: null, raw }
