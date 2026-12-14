@@ -77,6 +77,39 @@ php tools/run-contracts.php --base=http://127.0.0.1:8080
 - `static_checks`：离线检查文件存在、`contains`/`not_contains`/`regex`；`json_checks` 支持 `path`、`where` 过滤、`equals`/`min`/`max`。
 - `request` 字符串中可使用 `${ENV_NAME}` 占位符；任一占位符/`requires` 缺失即 SKIP。
 
+## `/v1/open` 通道签名鉴权（P2-4 / R15）
+
+开放 API 前缀 `/v1/open/*`（scope=`open`），新插件公开接口按 Q9 使用 `/v1/ext/{plugin}/{resource}`（scope=`ext`，仅路径映射，内核鉴权随后续任务落地）。open 鉴权由 `ScopeGateway` → `OpenAuth` 统一执行，失败输出统一 JSON 包络：缺少认证头 `code=1000`（HTTP 401），密钥/时间戳/签名/未配置密钥等失败 `code=1100`（HTTP 403）。
+
+请求头：
+
+- `X-MNBT-Key`：密钥标识
+- `X-MNBT-Timestamp`：Unix 秒，允许与服务器时间偏差 ±300 秒
+- `X-MNBT-Signature`：十六进制小写 HMAC-SHA256，签名串为 `"$method\n$path\n$timestamp\n$rawBody"`，其中 `$method` 大写、`$path` 为规范化路径（不含查询串与站点子目录前缀）、`$rawBody` 为原始请求体：
+
+```bash
+ts=$(date +%s)
+sig=$(printf 'GET\n/v1/open/ping\n%s\n' "$ts" | openssl dgst -sha256 -hmac "$MNBT_OPEN_TEST_SECRET" -r | cut -d' ' -f1)
+curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-Signature: $sig" http://127.0.0.1:8080/v1/open/ping
+```
+
+密钥配置（禁止硬编码）：
+
+- 环境变量 `MNBT_OPEN_KEYS`：JSON 对象，`{"{key}":"{secret}",...}`
+- 或站点 `config.php` 中的 `$config['open_keys'] = ['{key}' => '{secret}']`
+- 两处都未配置有效密钥时 fail-closed，所有 open 请求一律拒绝（1100）
+
+## 写操作幂等键（P2-4 / R13）
+
+仅对 `response=json` 且路由声明 `idempotent=true` 的写方法（POST/PUT/PATCH/DELETE）生效；未携带幂等键或旧路由未标记时行为不变。
+
+- 幂等键：请求头 `X-Request-Id` 优先，回退请求体/查询参数 `request_id`；长度 1~128，字符白名单 `[A-Za-z0-9._:-]`，非法返回 `code=2000`（HTTP 400）
+- 定位与指纹：`(scope, method, path, request_id)` 唯一；请求指纹为 `sha256("METHOD\nPATH\n规范化查询串\n原始请求体")`
+- 语义：首次执行后若返回 `Response`（含数组自动包络）且 HTTP 状态 `<500` 则落库；同键同指纹重放直接输出首次状态码与 JSON（不执行 handler）；同键不同指纹返回 `code=3100`（HTTP 409，`幂等键冲突：相同 request_id 的请求参数不一致`）；5xx 与异常不缓存
+- 存储：表 `MN_idempotency_keys`，迁移 `database/migrations/v190_idempotency_keys.sql`（随 `MN_dbver` 迁移链自动应用，无需登记清单）；`install/repair_tables.sql` 同步补齐
+- TTL：默认 86400 秒，可用环境变量 `MNBT_IDEMPOTENCY_TTL` 或 `$config['idempotency_ttl']` 覆盖；过期记录惰性删除并低概率批量清理
+- 容错：数据库不可用或表不存在时 fail-open（写 `error_log` 后继续正常执行，不阻塞业务）
+
 ## 环境变量与 SKIP 语义
 
 - HTTP 用例：未配置 `--base` 且无 `MNBT_BASE_URL`，或 PHP 缺少 curl 扩展时 SKIP；站点不可达也 SKIP（不伪造 PASS）。
@@ -91,6 +124,8 @@ php tools/run-contracts.php --base=http://127.0.0.1:8080
   - 主机开通：`MNBT_BT_NODE_ID`、`MNBT_NEW_HOST_USER`、`MNBT_NEW_HOST_PASS`
   - 用户支付下单：`MNBT_PAY_TYPE`、`MNBT_PAY_PROGRAM_ID`
   - Docker 开通：`MNBT_DOCKER_NODE_ID`、`MNBT_DOCKER_KEYE`、`MNBT_DOCKER_USER`、`MNBT_DOCKER_PASS`
+  - 开放 API 签名：`MNBT_OPEN_TEST_KEY`、`MNBT_OPEN_TEST_TIMESTAMP`、`MNBT_OPEN_TEST_SIGNATURE`（由测试人员按上文命令现算，时间戳需在 ±300 秒内；缺任一即 SKIP）
+  - 幂等键用例：复用 `MNBT_ADMIN_CSRF`、`MNBT_ADMIN_LOGIN_COOKIE` 与数据库 `MNBT_DB_HOST`/`MNBT_DB_NAME`（用例带 `dbDelta`，缺数据库环境即 SKIP；需已应用 v190 迁移）
 
 ## 约定与注意
 

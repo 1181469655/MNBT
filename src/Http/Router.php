@@ -151,6 +151,19 @@ final class Router
 				'request' => $request,
 			];
 			$responseType = (string)($entry['response'] ?? 'json');
+			// 写操作幂等键（R13/P2-4）：仅对 json 且 idempotent=true 的写路由生效
+			$idem = ['status' => Idempotency::STATUS_NONE];
+			if ($responseType === 'json' && !empty($entry['idempotent']) && Idempotency::supportsMethod($request->method())) {
+				$idemScope = $entry['scope'] !== null ? (string)$entry['scope'] : ScopeGateway::current();
+				$idem = Idempotency::begin($idemScope, $request->method(), $request->path(), $request);
+				if ($idem['status'] === Idempotency::STATUS_ERROR) {
+					$idem['response']->send();
+					return true;
+				}
+				if ($idem['status'] === Idempotency::STATUS_REPLAY) {
+					return true;
+				}
+			}
 			try {
 				$result = call_user_func($entry['handler'], $params, $ctx);
 			} catch (\Throwable $e) {
@@ -167,6 +180,7 @@ final class Router
 				return true;
 			}
 			if ($result instanceof Response) {
+				self::storeIdempotency($idem, $result);
 				$result->send();
 				return true;
 			}
@@ -175,7 +189,9 @@ final class Router
 			}
 			if ($responseType === 'json') {
 				if (is_array($result)) {
-					Response::ok($result)->send();
+					$response = Response::ok($result);
+					self::storeIdempotency($idem, $response);
+					$response->send();
 					return true;
 				}
 				if (is_string($result) && $result !== '') {
@@ -225,6 +241,22 @@ final class Router
 	public static function setAuthResolver(callable $resolver): void
 	{
 		self::$authResolver = $resolver;
+	}
+
+	/**
+	 * 首次执行完成后写入幂等记录（仅 STATUS_NEW 且最终为 Response 时；5xx 由 Idempotency 内部忽略）。
+	 *
+	 * @param array<string,mixed> $idem
+	 */
+	private static function storeIdempotency(array $idem, Response $response): void
+	{
+		if (($idem['status'] ?? '') !== Idempotency::STATUS_NEW) {
+			return;
+		}
+		$context = $idem['context'] ?? null;
+		if (is_array($context)) {
+			Idempotency::store($context, $response);
+		}
 	}
 
 	/** 是否版本化 API 路径（/v1 或 /v1/...），用于未命中时返回 JSON 404 而不是页面跳转 */

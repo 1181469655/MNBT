@@ -335,3 +335,21 @@ CREATE TABLE IF NOT EXISTS `MN_dbver` (
   `applied_at` datetime NOT NULL,
   PRIMARY KEY (`version`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- V1.90 写操作幂等键表（R13/P2-4；与 database/migrations/v190_idempotency_keys.sql 一致）
+CREATE TABLE IF NOT EXISTS `MN_idempotency_keys` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `scope` varchar(16) NOT NULL DEFAULT '',
+  `method` varchar(10) NOT NULL DEFAULT '',
+  `path` varchar(191) NOT NULL DEFAULT '',
+  `path_hash` char(64) CHARACTER SET ascii NOT NULL DEFAULT '',
+  `request_id` varchar(128) NOT NULL,
+  `request_hash` char(64) NOT NULL,
+  `status_code` smallint(5) unsigned NOT NULL DEFAULT '200',
+  `response_json` longtext NOT NULL,
+  `created_at` int(10) unsigned NOT NULL DEFAULT '0',
+  `expire_at` int(10) unsigned NOT NULL DEFAULT '0',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_idem_lookup` (`scope`,`method`,`path_hash`,`request_id`),
+  KEY `idx_expire` (`expire_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

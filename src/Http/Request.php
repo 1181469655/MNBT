@@ -72,6 +72,16 @@ final class Request
 		return $this->basePath;
 	}
 
+	/**
+	 * 全部查询参数（原始数组，供幂等指纹等做规范化后参与比对）。
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function query(): array
+	{
+		return $this->query;
+	}
+
 	public function header(string $name): ?string
 	{
 		$normalized = strtoupper(str_replace('-', '_', $name));
