@@ -11,4 +11,5 @@ if (!defined('IN_CRONLITE')) {
 
 require_once __DIR__ . '/Ops/routes.php';
 require_once __DIR__ . '/Order/routes.php';
+require_once __DIR__ . '/Plugin/routes.php';
 require_once __DIR__ . '/Updater/routes.php';

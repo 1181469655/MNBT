@@ -152,6 +152,14 @@ check('订单单条删除路由', $orderDel !== null && $orderDel['params']['id'
 $orderBatch = Router::match('DELETE', '/v1/admin/orders');
 check('订单批量删除路由', $orderBatch !== null && $orderBatch['route']['path'] === '/v1/admin/orders');
 
+// ---- 模块路由：插件管理（P1-5）----
+check('插件列表路由', Router::match('GET', '/v1/admin/plugins') !== null);
+$pluginEnable = Router::match('POST', '/v1/admin/plugins/demo/enable');
+check('插件启用路由带 slug', $pluginEnable !== null && $pluginEnable['params']['slug'] === 'demo');
+check('插件安装路由', Router::match('POST', '/v1/admin/plugins/demo/install') !== null);
+$pluginDel = Router::match('DELETE', '/v1/admin/plugins/demo');
+check('插件卸载路由', $pluginDel !== null && $pluginDel['params']['slug'] === 'demo');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],
