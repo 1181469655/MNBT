@@ -1,13 +1,9 @@
 <?php
+/**
+ * 管理端 AJAX 入口（A 类兼容入口）
+ *
+ * 系统级 AJAX 已全部迁入 /v1 模块路由；这里只转发插件注册的 ajax 处理器，
+ * 分发与鉴权在 src/Modules/Plugin/PluginAjax.php（与 /v1/admin/ajax 同一实现）。
+ */
 require_once("../MPHX/common.php");
-@header('Content-Type: text/html; charset=UTF-8');
-mnbt_csrf_validate_request();
-$egn=$_POST['gn'];
-	if($islogin==1 || $egn=='login') {
-} else json_exit('请登陆');
-if (function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('admin', $egn)) {
-	return;
-}
-// 系统级 AJAX 已全部迁入 /v1 模块路由（src/Modules/*/routes.php），此处仅保留兜底
-json_exit('系统指令不存在！');
-?>
+\MNBT\Modules\Plugin\PluginAjax::dispatch('admin', (string)($_POST['gn'] ?? ''), true);

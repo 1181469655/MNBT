@@ -226,8 +226,7 @@
 <script setup>
 import { ref, reactive, computed, onBeforeUnmount } from 'vue'
 import { MessagePlugin, DialogPlugin } from 'tdesign-vue-next'
-import { postGn } from '@/shared/api/http'
-import { updaterCheck, saveUpdaterConfig, updaterProgress } from '@/admin/api/dashboard'
+import { updaterCheck, saveUpdaterConfig, updaterProgress, systemUpdate } from '@/admin/api/dashboard'
 
 const boot = window.__TD_BOOT__ || {}
 
@@ -349,7 +348,9 @@ async function startUpdate() {
 
   let raw
   try {
-    raw = await postGn('update', {})
+    // 走 /v1/admin/update/run：async 模式下 HTTP 只回 started，终态以 progress.json 为准
+    const res = await systemUpdate()
+    raw = (res && res.raw) || null
   } catch (e) {
     // HTTP 中断不代表后端死了：FPM 下后端仍在跑，继续按进度轮询直到终态/卡死判定
     upd.httpNote = 'HTTP ' + ((e && e.response && e.response.status) || '?') + '（连接已断，若后端仍在跑会自动继续，进度以页面为准）'

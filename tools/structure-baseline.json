@@ -67,7 +67,7 @@
         "legacy_files": [],
         "global_count": 339,
         "daddslashes_count": 41,
-        "gn_action_count": 36,
+        "gn_action_count": 30,
         "concat_sql_count": 36,
         "view_violations": {
             "app_plugins/qmzl_domain/views/index.php": 2,
@@ -350,7 +350,9 @@
         "src/Modules/Ops/routes.php",
         "src/Modules/Order/Http/OrderController.php",
         "src/Modules/Order/routes.php",
+        "src/Modules/Plugin/Http/PluginAjaxController.php",
         "src/Modules/Plugin/Http/PluginController.php",
+        "src/Modules/Plugin/PluginAjax.php",
         "src/Modules/Plugin/routes.php",
         "src/Modules/Program/Http/ProgramController.php",
         "src/Modules/Program/Http/ProgramImportController.php",

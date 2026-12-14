@@ -16,7 +16,7 @@ $boot = [
 	'adminUser'    => $conf['user'] ?? 'admin',
 	'loggedIn'     => isset($islogin) && (int)$islogin === 1,
 	'needCaptcha'  => isset($conf['yzm']) && $conf['yzm'] === 'true',
-	'ajaxBase'     => rtrim(base_url(), '/') . '/admin/ajax.php',
+	'ajaxBase'     => base_url('admin') . '/ajax',
 	'apiBase'      => base_url('admin'),
 	'captchaUrl'   => base_url('public') . '/captcha',
 	'logo'         => mnbt_asset_url('admin_logo/logo.login.png'),

@@ -346,6 +346,12 @@ check('上传续传查询路由优先于上传', $uploadPrepare !== null && $upl
 check('分片上传路由', Router::match('POST', '/v1/user/files/upload') !== null);
 check('文件下载路由', Router::match('GET', '/v1/user/files/download') !== null);
 
+// ---- 模块路由：插件 AJAX 通道（P1-8）----
+$adminAjax = Router::match('POST', '/v1/admin/ajax');
+check('管理端插件 AJAX 路由', $adminAjax !== null && $adminAjax['route']['auth'] === 'admin');
+$userAjax = Router::match('POST', '/v1/user/ajax');
+check('用户端插件 AJAX 路由', $userAjax !== null && $userAjax['route']['scope'] === 'user');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],
