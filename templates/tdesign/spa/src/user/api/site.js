@@ -5,9 +5,9 @@ import { apiGn, apiRequest } from '@/shared/api/http'
 export function getPhpList() {
   return apiGn('set_init', { section: 'php' }, { silent: true })
 }
-/** 切换 PHP 版本 (gn=phpxg, php=版本号) */
+/** 切换 PHP 版本 (php=版本号) */
 export function setPhpVersion(php) {
-  return apiGn('phpxg', { php })
+  return apiRequest('put', '/site/php', { php })
 }
 
 // ============ 域名 ============
@@ -25,13 +25,13 @@ export function getDomainDnsList() {
 export function getPassList() {
   return apiGn('pass_list', {}, { silent: true })
 }
-/** 添加密码访问目录 (gn=tjmmfw, name, mbml, user, pass) */
+/** 添加密码访问目录 (name, mbml, user, pass) */
 export function addPassDir(name, mbml, user, pass) {
-  return apiGn('tjmmfw', { name, mbml, user, pass })
+  return apiRequest('post', '/site/password-protection', { name, mbml, user, pass })
 }
-/** 删除密码访问目录 (gn=scmmfw, mb=目录名) */
+/** 删除密码访问目录 (mb=目录名) */
 export function delPassDir(mb) {
-  return apiGn('scmmfw', { mb })
+  return apiRequest('delete', '/site/password-protection', { mb })
 }
 
 // ============ 默认文档 ============
@@ -39,9 +39,9 @@ export function delPassDir(mb) {
 export function getDefaultDoc() {
   return apiGn('set_init', { section: 'mrwd' }, { silent: true })
 }
-/** 修改默认文档 (gn=xgmrwd, ml=文档内容) */
+/** 修改默认文档 (ml=文档内容) */
 export function setDefaultDoc(ml) {
-  return apiGn('xgmrwd', { ml })
+  return apiRequest('put', '/site/default-doc', { ml })
 }
 
 // ============ 运行目录 ============
@@ -49,9 +49,9 @@ export function setDefaultDoc(ml) {
 export function getRunDir() {
   return apiGn('set_init', { section: 'yxml' }, { silent: true })
 }
-/** 设置运行目录 (gn=setyxml, wb=目录路径) */
+/** 设置运行目录 (wb=目录路径) */
 export function setRunDir(wb) {
-  return apiGn('setyxml', { wb })
+  return apiRequest('put', '/site/run-path', { wb })
 }
 
 // ============ 伪静态 ============
@@ -59,13 +59,13 @@ export function setRunDir(wb) {
 export function getRewriteTemplates() {
   return apiGn('set_init', { section: 'wjt' }, { silent: true })
 }
-/** 获取伪静态规则内容 (gn=hqjt, xz=规则名; xz='0.当前' 读取当前站点规则) */
+/** 获取伪静态规则内容 (xz=规则名; xz='0.当前' 读取当前站点规则) */
 export function getRewrite(xz = '0.当前') {
-  return apiGn('hqjt', { xz }, { silent: true })
+  return apiRequest('get', '/site/rewrite', { xz }, { silent: true })
 }
-/** 设置伪静态规则 (gn=setwjt, wb=规则内容) */
+/** 设置伪静态规则 (wb=规则内容) */
 export function setRewrite(wb) {
-  return apiGn('setwjt', { wb })
+  return apiRequest('put', '/site/rewrite', { wb })
 }
 
 // ============ SSL ============
@@ -113,7 +113,7 @@ export function setGzip(enabled, opts = {}) {
     data.min_len = opts.min_len ?? '1k'
     if (opts.types) data.types = opts.types
   }
-  return apiGn('setgzip', data)
+  return apiRequest('put', '/site/gzip', data)
 }
 
 // ============ 缓存 ============
@@ -123,9 +123,9 @@ export function setCache(suffix, time_out) {
 }
 
 // ============ 修改密码 ============
-/** 修改 FTP/SQL 密码 (gn=xgpass, ftp=FTP密码, sql=SQL密码) */
+/** 修改 FTP/SQL 密码 (ftp=FTP密码, sql=SQL密码) */
 export function changePassword(ftp = '', sql = '') {
-  return apiGn('xgpass', { ftp, sql })
+  return apiRequest('put', '/profile/passwords', { ftp, sql })
 }
 
 // ============ SQL 权限 ============

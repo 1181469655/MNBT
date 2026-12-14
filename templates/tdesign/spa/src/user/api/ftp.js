@@ -3,7 +3,7 @@
  * 后端契约：成功 {qk:1, code, ...payload 平铺}；失败 {success:false, qk:4, code}
  * 路径一律站点相对路径（/ 开头，站点根为 /），详见 docs/api/user.md §3.3
  */
-import { postGn } from '@/shared/api/http'
+import { apiRequest, postGn } from '@/shared/api/http'
 import http from '@/shared/api/http'
 
 function ajaxUrl() {
@@ -57,8 +57,11 @@ export const getAccess = (path) => call('file_access', { path })
 
 export const setAccess = (path, access) => call('file_access_set', { path, access })
 
-/** 从文件管理器导入 SQL 文件（site.php 的 sqldr） */
-export const importSql = (path, filename) => call('sqldr', { path, filename })
+/** 从文件管理器导入 SQL 文件 */
+export async function importSql(path, filename) {
+  const r = await apiRequest('post', '/site/import-sql', { path, filename })
+  return { ok: r.ok, code: r.message, raw: r.raw }
+}
 
 /** 断点续传：查询节点已接收字节数（返回 {ok, size}) */
 export async function uploadPrepare(path, name, size) {

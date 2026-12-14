@@ -15,6 +15,8 @@ $mnbtUserSiteConfigController = new \MNBT\Modules\User\Http\SiteConfigController
 $mnbtUserMonitorController = new \MNBT\Modules\User\Http\MonitorController();
 $mnbtUserDatabaseController = new \MNBT\Modules\User\Http\DatabaseController();
 $mnbtUserCrontabController = new \MNBT\Modules\User\Http\CrontabController();
+$mnbtUserSiteController = new \MNBT\Modules\User\Http\SiteController();
+$mnbtUserSiteUsageController = new \MNBT\Modules\User\Http\SiteUsageController();
 
 // 登录/注销不要求登录态（注销本身要能清掉过期 Cookie）
 \MNBT\Http\Router::add('POST', '/v1/user/session', [$mnbtUserSessionController, 'login'], ['scope' => 'user', 'auth' => 'none']);
@@ -67,3 +69,18 @@ $mnbtUserCrontabController = new \MNBT\Modules\User\Http\CrontabController();
 \MNBT\Http\Router::add('POST', '/v1/user/site/crontabs/{id}/toggle', [$mnbtUserCrontabController, 'toggle'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('POST', '/v1/user/site/crontabs/{id}/run', [$mnbtUserCrontabController, 'execute'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('GET', '/v1/user/site/crontabs/{id}/logs', [$mnbtUserCrontabController, 'logs'], ['scope' => 'user', 'auth' => 'user']);
+
+// 站点基础操作
+\MNBT\Http\Router::add('PUT', '/v1/user/site/php', [$mnbtUserSiteController, 'php'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/site/password-protection', [$mnbtUserSiteController, 'addPasswordDir'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/site/password-protection', [$mnbtUserSiteController, 'deletePasswordDir'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/default-doc', [$mnbtUserSiteController, 'defaultDoc'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/site/rewrite', [$mnbtUserSiteController, 'rewrite'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/rewrite', [$mnbtUserSiteController, 'saveRewrite'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/run-path', [$mnbtUserSiteController, 'runPath'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/profile/passwords', [$mnbtUserSiteController, 'passwords'], ['scope' => 'user', 'auth' => 'user']);
+
+// 站点用量与增强
+\MNBT\Http\Router::add('POST', '/v1/user/site/import-sql', [$mnbtUserSiteUsageController, 'importSql'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/site/refresh-usage', [$mnbtUserSiteUsageController, 'refreshUsage'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/gzip', [$mnbtUserSiteUsageController, 'gzip'], ['scope' => 'user', 'auth' => 'user']);

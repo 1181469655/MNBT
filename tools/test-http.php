@@ -308,6 +308,17 @@ check('计划任务执行路由', $cronRun !== null && $cronRun['params']['id'] 
 check('计划任务日志路由', Router::match('GET', '/v1/user/site/crontabs/6/logs') !== null);
 check('计划任务修改路由', Router::match('PUT', '/v1/user/site/crontabs/6') !== null);
 check('计划任务删除路由', Router::match('DELETE', '/v1/user/site/crontabs/6') !== null);
+check('PHP 版本切换路由', Router::match('PUT', '/v1/user/site/php') !== null);
+check('密码目录新增路由', Router::match('POST', '/v1/user/site/password-protection') !== null);
+check('密码目录删除路由', Router::match('DELETE', '/v1/user/site/password-protection') !== null);
+check('默认文档路由', Router::match('PUT', '/v1/user/site/default-doc') !== null);
+check('伪静态读取路由', Router::match('GET', '/v1/user/site/rewrite') !== null);
+check('伪静态保存路由', Router::match('PUT', '/v1/user/site/rewrite') !== null);
+check('运行目录路由', Router::match('PUT', '/v1/user/site/run-path') !== null);
+check('FTP/SQL 密码路由', Router::match('PUT', '/v1/user/profile/passwords') !== null);
+check('SQL 导入路由', Router::match('POST', '/v1/user/site/import-sql') !== null);
+check('用量刷新路由', Router::match('POST', '/v1/user/site/refresh-usage') !== null);
+check('Gzip 配置路由', Router::match('PUT', '/v1/user/site/gzip') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(

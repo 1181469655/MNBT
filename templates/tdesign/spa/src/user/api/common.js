@@ -10,8 +10,7 @@ export function getIndexConf() {
 
 /**
  * 刷新空间用量（网页/数据库/流量）
- * gn=sxsyxx
  */
 export function refreshSpace() {
-  return apiGn('sxsyxx', {}, { silent: true })
+  return apiRequest('post', '/site/refresh-usage', {}, { silent: true })
 }

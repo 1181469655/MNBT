@@ -39,8 +39,7 @@
             "api/node.php",
             "user/api/deploy.php",
             "user/api/file.php",
-            "user/api/panel.php",
-            "user/api/site.php"
+            "user/api/panel.php"
         ],
         "large_files": [
             "MPHX/bt_api.php",
@@ -70,8 +69,8 @@
         ],
         "legacy_files": [],
         "global_count": 340,
-        "daddslashes_count": 51,
-        "gn_action_count": 75,
+        "daddslashes_count": 45,
+        "gn_action_count": 64,
         "concat_sql_count": 41,
         "view_violations": {
             "app_plugins/qmzl_domain/views/index.php": 2,
@@ -370,7 +369,9 @@
         "src/Modules/User/Http/MonitorController.php",
         "src/Modules/User/Http/SessionController.php",
         "src/Modules/User/Http/SiteConfigController.php",
+        "src/Modules/User/Http/SiteController.php",
         "src/Modules/User/Http/SiteStatsController.php",
+        "src/Modules/User/Http/SiteUsageController.php",
         "src/Modules/User/Http/SslController.php",
         "src/Modules/User/NodeContext.php",
         "src/Modules/User/routes.php",
@@ -421,7 +422,6 @@
         "user/api/deploy.php",
         "user/api/file.php",
         "user/api/panel.php",
-        "user/api/site.php",
         "user/class.php",
         "user/crontab.php",
         "user/fn.php",
