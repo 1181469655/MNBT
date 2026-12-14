@@ -14,6 +14,7 @@ $mnbtUserSslController = new \MNBT\Modules\User\Http\SslController();
 $mnbtUserSiteConfigController = new \MNBT\Modules\User\Http\SiteConfigController();
 $mnbtUserMonitorController = new \MNBT\Modules\User\Http\MonitorController();
 $mnbtUserDatabaseController = new \MNBT\Modules\User\Http\DatabaseController();
+$mnbtUserCrontabController = new \MNBT\Modules\User\Http\CrontabController();
 
 // 登录/注销不要求登录态（注销本身要能清掉过期 Cookie）
 \MNBT\Http\Router::add('POST', '/v1/user/session', [$mnbtUserSessionController, 'login'], ['scope' => 'user', 'auth' => 'none']);
@@ -57,3 +58,12 @@ $mnbtUserDatabaseController = new \MNBT\Modules\User\Http\DatabaseController();
 \MNBT\Http\Router::add('DELETE', '/v1/user/site/database/backups/{id}', [$mnbtUserDatabaseController, 'destroyBackup'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('PUT', '/v1/user/site/database/access', [$mnbtUserDatabaseController, 'access'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('DELETE', '/v1/user/site/database/tables', [$mnbtUserDatabaseController, 'truncateAll'], ['scope' => 'user', 'auth' => 'user']);
+
+// 计划任务（租户隔离由 MN_cron_task 登记保证）
+\MNBT\Http\Router::add('GET', '/v1/user/site/crontabs', [$mnbtUserCrontabController, 'index'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/site/crontabs', [$mnbtUserCrontabController, 'store'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/crontabs/{id}', [$mnbtUserCrontabController, 'update'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/site/crontabs/{id}', [$mnbtUserCrontabController, 'destroy'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/site/crontabs/{id}/toggle', [$mnbtUserCrontabController, 'toggle'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/site/crontabs/{id}/run', [$mnbtUserCrontabController, 'execute'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/site/crontabs/{id}/logs', [$mnbtUserCrontabController, 'logs'], ['scope' => 'user', 'auth' => 'user']);

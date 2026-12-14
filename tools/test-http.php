@@ -301,6 +301,13 @@ check('数据库还原路由', Router::match('POST', '/v1/user/site/database/bac
 check('数据库备份删除路由', Router::match('DELETE', '/v1/user/site/database/backups/9') !== null);
 check('数据库权限路由', Router::match('PUT', '/v1/user/site/database/access') !== null);
 check('清空数据库路由', Router::match('DELETE', '/v1/user/site/database/tables') !== null);
+check('计划任务列表路由', Router::match('GET', '/v1/user/site/crontabs') !== null);
+check('计划任务新增路由', Router::match('POST', '/v1/user/site/crontabs') !== null);
+$cronRun = Router::match('POST', '/v1/user/site/crontabs/6/run');
+check('计划任务执行路由', $cronRun !== null && $cronRun['params']['id'] === '6');
+check('计划任务日志路由', Router::match('GET', '/v1/user/site/crontabs/6/logs') !== null);
+check('计划任务修改路由', Router::match('PUT', '/v1/user/site/crontabs/6') !== null);
+check('计划任务删除路由', Router::match('DELETE', '/v1/user/site/crontabs/6') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
