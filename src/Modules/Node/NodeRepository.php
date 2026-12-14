@@ -8,7 +8,7 @@ use MNBT\Security\CurrentUser;
 /**
  * 节点（MN_node 运维代理）公共访问（R7：原 admin/api/node.php 的重复片段）
  *
- * 节点表与能力函数来自 MPHX/node.function.php；本类只做读取、字段规整与统一退出，
+ * 节点表与能力函数来自 MPHX/node.function.php；本类只做读取与字段规整，
  * 不持有连接、不缓存行，保证与原实现一致的每次请求现查现用。
  */
 final class NodeRepository
@@ -98,20 +98,5 @@ final class NodeRepository
 	public static function log(string $title, string $content): void
 	{
 		logjl(CurrentUser::username() ?? '', $title, $content, '操作成功', Db::instance());
-	}
-
-	/**
-	 * 节点相关接口的旧响应形状：{success, code, msg, ...extra}，输出后终止请求。
-	 */
-	public static function finish(bool $success, string $msg, array $extra = []): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		exit(json_encode(array_merge([
-			'success' => $success,
-			'code' => $success ? 1 : 0,
-			'msg' => $msg,
-		], $extra), JSON_UNESCAPED_UNICODE));
 	}
 }

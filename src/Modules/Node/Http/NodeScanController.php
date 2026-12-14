@@ -3,36 +3,38 @@
 namespace MNBT\Modules\Node\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Node\NodeRepository;
 
 /**
  * 节点违禁词扫描与任务（R7：原 admin/api/node.php 的 nodeforbiddenscan / listnodetask /
  * listforbiddenscan / listforbiddenmatch / clearoldscans）
  *
- * 阶段 1 保留旧响应形状：列表为裸 {total,rows}，其余为 {success,code,msg,...}。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class NodeScanController
 {
 	/** POST /v1/admin/nodes/{id}/scan 给节点下发违禁词扫描任务 */
-	public function forbiddenScan(array $params, array $ctx): bool
+	public function forbiddenScan(array $params, array $ctx): Response
 	{
 		NodeRepository::boot();
 		$request = $ctx['request'] ?? Request::current();
 		$node = NodeRepository::byId((int)($params['id'] ?? 0));
 		if ($node === null) {
-			NodeRepository::finish(false, '节点不存在');
+			return Response::fail(ErrorCode::NOT_FOUND, '节点不存在');
 		}
 		if (($node['enabled'] ?? 'true') !== 'true') {
-			NodeRepository::finish(false, '节点已停用，不能下发任务');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '节点已停用，不能下发任务');
 		}
 		$root = trim((string)$request->input('root', ''));
 		if ($root === '') {
-			NodeRepository::finish(false, '请填写扫描目录');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '请填写扫描目录');
 		}
 		$keywords = NodeRepository::keywords($request->input('keywords', ''));
 		if (!$keywords) {
-			NodeRepository::finish(false, '请填写违禁词');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '请填写违禁词');
 		}
 		$taskId = mnbt_node_create_task(Db::instance(), (string)$node['node_id'], 'forbidden_scan', [
 			'site' => trim((string)$request->input('site', '')),
@@ -44,12 +46,11 @@ final class NodeScanController
 			'scan_mode' => 'full',
 		]);
 		NodeRepository::log('节点管理', '下发违禁词扫描任务 ' . $taskId);
-		NodeRepository::finish(true, '违禁词扫描任务已下发', ['task_id' => $taskId]);
-		return true;
+		return Response::ok(['task_id' => $taskId], '违禁词扫描任务已下发');
 	}
 
 	/** GET /v1/admin/nodes/tasks 节点任务列表 */
-	public function tasks(array $params, array $ctx): bool
+	public function tasks(array $params, array $ctx): Response
 	{
 		NodeRepository::boot();
 		$request = $ctx['request'] ?? Request::current();
@@ -91,12 +92,11 @@ final class NodeScanController
 		}
 		unset($row);
 
-		$this->json(['total' => $total, 'rows' => $rows]);
-		return true;
+		return Response::ok(['total' => $total, 'rows' => $rows]);
 	}
 
 	/** GET /v1/admin/nodes/scans 违禁词扫描记录 */
-	public function scans(array $params, array $ctx): bool
+	public function scans(array $params, array $ctx): Response
 	{
 		NodeRepository::boot();
 		$request = $ctx['request'] ?? Request::current();
@@ -131,12 +131,11 @@ final class NodeScanController
 				. ' LIMIT ' . $offset . ',' . $limit,
 			$bindings
 		);
-		$this->json(['total' => $total, 'rows' => $rows]);
-		return true;
+		return Response::ok(['total' => $total, 'rows' => $rows]);
 	}
 
 	/** GET /v1/admin/nodes/scan-matches 扫描命中明细 */
-	public function matches(array $params, array $ctx): bool
+	public function matches(array $params, array $ctx): Response
 	{
 		NodeRepository::boot();
 		$request = $ctx['request'] ?? Request::current();
@@ -153,12 +152,11 @@ final class NodeScanController
 			'SELECT * FROM `MN_forbidden_match` ' . $where . ' ORDER BY id DESC LIMIT ' . $offset . ',' . $limit,
 			$bindings
 		);
-		$this->json(['total' => $total, 'rows' => $rows]);
-		return true;
+		return Response::ok(['total' => $total, 'rows' => $rows]);
 	}
 
 	/** DELETE /v1/admin/nodes/scans?days=7 清理 N 天前的扫描记录 */
-	public function clearOld(array $params, array $ctx): bool
+	public function clearOld(array $params, array $ctx): Response
 	{
 		NodeRepository::boot();
 		$request = $ctx['request'] ?? Request::current();
@@ -175,9 +173,9 @@ final class NodeScanController
 			[date('Y-m-d H:i:s', strtotime('-' . $days . ' days'))]
 		);
 		if (!$oldScans) {
-			NodeRepository::finish(true, $days . '天前没有可清理的扫描记录', [
+			return Response::ok([
 				'deleted_scans' => 0, 'deleted_matches' => 0, 'deleted_tasks' => 0,
-			]);
+			], $days . '天前没有可清理的扫描记录');
 		}
 
 		$deletedScans = 0;
@@ -200,12 +198,10 @@ final class NodeScanController
 			Db::execute("DELETE FROM `MN_node_task` WHERE `task_id`=? AND `action`='forbidden_scan'", [$taskId]);
 		}
 
-		NodeRepository::finish(
-			true,
-			'清理完成：扫描记录 ' . $deletedScans . ' 条，命中记录 ' . $deletedMatches . ' 条，任务记录 ' . $deletedTasks . ' 条',
-			['deleted_scans' => $deletedScans, 'deleted_matches' => $deletedMatches, 'deleted_tasks' => $deletedTasks]
+		return Response::ok(
+			['deleted_scans' => $deletedScans, 'deleted_matches' => $deletedMatches, 'deleted_tasks' => $deletedTasks],
+			'清理完成：扫描记录 ' . $deletedScans . ' 条，命中记录 ' . $deletedMatches . ' 条，任务记录 ' . $deletedTasks . ' 条'
 		);
-		return true;
 	}
 
 	/** @return array{0:int,1:int} */
@@ -254,13 +250,5 @@ final class NodeScanController
 			$bindings[] = date('Y-m-d', strtotime('-30 days'));
 		}
 		return $bindings;
-	}
-
-	private function json(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 	}
 }

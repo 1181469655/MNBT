@@ -67,7 +67,8 @@ import http, { parseResult } from '@/shared/api/http'
 const router = useRouter()
 
 const boot = window.__TD_BOOT__ || {}
-const ajaxUrl = boot.ajaxBase || './ajax.php'
+const apiBase = boot.apiBase || '../index.php?_r=/v1/admin'
+const importUrl = `${apiBase}/programs/import`
 
 const uploading = ref(false)
 const progress = ref(0)
@@ -97,14 +98,15 @@ async function submit() {
   if (!form.filecx) return MessagePlugin.warning('请选择程序包文件')
 
   const fd = new FormData()
-  fd.append('gn', 'cxfiledru')
   fd.append('file', form.filecx)
   fd.append('sxj', form.kg ? 'true' : 'false')
+  fd.append('fesw', '0')
+  fd.append('zsize', String(form.filecx.size))
 
   uploading.value = true
   progress.value = 0
   try {
-    const res = await http.post(ajaxUrl, fd, {
+    const res = await http.post(importUrl, fd, {
       onUploadProgress: (e) => {
         if (e.total) {
           progress.value = Math.min(99, Math.round((e.loaded / e.total) * 100))
@@ -113,10 +115,24 @@ async function submit() {
     })
     progress.value = 100
     const r = parseResult(res.data)
-    if (r.ok) {
-      MessagePlugin.success('导入成功')
-      router.push('/program')
+    if (r.ok && r.data && r.data.completed === false) {
+      MessagePlugin.warning('上传未完成，请重试')
+      return
     }
+    if (r.ok) {
+      if (r.data && Number(r.data.failed) > 0) {
+        MessagePlugin.warning(`导入完成：成功 ${Number(r.data.imported) || 0} 个，失败 ${Number(r.data.failed)} 个`)
+      } else {
+        MessagePlugin.success('导入成功')
+      }
+      router.push('/program')
+    } else {
+      MessagePlugin.error(r.message || '导入失败')
+    }
+  } catch (e) {
+    const body = e?.response?.data
+    const msg = body && typeof body === 'object' ? (body.msg || '导入失败') : '导入失败'
+    MessagePlugin.error(msg)
   } finally {
     uploading.value = false
   }

@@ -310,7 +310,8 @@ async function viewConfig(row) {
   cfgLoading.value = false
   if (r.ok && r.data != null) {
     if (typeof r.data === 'string') cfgText.value = r.data
-    else cfgText.value = JSON.stringify(r.data, null, 2)
+    else if (typeof r.data.config_json === 'string' && r.data.config_json) cfgText.value = r.data.config_json
+    else cfgText.value = JSON.stringify(r.data.config ?? r.data, null, 2)
   } else {
     cfgText.value = r.message || '加载失败'
   }

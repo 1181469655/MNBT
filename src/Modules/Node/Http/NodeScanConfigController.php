@@ -3,18 +3,20 @@
 namespace MNBT\Modules\Node\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Node\NodeRepository;
 
 /**
  * 节点扫描配置与总览（R7：原 admin/api/node.php 的 nodestats / get_global_keywords / savescancfg）
  *
- * 阶段 1 保留旧响应形状 {success,code,msg,...}。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class NodeScanConfigController
 {
 	/** GET /v1/admin/nodes/stats 节点与扫描总览 */
-	public function stats(array $params, array $ctx): bool
+	public function stats(array $params, array $ctx): Response
 	{
 		NodeRepository::boot();
 		$nodes = Db::all('SELECT * FROM `MN_node`');
@@ -24,31 +26,24 @@ final class NodeScanConfigController
 				$online++;
 			}
 		}
-		$this->json([
-			'success' => true,
-			'code' => 1,
-			'msg' => 'ok',
-			'data' => [
-				'total_nodes' => count($nodes),
-				'online' => $online,
-				'offline' => count($nodes) - $online,
-				'today_matches' => (int)(Db::column('SELECT SUM(matches_count) FROM `MN_forbidden_scan` WHERE DATE(created_at)=?', [date('Y-m-d')]) ?: 0),
-				'pending_tasks' => (int)Db::column("SELECT COUNT(*) FROM `MN_node_task` WHERE `status`='pending'"),
-			],
+		return Response::ok([
+			'total_nodes' => count($nodes),
+			'online' => $online,
+			'offline' => count($nodes) - $online,
+			'today_matches' => (int)(Db::column('SELECT SUM(matches_count) FROM `MN_forbidden_scan` WHERE DATE(created_at)=?', [date('Y-m-d')]) ?: 0),
+			'pending_tasks' => (int)Db::column("SELECT COUNT(*) FROM `MN_node_task` WHERE `status`='pending'"),
 		]);
-		return true;
 	}
 
 	/** GET /v1/admin/nodes/keywords 全局违禁词（按行返回） */
-	public function keywords(array $params, array $ctx): bool
+	public function keywords(array $params, array $ctx): Response
 	{
 		$keywords = NodeRepository::keywordsFromConfig($GLOBALS['conf']['wjsccnr'] ?? '');
-		$this->json(['success' => true, 'code' => 1, 'msg' => 'ok', 'data' => implode("\n", $keywords)]);
-		return true;
+		return Response::ok(implode("\n", $keywords));
 	}
 
 	/** PUT /v1/admin/nodes/scan-config 保存违禁词扫描设置（由关变开时给在线节点补一次全量扫描） */
-	public function saveScanConfig(array $params, array $ctx): bool
+	public function saveScanConfig(array $params, array $ctx): Response
 	{
 		NodeRepository::boot();
 		$request = $ctx['request'] ?? Request::current();
@@ -73,7 +68,7 @@ final class NodeScanConfigController
 			[$enabled, $content, $global, $root, $excludeDir, $excludeExt, $maxFileSize, $maxMatches, $cronEnabled, $cron]
 		);
 		if (!$ok) {
-			NodeRepository::finish(false, '数据库操作失败请联系开发人员判断错误');
+			return Response::fail(ErrorCode::SERVER_ERROR, '数据库操作失败请联系开发人员判断错误');
 		}
 
 		if ($wasDisabled && $enabled === 'true') {
@@ -99,19 +94,10 @@ final class NodeScanConfigController
 					}
 				}
 				if ($triggered > 0) {
-					NodeRepository::finish(true, '修改成功，已向 ' . $triggered . ' 个节点下发全量扫描任务');
+					return Response::ok(null, '修改成功，已向 ' . $triggered . ' 个节点下发全量扫描任务');
 				}
 			}
 		}
-		NodeRepository::finish(true, '修改成功');
-		return true;
-	}
-
-	private function json(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::ok(null, '修改成功');
 	}
 }

@@ -3,19 +3,21 @@
 namespace MNBT\Modules\Program\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Program\ProgramPackage;
 
 /**
  * 一键部署程序列表与维护（R7：原 admin/api/cx.php 的 listbs / cxxgjl / cxsc / cxscxz）
  *
- * 阶段 1 保留旧响应形状：列表为裸 {total,rows}，其余走 json_exit。
+ * 响应统一为 MNBT\Http\Response 包络。
  * 上传、导出、导入见 ProgramPackageController / ProgramImportController。
  */
 final class ProgramController
 {
 	/** GET /v1/admin/programs 程序列表 */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$sorting = strtoupper((string)$request->input('sortOrder', '')) === 'DESC' ? 'DESC' : 'ASC';
@@ -43,18 +45,17 @@ final class ProgramController
 			}
 		}
 		unset($row);
-		$this->json(['total' => $total, 'rows' => $rows]);
-		return true;
+		return Response::ok(['total' => $total, 'rows' => $rows]);
 	}
 
 	/** PUT /v1/admin/programs/{id} 修改程序（含安装配置项文件重写） */
-	public function update(array $params, array $ctx): bool
+	public function update(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$id = (string)($params['id'] ?? '');
 		$row = Db::row('SELECT * FROM MN_bs WHERE id=? limit 1', [$id]);
 		if (!is_array($row)) {
-			json_exit('修改失败！');
+			return Response::fail(ErrorCode::NOT_FOUND, '修改失败！');
 		}
 
 		$fn_cz = $request->input('czf', []);
@@ -63,7 +64,7 @@ final class ProgramController
 		}
 		$dirName = ProgramPackage::dirName((string)($row['cxwz'] ?? ''));
 		if ($fn_cz && ($dirName === '' || !ProgramPackage::isValidName($dirName))) {
-			json_exit_error('程序目录异常，无法写入配置文件');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '程序目录异常，无法写入配置文件');
 		}
 		$configDir = ProgramPackage::baseDir() . $dirName . '/setwj';
 		foreach ($fn_cz as $key => $item) {
@@ -74,7 +75,7 @@ final class ProgramController
 			// 键名直接用于写盘路径，按仓库既有标识符白名单校验，非法则整体拒绝
 			// 用 \z 而非 $，避免结尾换行符绕过（如 "abc\n"）
 			if (!preg_match('/^[a-zA-Z0-9_\-]+\z/', (string)$key)) {
-				json_exit_error('配置项标识名非法：仅允许字母、数字、下划线与短横线');
+				return Response::fail(ErrorCode::VALIDATION_FAILED, '配置项标识名非法：仅允许字母、数字、下划线与短横线');
 			}
 			$file = $configDir . '/' . $key . '.setwj';
 			@unlink($file);
@@ -99,23 +100,27 @@ final class ProgramController
 				$id,
 			]
 		);
-		json_exit($ok ? '修改成功' : '修改失败！');
-		return true;
+		if (!$ok) {
+			return Response::fail(ErrorCode::SERVER_ERROR, '修改失败！');
+		}
+		return Response::ok(null, '修改成功');
 	}
 
 	/** DELETE /v1/admin/programs/{id} 删除程序及其程序包目录 */
-	public function destroy(array $params, array $ctx): bool
+	public function destroy(array $params, array $ctx): Response
 	{
 		$id = (string)($params['id'] ?? '');
 		$row = Db::row('SELECT * FROM MN_bs WHERE id=? limit 1', [$id]);
 		$dirName = is_array($row) ? ProgramPackage::dirName((string)($row['cxwz'] ?? '')) : '';
 		ProgramPackage::remove($dirName);
-		json_exit(Db::execute('DELETE FROM MN_bs WHERE id=? limit 1', [$id]) ? '删除成功' : '删除失败');
-		return true;
+		if (!Db::execute('DELETE FROM MN_bs WHERE id=? limit 1', [$id])) {
+			return Response::fail(ErrorCode::SERVER_ERROR, '删除失败');
+		}
+		return Response::ok(null, '删除成功');
 	}
 
 	/** DELETE /v1/admin/programs?idsz[]=1&idsz[]=2 批量删除 */
-	public function destroyBatch(array $params, array $ctx): bool
+	public function destroyBatch(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$ids = $request->input('idsz', []);
@@ -139,15 +144,6 @@ final class ProgramController
 			ProgramPackage::remove(is_array($row) ? ProgramPackage::dirName((string)($row['cxwz'] ?? '')) : '');
 			$deleted++;
 		}
-		json_exit($deleted, ['codr' => $failed]);
-		return true;
-	}
-
-	private function json(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::ok(['deleted' => $deleted, 'codr' => $failed]);
 	}
 }

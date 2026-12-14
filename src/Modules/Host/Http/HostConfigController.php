@@ -3,7 +3,9 @@
 namespace MNBT\Modules\Host\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Host\NodeApi;
 
 /**
@@ -15,7 +17,7 @@ use MNBT\Modules\Host\NodeApi;
 final class HostConfigController
 {
 	/** PUT /v1/admin/hosts/{id} 修改主机 */
-	public function update(array $params, array $ctx): bool
+	public function update(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$id = (string)($params['id'] ?? '');
@@ -33,14 +35,14 @@ final class HostConfigController
 
 		$host = Db::row('SELECT * FROM MN_zj WHERE id=? limit 1', [$id]);
 		if (!is_array($host)) {
-			json_exit('修改失败');
+			return Response::fail(ErrorCode::NOT_FOUND, '修改失败');
 		}
 		// 密码密文解不开时编辑表单回填为空，而这里的空密码会同时推到宝塔节点并覆盖库内原密文，
 		// 两边一起永久失去密码；这种情况必须先恢复密钥或人工重设密码。
 		if (($pass === '' && mnbt_secret_is_unreadable((string)($host['pass'] ?? '')))
 			|| ($sqlPass === '' && mnbt_secret_is_unreadable((string)($host['sqlpass'] ?? '')))
 		) {
-			json_exit_error('该主机的密码无法解密：config.php 缺少当初的加密密钥 $mnbt_secret_key。请恢复原 config.php 或手动重新设置密码后再保存，否则会把空密码写进宝塔和数据库。');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '该主机的密码无法解密：config.php 缺少当初的加密密钥 $mnbt_secret_key。请恢复原 config.php 或手动重新设置密码后再保存，否则会把空密码写进宝塔和数据库。');
 		}
 
 		$node = Db::row('SELECT * FROM MN_bt WHERE btdh=? limit 1', [(string)($host['ssbt'] ?? '')]);
@@ -52,7 +54,7 @@ final class HostConfigController
 		$expireResult = $api->setdqsj($host['btid'] ?? 0, $datae);
 		$status = (string)($expireResult['status'] ?? '');
 		if ($status !== '1' && $status !== 'true') {
-			json_exit('修改失败');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '修改失败');
 		}
 
 		$ftpStatus = $kg === 'true' ? '1' : '0';
@@ -98,7 +100,7 @@ final class HostConfigController
 			]
 		);
 		if (!$ok) {
-			json_exit('修改失败');
+			return Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
 		}
 		if (function_exists('mnbt_do_action') && (string)($host['datae'] ?? '') !== $datae) {
 			$hostRow = Db::row('SELECT * FROM MN_zj WHERE id=? limit 1', [$id]);
@@ -108,10 +110,6 @@ final class HostConfigController
 				'new_date' => $datae,
 			]);
 		}
-		if (!headers_sent()) {
-			header('Content-Type: text/html; charset=UTF-8');
-		}
-		json_exit('修改成功');
-		return true;
+		return Response::ok(null, '修改成功');
 	}
 }

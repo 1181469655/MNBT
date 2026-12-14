@@ -291,7 +291,7 @@ async function checkConnect(row) {
   const r = await checkBaotaConnect(row.id)
   connectLoading[row.id] = false
   connectStatus[row.id] = !!r.ok
-  connectVersion[row.id] = r.ok ? (r.raw?.version || '') : ''
+  connectVersion[row.id] = r.ok ? (r.data?.version || '') : ''
   if (!r.ok) MessagePlugin.warning(r.message || '通信失败')
 }
 

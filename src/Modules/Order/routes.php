@@ -14,4 +14,4 @@ $mnbtPaymentController = new \MNBT\Modules\Order\Http\PaymentController();
 \MNBT\Http\Router::add('DELETE', '/v1/admin/orders', [$mnbtOrderController, 'destroyBatch'], ['scope' => 'admin', 'auth' => 'admin']);
 
 // 支付发起（原 user/pay.php）：输出支付插件返回的 HTML
-\MNBT\Http\Router::add('POST', '/v1/user/pay', [$mnbtPaymentController, 'store'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/pay', [$mnbtPaymentController, 'store'], ['scope' => 'user', 'auth' => 'user', 'response' => 'html']);

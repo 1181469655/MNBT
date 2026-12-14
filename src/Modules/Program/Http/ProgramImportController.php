@@ -3,19 +3,21 @@
 namespace MNBT\Modules\Program\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Program\ProgramPackage;
 
 /**
  * 一键部署程序的导入（R7：原 admin/api/cx.php 的 cxfiledru）
  *
- * 分片上传：fesw=已上传大小、zsize=总大小；未传完返回 {error:0,size}，
- * 传完解压并按包内 mnbt_file_conf.json 落库。阶段 1 保留旧响应形状。
+ * 分片上传：fesw=已上传大小、zsize=总大小；未传完时在包络 data 中返回 completed=false 与 size，
+ * 传完解压并按包内 mnbt_file_conf.json 落库。响应统一为 MNBT\Http\Response 包络。
  */
 final class ProgramImportController
 {
 	/** POST /v1/admin/programs/import 分片上传 + 解压导入 */
-	public function import(array $params, array $ctx): bool
+	public function import(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$uploaded = (int)$request->input('fesw', 0);
@@ -42,28 +44,24 @@ final class ProgramImportController
 		}
 		$size = is_file($zipPath) ? (int)filesize($zipPath) : 0;
 		if ($size > $total) {
-			$this->raw(['error' => 1, 'size' => 4, 'msg' => '抱歉，我们遇见了一个未知的错误！请重新导入！']);
-			return true;
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '抱歉，我们遇见了一个未知的错误！请重新导入！');
 		}
 		if ($size < $total) {
 			// 上传未完成，通知继续上传
-			$this->raw(['error' => 0, 'size' => $size]);
-			return true;
+			return Response::ok(['completed' => false, 'size' => $size]);
 		}
 
 		$zip = new \ZipArchive();
 		if ($zip->open($zipPath) !== true) {
 			@unlink($zipPath);
-			$this->raw(['error' => 1, 'size' => 4, 'msg' => '错误！压缩包打开失败！']);
-			return true;
+			return Response::fail(ErrorCode::UNPROCESSABLE, '错误！压缩包打开失败！');
 		}
 		// 逐条解压并校验，防止 zip-slip（../ 段或绝对路径条目写到目标目录之外）
 		$destReal = realpath($tmpPath);
 		if ($destReal === false) {
 			$zip->close();
 			@unlink($zipPath);
-			$this->raw(['error' => 1, 'size' => 4, 'msg' => '错误！解压目标目录不存在！']);
-			return true;
+			return Response::fail(ErrorCode::SERVER_ERROR, '错误！解压目标目录不存在！');
 		}
 		$count = $zip->numFiles;
 		for ($i = 0; $i < $count; $i++) {
@@ -107,8 +105,7 @@ final class ProgramImportController
 		$imported = array_values(array_diff(scandir($tmpPath) ?: [], ['.', '..']));
 		$existing = scandir(ProgramPackage::baseDir()) ?: [];
 		if (!$imported) {
-			$this->raw(['error' => 1, 'size' => 4, 'msg' => '错误！导入文件不存在！']);
-			return true;
+			return Response::fail(ErrorCode::UNPROCESSABLE, '错误！导入文件不存在！');
 		}
 
 		$done = 0;
@@ -174,19 +171,9 @@ final class ProgramImportController
 		if (is_dir($tmpPath)) {
 			deldir($tmpPath);
 		}
-		$this->raw([
-			'error' => 1,
-			'size' => 1,
-			'msg' => '导入成功<b>' . $done . '</b>个程序！导入失败<b class=\'text-danger\'>' . $failed . '</b>个程序！',
-		]);
-		return true;
-	}
-
-	private function raw(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::ok(
+			['completed' => true, 'imported' => $done, 'failed' => $failed],
+			'导入成功<b>' . $done . '</b>个程序！导入失败<b class=\'text-danger\'>' . $failed . '</b>个程序！'
+		);
 	}
 }

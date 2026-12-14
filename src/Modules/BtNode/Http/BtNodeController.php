@@ -3,19 +3,20 @@
 namespace MNBT\Modules\BtNode\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Security\CurrentUser;
 
 /**
  * 宝塔节点管理（R7：原 admin/api/bt.php 迁入模块控制器）
  *
- * 阶段 1 保留旧响应形状：列表为裸 {total, rows}，详情为 {"code":"1", ...} 字符串，
- * 其余走 json_exit。数据库错误不再回显。PHP 版本相关动作见 BtPhpController。
+ * 响应统一为 MNBT\Http\Response 包络。数据库错误不再回显。PHP 版本相关动作见 BtPhpController。
  */
 final class BtNodeController
 {
 	/** POST /v1/admin/bt-nodes 添加节点 */
-	public function store(array $params, array $ctx): bool
+	public function store(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$ip = (string)$request->input('ip', '');
@@ -31,10 +32,10 @@ final class BtNodeController
 		// 宝塔编号(btdh)是节点寻址标识：PHP 版本管理、主机(MN_zj.ssbt)关联等都按它查询，
 		// 空编号或重复编号会导致节点解析错乱，必须强制唯一
 		if ($bh === '') {
-			json_exit('宝塔编号不能为空！PHP版本管理等功能依赖编号定位宝塔');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '宝塔编号不能为空！PHP版本管理等功能依赖编号定位宝塔');
 		}
 		if (Db::row('SELECT id FROM MN_bt WHERE btdh=? LIMIT 1', [$bh])) {
-			json_exit('宝塔编号已存在，请更换一个编号');
+			return Response::fail(ErrorCode::CONFLICT, '宝塔编号已存在，请更换一个编号');
 		}
 
 		$last = Db::row('SELECT * FROM MN_bt WHERE 1 order by id desc limit 1');
@@ -55,54 +56,49 @@ final class BtNodeController
 			]
 		);
 		if (!$ok) {
-			json_exit('添加失败');
+			return Response::fail(ErrorCode::SERVER_ERROR, '添加失败');
 		}
 		// 添加成功后自动检测并设置默认 PHP 版本（非阻塞）
 		if (is_file(SYSTEM_ROOT . 'bt_php.function.php')) {
 			require_once SYSTEM_ROOT . 'bt_php.function.php';
 			mnbt_node_auto_detect_php($bh);
 		}
-		json_exit('添加成功');
-		return true;
+		return Response::ok(null, '添加成功');
 	}
 
 	/** DELETE /v1/admin/bt-nodes/{id} 删除节点及其名下主机 */
-	public function destroy(array $params, array $ctx): bool
+	public function destroy(array $params, array $ctx): Response
 	{
 		$id = (string)($params['id'] ?? '');
 		logjl($this->adminName(), '删除宝塔', '删除了ID为' . $id . '的宝塔', '删除成功', Db::instance());
 		$cert = Db::row('SELECT * FROM MN_bt WHERE id=? limit 1', [$id]);
 		$ssbt = is_array($cert) ? (string)($cert['btdh'] ?? '') : '';
 		if (!Db::execute('DELETE FROM MN_bt WHERE id=? limit 1', [$id])) {
-			json_exit('删除失败');
+			return Response::fail(ErrorCode::SERVER_ERROR, '删除失败');
 		}
 		foreach (Db::all('SELECT * FROM MN_zj WHERE ssbt=? order by id desc limit 9999', [$ssbt]) as $row) {
 			Db::execute('DELETE FROM MN_zj WHERE id=? limit 1', [(string)($row['id'] ?? '')]);
 		}
-		json_exit('删除成功');
-		return true;
+		return Response::ok(null, '删除成功');
 	}
 
 	/** GET /v1/admin/bt-nodes/{id} 详情（编辑表单回填，含解密后的接口密钥） */
-	public function show(array $params, array $ctx): bool
+	public function show(array $params, array $ctx): Response
 	{
 		$id = (string)($params['id'] ?? '');
 		$cert = Db::row('SELECT * FROM MN_bt WHERE id=? limit 1', [$id]);
 		$cert = is_array($cert) ? $cert : [];
-		// 旧接口是手拼字符串，字段与类型保持完全一致
-		$this->json([
-			'code' => '1',
+		return Response::ok([
 			'ip' => (string)($cert['btip'] ?? ''),
 			'dk' => (string)($cert['btdk'] ?? ''),
 			'my' => mnbt_secret_decrypt((string)($cert['btmy'] ?? '')),
 			'kg' => (string)($cert['qk'] ?? ''),
 			'btos' => (string)($cert['btos'] ?? ''),
 		]);
-		return true;
 	}
 
 	/** PUT /v1/admin/bt-nodes/{id} 修改节点 */
-	public function update(array $params, array $ctx): bool
+	public function update(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$id = (string)($params['id'] ?? '');
@@ -126,12 +122,14 @@ final class BtNodeController
 				$id,
 			]
 		);
-		json_exit($ok ? '修改成功' : '修改失败');
-		return true;
+		if (!$ok) {
+			return Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
+		}
+		return Response::ok(null, '修改成功');
 	}
 
 	/** GET /v1/admin/bt-nodes 节点列表（分页、排序、密钥解密） */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$sorting = strtoupper((string)$request->input('sortOrder', '')) === 'DESC' ? 'DESC' : 'ASC';
@@ -160,27 +158,24 @@ final class BtNodeController
 			$row['dymy'] = $unreadable ? '' : md5($row['ktmy'] . $row['qmk']);
 		}
 		unset($row);
-		$this->json(['total' => $total, 'rows' => $rows]);
-		return true;
+		return Response::ok(['total' => $total, 'rows' => $rows]);
 	}
 
 	/** GET /v1/admin/bt-nodes/{id}/status 连通性自检 */
-	public function status(array $params, array $ctx): bool
+	public function status(array $params, array $ctx): Response
 	{
 		$btid = (int)($params['id'] ?? 0);
 		$cert = Db::row('SELECT * FROM MN_bt WHERE id=? limit 1', [$btid]);
 		if (!is_array($cert)) {
-			$this->json(['qk' => 0, 'code' => '宝塔不存在', 'titco' => 'text-danger']);
-			return true;
+			return Response::fail(ErrorCode::NOT_FOUND, '宝塔不存在', ['titco' => 'text-danger']);
 		}
 		// 密钥解不开时请求一定会被宝塔判成"密钥校验失败"，先说清楚是本机密钥丢了，别去查白名单
 		if (mnbt_secret_is_unreadable((string)($cert['btmy'] ?? ''))) {
-			$this->json([
-				'qk' => 0,
-				'code' => '宝塔接口密钥无法解密：config.php 里缺少（或已换掉）当初的加密密钥 $mnbt_secret_key。请从备份恢复原 config.php，或在宝塔列表重新录入该节点的接口密钥；这与宝塔 API 白名单无关。',
-				'titco' => 'text-danger',
-			]);
-			return true;
+			return Response::fail(
+				ErrorCode::BUSINESS_REJECTED,
+				'宝塔接口密钥无法解密：config.php 里缺少（或已换掉）当初的加密密钥 $mnbt_secret_key。请从备份恢复原 config.php，或在宝塔列表重新录入该节点的接口密钥；这与宝塔 API 白名单无关。',
+				['titco' => 'text-danger']
+			);
 		}
 
 		require_once SYSTEM_ROOT . 'bt_api.php';
@@ -192,8 +187,7 @@ final class BtNodeController
 			$result = $api->btapi_version();
 			if (is_array($result) && isset($result['status']) && ($result['status'] === false || $result['status'] === 0 || $result['status'] === '0')) {
 				$msg = (string)($result['msg'] ?? '面板返回错误');
-				$this->json(['qk' => 0, 'code' => '拉取宝塔版本失败：' . $msg . '。' . $ipHint, 'titco' => 'text-danger']);
-				return true;
+				return Response::fail(ErrorCode::UPSTREAM_ERROR, '拉取宝塔版本失败：' . $msg . '。' . $ipHint, ['titco' => 'text-danger']);
 			}
 			if (is_array($result)) {
 				$version = '';
@@ -203,34 +197,22 @@ final class BtNodeController
 						break;
 					}
 				}
-				$this->json([
-					'qk' => 1,
-					'code' => '通信正常' . ($version !== '' ? '，宝塔版本 ' . $version : ''),
-					'version' => $version,
-					'titco' => 'text-success',
-				]);
-				return true;
+				return Response::ok(
+					['version' => $version, 'titco' => 'text-success'],
+					'通信正常' . ($version !== '' ? '，宝塔版本 ' . $version : '')
+				);
 			}
 			// 非数组响应：多为宝塔返回了非 JSON 内容（如安全入口拦截页）
 			$raw = is_string($result) ? $result : (string)json_encode($result, JSON_UNESCAPED_UNICODE);
 			$detail = ($raw !== '' && $raw !== 'null') ? '：' . mb_substr($raw, 0, 120) : '';
-			$this->json(['qk' => 0, 'code' => '无法拉取宝塔版本' . $detail . '。' . $ipHint, 'titco' => 'text-danger']);
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '无法拉取宝塔版本' . $detail . '。' . $ipHint, ['titco' => 'text-danger']);
 		} catch (\Throwable $e) {
-			$this->json(['qk' => 0, 'code' => '连接失败：' . $e->getMessage() . '。' . $ipHint, 'titco' => 'text-danger']);
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '连接失败：' . $e->getMessage() . '。' . $ipHint, ['titco' => 'text-danger']);
 		}
-		return true;
 	}
 
 	private function adminName(): string
 	{
 		return CurrentUser::username() ?? '';
-	}
-
-	private function json(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 	}
 }

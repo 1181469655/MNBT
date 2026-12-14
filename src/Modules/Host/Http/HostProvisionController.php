@@ -3,19 +3,21 @@
 namespace MNBT\Modules\Host\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Host\NodeApi;
 
 /**
  * 开通主机（R7：原 admin/api/zj.php 的 addzj）
  *
  * 先在宝塔节点建站，成功后再落本地记录；本地插入失败时回滚删除宝塔站点，
- * 避免留下无主站点。响应保持旧形状 json_exit。
+ * 避免留下无主站点。响应统一为 MNBT\Http\Response 包络。
  */
 final class HostProvisionController
 {
 	/** POST /v1/admin/hosts 开通主机 */
-	public function store(array $params, array $ctx): bool
+	public function store(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$conf = $GLOBALS['conf'] ?? [];
@@ -37,7 +39,7 @@ final class HostProvisionController
 
 		$node = Db::row('SELECT * FROM MN_bt WHERE btdh=? limit 1', [$btdh]);
 		if (!is_array($node)) {
-			json_exit('错误！宝塔节点不存在！');
+			return Response::fail(ErrorCode::NOT_FOUND, '错误！宝塔节点不存在！');
 		}
 		$api = NodeApi::fromRow($node);
 
@@ -66,16 +68,16 @@ final class HostProvisionController
 			}
 		}
 		if ($phpVersion === '' || $phpVersion === '00') {
-			json_exit('错误！无法获取该节点的 PHP 版本，请先在宝塔面板安装 PHP 或在节点管理中设置默认 PHP 版本');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '错误！无法获取该节点的 PHP 版本，请先在宝塔面板安装 PHP 或在节点管理中设置默认 PHP 版本');
 		}
 
 		// 目录设置
 		$mrwww = ((string)($node['btos'] ?? '') === '1' ? (string)($conf['hxi'] ?? '') : (string)($conf['hxo'] ?? '')) . '/' . $btserw;
 		if (mb_strlen($hostUser) < 6 || mb_strlen($pass) < 6) {
-			json_exit('错误！账号和密码位数均不能小于6位！');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '错误！账号和密码位数均不能小于6位！');
 		}
 		if (Db::row('SELECT id FROM MN_zj WHERE user=? limit 1', [$hostUser])) {
-			json_exit('错误！该账号已存在！请更换账号！');
+			return Response::fail(ErrorCode::CONFLICT, '错误！该账号已存在！请更换账号！');
 		}
 
 		// 开通网站；BT 面板的数据库/FTP 重复由 webkt 接口自行处理并返回错误
@@ -83,14 +85,14 @@ final class HostProvisionController
 		$siteId = $result['siteId'] ?? 0;
 		if (empty($result['siteStatus'])) {
 			mnbt_log($hostUser, '添加主机', '添加' . $hostUser . '宝塔创建失败', '添加失败：' . (string)($result['msg'] ?? '未知错误'), Db::instance());
-			json_exit('网站创建失败！' . (string)($result['msg'] ?? ''));
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '网站创建失败！' . (string)($result['msg'] ?? ''));
 		}
 
 		$expireResult = $api->setdqsj($siteId, $datae);
 		$status = (string)($expireResult['status'] ?? '');
 		if ($status !== '1' && $status !== 'true') {
 			mnbt_log($hostUser, '添加主机', '添加' . $hostUser . '到期设置失败', '添加失败', Db::instance());
-			json_exit('添加失败');
+			return Response::fail(ErrorCode::UPSTREAM_ERROR, '添加失败');
 		}
 
 		// 按账号精确获取 FTP/数据库 ID（原为全表拉取，主机数多时会显著变慢）
@@ -118,14 +120,13 @@ final class HostProvisionController
 			// 宝塔站点已开通但本地数据库写入失败：回滚删除宝塔站点，避免留下无主站点
 			$api->delsite($siteId, $btserw);
 			mnbt_log($hostUser, '添加主机', '添加ID' . $id . '数据库失败', '添加失败', Db::instance());
-			json_exit('添加失败');
+			return Response::fail(ErrorCode::SERVER_ERROR, '添加失败');
 		}
 
 		$hostRow = Db::row('SELECT * FROM MN_zj WHERE id=? limit 1', [$id]);
 		if (function_exists('mnbt_do_action')) {
 			mnbt_do_action('host.created', is_array($hostRow) ? $hostRow : ['id' => $id, 'user' => $hostUser, 'ssbt' => $btdh, 'btid' => $siteId, 'sqldz' => $btserw], ['source' => 'admin']);
 		}
-		json_exit('添加成功');
-		return true;
+		return Response::ok(null, '添加成功');
 	}
 }

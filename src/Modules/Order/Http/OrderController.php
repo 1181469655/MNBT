@@ -3,19 +3,20 @@
 namespace MNBT\Modules\Order\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Security\CurrentUser;
 
 /**
  * 订单管理（R7：原 admin/api/dd.php 迁入模块控制器）
  *
- * 阶段 1 保留旧响应形状：列表返回裸 {total, rows}，删除走 json_exit；
- * 统一包络在阶段 2 切换。鉴权与 CSRF 由路由层统一处理。
+ * 响应统一为 MNBT\Http\Response 包络；鉴权与 CSRF 由路由层统一处理。
  */
 final class OrderController
 {
 	/** GET /v1/admin/orders 订单列表（分页、排序） */
-	public function index(array $params, array $ctx): bool
+	public function index(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$sorting = strtoupper((string)$request->input('sortOrder', '')) === 'DESC' ? 'DESC' : 'ASC';
@@ -38,24 +39,25 @@ final class OrderController
 		}
 		unset($row);
 
-		$this->json(['total' => $total, 'rows' => $rows]);
-		return true;
+		return Response::ok(['total' => $total, 'rows' => $rows]);
 	}
 
 	/** DELETE /v1/admin/orders/{id} 删除单条 */
-	public function destroy(array $params, array $ctx): bool
+	public function destroy(array $params, array $ctx): Response
 	{
 		$id = (string)($params['id'] ?? '');
 		if ($id === '') {
-			json_exit('删除失败');
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '删除失败');
 		}
 		logjl(CurrentUser::username() ?? '', '删除订单', '删除了ID为' . $id . '的订单', '删除成功', Db::instance());
-		json_exit(Db::execute('DELETE FROM MN_dd WHERE id=? limit 1', [$id]) ? '删除成功' : '删除失败');
-		return true;
+		if (!Db::execute('DELETE FROM MN_dd WHERE id=? limit 1', [$id])) {
+			return Response::fail(ErrorCode::SERVER_ERROR, '删除失败');
+		}
+		return Response::ok(null, '删除成功');
 	}
 
 	/** DELETE /v1/admin/orders?idsz[]=1&idsz[]=2 批量删除 */
-	public function destroyBatch(array $params, array $ctx): bool
+	public function destroyBatch(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$ids = $request->input('idsz', []);
@@ -77,8 +79,7 @@ final class OrderController
 				$failed++;
 			}
 		}
-		json_exit($deleted, ['codr' => $failed]);
-		return true;
+		return Response::ok(['deleted' => $deleted, 'codr' => $failed]);
 	}
 
 	/** 支付商品名：一键部署显示模板名，其余为域名购置 */
@@ -91,13 +92,5 @@ final class OrderController
 		$gmid = is_array($cs) ? (int)($cs['gmid'] ?? 0) : 0;
 		$bs = Db::row('SELECT name FROM MN_bs WHERE id=? limit 1', [$gmid]);
 		return '一键部署-' . (is_array($bs) ? (string)($bs['name'] ?? '') : '');
-	}
-
-	private function json(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
 	}
 }

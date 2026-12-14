@@ -3,13 +3,15 @@
 namespace MNBT\Modules\Program\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Modules\Program\ProgramPackage;
 
 /**
  * 一键部署程序包的上传与导出（R7：原 admin/api/cx.php 的 cxtj / cxdc）
  *
- * 阶段 1 保留旧响应形状：{code:100|200|1,msg}，前端按原有字段解析。
+ * 响应统一为 MNBT\Http\Response 包络。
  */
 final class ProgramPackageController
 {
@@ -17,7 +19,7 @@ final class ProgramPackageController
 	private const ALLOWED_EXT = ['zip', '7z', 'rar', 'gzip', 'jar'];
 
 	/** POST /v1/admin/programs 新增程序（multipart：filecx 源码包 + imgfile[] 截图） */
-	public function store(array $params, array $ctx): bool
+	public function store(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$name = trim((string)$request->input('cxname', ''));
@@ -33,14 +35,12 @@ final class ProgramPackageController
 		if ($name === '' || $intro === '' || $price === '' || $webSpace === '' || $sqlSpace === ''
 			|| !is_array($file) || (string)($file['name'] ?? '') === ''
 		) {
-			$this->raw(['code' => 100, 'msg' => '禁止留空']);
-			return true;
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '禁止留空');
 		}
 
 		$ext = strtolower((string)substr((string)strrchr((string)$file['name'], '.'), 1));
 		if (!in_array($ext, self::ALLOWED_EXT, true)) {
-			$this->raw(['code' => 100, 'msg' => '源码类型错误：目前仅支持zip,7z,rar,gzip,jar类型的压缩包']);
-			return true;
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '源码类型错误：目前仅支持zip,7z,rar,gzip,jar类型的压缩包');
 		}
 		if (!is_dir(ProgramPackage::baseDir())) {
 			@mkdir(ProgramPackage::baseDir());
@@ -57,8 +57,7 @@ final class ProgramPackageController
 			}
 		}
 		if ($dirName === '') {
-			$this->raw(['code' => 100, 'msg' => '添加失败：无法分配程序目录']);
-			return true;
+			return Response::fail(ErrorCode::SERVER_ERROR, '添加失败：无法分配程序目录');
 		}
 
 		$packageDir = ProgramPackage::baseDir() . $dirName;
@@ -98,8 +97,7 @@ final class ProgramPackageController
 			// 键名将直接作为文件名写盘，按仓库既有标识符白名单校验
 			// 用 \z 而非 $，避免结尾换行符绕过（如 "abc\n"）
 			if (!preg_match('/^[a-zA-Z0-9_\-]+\z/', (string)$key)) {
-				$this->raw(['code' => 100, 'msg' => '配置项标识名非法：仅允许字母、数字、下划线与短横线']);
-				return true;
+				return Response::fail(ErrorCode::VALIDATION_FAILED, '配置项标识名非法：仅允许字母、数字、下划线与短横线');
 			}
 			if (!is_dir($configDir)) {
 				@mkdir($configDir);
@@ -130,14 +128,14 @@ final class ProgramPackageController
 				$onSale,
 			]
 		);
-		$this->raw($ok
-			? ['code' => 200, 'msg' => '添加成功！']
-			: ['code' => 100, 'msg' => '添加失败']);
-		return true;
+		if (!$ok) {
+			return Response::fail(ErrorCode::SERVER_ERROR, '添加失败');
+		}
+		return Response::ok(null, '添加成功！');
 	}
 
 	/** POST /v1/admin/programs/export 打包导出选中程序（id 支持逗号串或数组） */
-	public function export(array $params, array $ctx): bool
+	public function export(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$ids = $request->input('id', []);
@@ -164,8 +162,7 @@ final class ProgramPackageController
 			}
 			$row = Db::row('SELECT * FROM MN_bs WHERE id=? limit 1', [$id]);
 			if (!is_array($row)) {
-				$this->raw(['code' => '错误！程序不存在！']);
-				return true;
+				return Response::fail(ErrorCode::NOT_FOUND, '错误！程序不存在！');
 			}
 			$config = json_encode(['vs' => $version, 'config' => $row], 256);
 			$dirName = ProgramPackage::dirName((string)($row['cxwz'] ?? ''));
@@ -176,18 +173,9 @@ final class ProgramPackageController
 				$failed++;
 			}
 		}
-		$this->raw([
-			'code' => 1,
-			'msg' => '打包成功<b>' . $done . '</b>个程序，打包失败<b class=\'text-danger\'>' . $failed . '</b>个程序',
-		]);
-		return true;
-	}
-
-	private function raw(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::ok(
+			['done' => $done, 'failed' => $failed],
+			'打包成功<b>' . $done . '</b>个程序，打包失败<b class=\'text-danger\'>' . $failed . '</b>个程序'
+		);
 	}
 }
