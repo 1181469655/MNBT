@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='phpxg') {
 	$php=daddslashes($_POST['php'] ?? '');
 	include("../class.php");

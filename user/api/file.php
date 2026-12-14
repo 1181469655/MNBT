@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 /**
  * 在线文件管理模块（V1.86 重构版）
  *

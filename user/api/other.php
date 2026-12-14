@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn == "fdlkg")
 {
     include("../class.php");

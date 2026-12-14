@@ -131,23 +131,91 @@ function monitor_content_match($body, $rule, $value) {
     return true;
 }
 
-function monitor_check_url($task) {
-    $url = $task['url'];
-    if (!monitor_is_safe_url($url)) {
-        return ['ok'=>false,'code'=>0,'time'=>0,'error'=>'URL不安全或不允许访问内网地址','body'=>''];
+/**
+ * 把 Location 头解析成绝对 URL（支持 //host、/path、相对路径）。
+ * 解析失败返回空串，由调用方当作"跳转地址无效"处理。
+ */
+/**
+ * 归一化 URL 路径里的点段（. / ..），与浏览器和 curl 实际请求的路径保持一致。
+ * 不归一化会让 "http://a/x/../z" 这类跳转在日志/规则匹配里显示成怪路径，
+ * 也让 monitor_is_safe_url 之后的判断拿到与真实请求不同的字符串。
+ */
+function monitor_norm_path($path) {
+    $path = str_replace('\\', '/', (string)$path);
+    if ($path === '') return '/';
+    $trail = (substr($path, -1) === '/');
+    $out = [];
+    foreach (explode('/', $path) as $seg) {
+        if ($seg === '' || $seg === '.') continue;
+        if ($seg === '..') { array_pop($out); continue; }
+        $out[] = $seg;
     }
-    $start = microtime(true);
+    $s = '/' . implode('/', $out);
+    if ($trail && $s !== '/') $s .= '/';
+    return $s;
+}
+
+function monitor_resolve_url($base, $loc) {
+    $loc = trim((string)$loc);
+    if ($loc === '') return '';
+    if (preg_match('#^[a-zA-Z][a-zA-Z0-9+.\-]*://#', $loc)) return $loc;
+    $p = parse_url((string)$base);
+    if (!is_array($p) || empty($p['scheme']) || empty($p['host'])) return '';
+    $origin = $p['scheme'] . '://' . $p['host'] . (isset($p['port']) ? ':' . $p['port'] : '');
+    if (substr($loc, 0, 2) === '//') return $p['scheme'] . ':' . $loc;
+
+    // 先剥离 location 自带的 fragment / query，避免把它们当成路径的一部分
+    $frag = '';
+    $hp = strpos($loc, '#');
+    if ($hp !== false) { $frag = substr($loc, $hp); $loc = substr($loc, 0, $hp); }
+    $query = '';
+    $qp = strpos($loc, '?');
+    if ($qp !== false) { $query = substr($loc, $qp); $loc = substr($loc, 0, $qp); }
+
+    $basePath = isset($p['path']) ? (string)$p['path'] : '/';
+    if ($basePath === '') $basePath = '/';
+
+    if ($loc === '') {
+        // 只有 query（如 "?page=2"）或只有 fragment：路径完全沿用 base
+        if ($query === '' && isset($p['query']) && $p['query'] !== '') $query = '?' . $p['query'];
+        return $origin . $basePath . $query . $frag;
+    }
+
+    if ($loc[0] === '/') {
+        $path = $loc;
+    } else {
+        $pos = strrpos($basePath, '/');
+        $dir = ($pos === false) ? '/' : substr($basePath, 0, $pos + 1);
+        if ($dir === '') $dir = '/';
+        $path = $dir . $loc;
+    }
+    return $origin . monitor_norm_path($path) . $query . $frag;
+}
+
+/**
+ * 单次请求（不跟随跳转）。返回 [body, error, http_code, headers]。
+ * 跳转必须由 monitor_check_url 逐跳校验后再跟随——curl 自带的 FOLLOWLOCATION
+ * 只校验首个 URL，302 到 127.0.0.1 / 169.254.169.254 时会直接放行，构成 SSRF 绕过。
+ */
+function monitor_http_fetch_once($url, $method, $timeout) {
+    $headers = [];
     $ch = curl_init($url);
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    curl_setopt($ch, CURLOPT_MAXREDIRS, 3);
-    // 跟随跳转只允许 http/https，防止 302 指向 file:// gopher:// 等协议打到本地资源
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
+    // 只允许 http/https，防止跳转/重定向把请求引到 file:// gopher:// 等本地协议
     curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
-    curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
-    curl_setopt($ch, CURLOPT_TIMEOUT, max(1, min(30, (int)$task['timeout_seconds'])));
+    curl_setopt($ch, CURLOPT_TIMEOUT, max(1, (int)$timeout));
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, max(1, min(10, (int)$timeout)));
     curl_setopt($ch, CURLOPT_USERAGENT, 'MNBT-Monitor/1.0');
     curl_setopt($ch, CURLOPT_HEADER, false);
-    $method = monitor_normalize_method($task['method'] ?? 'GET');
+    curl_setopt($ch, CURLOPT_HEADERFUNCTION, function ($ch2, $line) use (&$headers) {
+        $p = strpos($line, ':');
+        if ($p !== false) {
+            $k = strtolower(trim(substr($line, 0, $p)));
+            if ($k !== '') $headers[$k] = trim(substr($line, $p + 1));
+        }
+        return strlen($line);
+    });
     if ($method === 'HEAD') {
         curl_setopt($ch, CURLOPT_NOBODY, true);
     } elseif ($method === 'POST') {
@@ -157,8 +225,53 @@ function monitor_check_url($task) {
     $err = curl_error($ch);
     $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
     curl_close($ch);
+    return [$body, $err, $code, $headers];
+}
+
+function monitor_check_url($task) {
+    $url = (string)($task['url'] ?? '');
+    $method = monitor_normalize_method($task['method'] ?? 'GET');
+    $timeout = max(1, min(30, (int)($task['timeout_seconds'] ?? 10)));
+    $deadline = microtime(true) + $timeout;
+    $start = microtime(true);
+
+    $body = '';
+    $err = '';
+    $code = 0;
+    $hops = 0;
+    $cur = $url;
+
+    while (true) {
+        // 每一跳都重新校验，跳转目标指向内网/回环时立即中止
+        if (!monitor_is_safe_url($cur)) {
+            $err = ($hops === 0) ? 'URL不安全或不允许访问内网地址' : '跳转目标不安全，已阻止访问内网地址';
+            $body = '';
+            $code = 0;
+            break;
+        }
+        $remain = (int)ceil($deadline - microtime(true));
+        if ($remain < 1) { $err = '请求超时'; break; }
+
+        list($b, $e, $c, $h) = monitor_http_fetch_once($cur, $method, $remain);
+        $body = ($b === false) ? '' : (string)$b;
+        $err = (string)$e;
+        $code = (int)$c;
+        if ($err !== '') break;
+
+        if (in_array($code, [301, 302, 303, 307, 308], true) && !empty($h['location'])) {
+            if ($hops >= 3) { $err = '跳转次数过多'; break; }
+            $next = monitor_resolve_url($cur, $h['location']);
+            if ($next === '') { $err = '跳转地址无效'; break; }
+            // 与浏览器一致：303，或 301/302 且原为 POST 时，跳转后退化为 GET
+            if ($code === 303 || ($method === 'POST' && ($code === 301 || $code === 302))) $method = 'GET';
+            $cur = $next;
+            $hops++;
+            continue;
+        }
+        break;
+    }
+
     $time = (int)round((microtime(true) - $start) * 1000);
-    if ($body === false) $body = '';
     $body = substr((string)$body, 0, 262144);
     $ok = $err === '' && monitor_status_match($code, $task['status_rule'], $task['status_value']) && monitor_content_match($body, $task['content_rule'], $task['content_value']);
     if ($err === '' && !$ok) $err = '规则不匹配';

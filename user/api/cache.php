@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if(in_array($egn, ['cacheadd','addcache','cacheedit','editcache','cacheupdate','setcache','cache'], true)) {
 	$suffix = trim($_POST['suffix'] ?? ($_POST['ext'] ?? ''));
 	$time_out = trim($_POST['time_out'] ?? ($_POST['time'] ?? '30d'));

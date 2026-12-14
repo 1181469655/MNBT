@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='zjsc') {
 	//删除主机
 	$id=$_POST['id'];

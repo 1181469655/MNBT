@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 /**
  * 系统更新设置（GitHub Release）
  * setting.php 归外部 API 兼容改造占用，更新相关的配置单独走这个文件

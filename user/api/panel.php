@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 /**
  * SPA 面板数据接口（JSON 列表与初始化）
  * 仅在 $egn 匹配时执行

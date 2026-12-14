@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='yjbs') {
 	//一键部署
 	$id=daddslashes($_POST['id'] ?? 0);

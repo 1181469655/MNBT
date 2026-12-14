@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='ddsc') {
 	$id=$_POST['id'];
 	logjl($user,'删除订单','删除了ID为'.$id.'的订单','删除成功',$DB);

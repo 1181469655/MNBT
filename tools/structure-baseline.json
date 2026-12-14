@@ -35,7 +35,6 @@
             "user/set.php",
             "user/sqlgl.php",
             "user/sy.php",
-            "user/test.php",
             "user/webgl.php"
         ],
         "physical_api_files": [
@@ -430,7 +429,6 @@
         "user/site_stats.php",
         "user/sqlgl.php",
         "user/sy.php",
-        "user/test.php",
         "user/webgl.php",
         "xx.php"
     ]

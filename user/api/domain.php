@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 // urllist/erurl/tjurl/scurl/seturl 已迁移至 domain_shop 插件（user/api/bind.php）
 // 由 mnbt_plugin_dispatch_ajax 优先分发，本文件仅保留 hqzmlls 与 listurl
 if($egn=='hqzmlls') {

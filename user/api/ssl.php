@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='sqssl') {
 	//申请/续签/SSL证书
 	$urllist=$_POST['list'] ?? [];

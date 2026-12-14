@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='addbt') {
 	$ip=daddslashes($_POST['ip']);
 	$dk=daddslashes($_POST['dk']);

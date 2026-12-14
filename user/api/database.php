@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 require_once __DIR__ . '/../../MPHX/database_backup.function.php';
 
 if($egn == "databasedel")
@@ -127,13 +129,21 @@ if($egn == "Delalldatabase")
 	else
 	{
 	    $data = mysqli_query($conn,"SHOW TABLES");
-	    while($row = mysqli_fetch_array($data))
-	    {
-	        $table = $row[0];
-	        mysqli_query($conn,"DROP TABLE IF EXISTS $table");
+	    // 表名来自 SHOW TABLES 结果，但 MySQL 表名可以包含反引号/空格等字符，
+	    // 直接拼进 SQL 会把语句拼坏。统一加反引号并转义内部反引号。
+	    $tables = [];
+	    if($data instanceof mysqli_result){
+	        while($row = mysqli_fetch_array($data))
+	        {
+	            $tables[] = (string)$row[0];
+	        }
 	    }
+	    foreach($tables as $table){
+	        $safe = '`' . str_replace('`', '``', $table) . '`';
+	        mysqli_query($conn,"DROP TABLE IF EXISTS ".$safe);
+	    }
+	    // 先记日志再输出：json_exit 会 exit，原来写在后面的 logjl 永远不会执行
+	    logjl($yhc['user'],'清空数据库','清空了所有数据库表（共 '.count($tables).' 张）','清空成功',$DB);
 	    json_exit('删除成功');
 	}
-	logjl($yhc['user'],'清空数据库','清空了所有数据库表','清空成功',$DB);
-	return;
 }

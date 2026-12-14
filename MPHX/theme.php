@@ -304,11 +304,16 @@ function mnbt_theme_include($view, array $vars = [], $scope = 'user')
 	}
 
 	// 加载原 partial
+	// $vars 若恰好带 path / bufferLevel 等同名键，EXTR_OVERWRITE 会覆盖本作用域的局部变量，
+	// 让下面的 include 指向非预期文件、或打乱输出缓冲层级。先快照，extract 后再还原。
+	$mnbt_tpl_path  = $path;
+	$mnbt_tpl_level = ob_get_level();
 	extract($GLOBALS, EXTR_SKIP);
 	if ($vars) {
 		extract($vars, EXTR_OVERWRITE);
 	}
-	$bufferLevel = ob_get_level();
+	$path = $mnbt_tpl_path;
+	$bufferLevel = $mnbt_tpl_level;
 	ob_start('mnbt_csrf_inject_html');
 	try {
 		include $path;
@@ -381,11 +386,16 @@ function mnbt_render($view, array $vars = [], $exit = true, $scope = 'user')
 	}
 
 	// 加载原主题文件
+	// $vars 若恰好带 path / bufferLevel 等同名键，EXTR_OVERWRITE 会覆盖本作用域的局部变量，
+	// 让下面的 include 指向非预期文件、或打乱输出缓冲层级。先快照，extract 后再还原。
+	$mnbt_tpl_path  = $path;
+	$mnbt_tpl_level = ob_get_level();
 	extract($GLOBALS, EXTR_SKIP);
 	if ($vars) {
 		extract($vars, EXTR_OVERWRITE);
 	}
-	$bufferLevel = ob_get_level();
+	$path = $mnbt_tpl_path;
+	$bufferLevel = $mnbt_tpl_level;
 	ob_start('mnbt_csrf_inject_html');
 	try {
 		include $path;

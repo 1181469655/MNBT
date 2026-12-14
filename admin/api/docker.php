@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 /**
  * Docker 管理 AJAX 模块（admin/ajax.php 分发）
  * 指令前缀：docker_*

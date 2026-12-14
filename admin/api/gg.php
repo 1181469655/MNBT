@@ -1,9 +1,17 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='gglist') {
 	include("../cf_up.php");
 	$result = send_post($mn_conf['aet'].'://'.$mn_conf['url'].':'.$mn_conf['port'].'/'.$mn_conf['install_wj'].'/guanggao.php',[]);
 	if($result===false) $result='';
-	exit($result);
+	// 安全加固：远端返回内容不能原样 exit 到后台页面。上游被投毒/被中间人篡改时，
+	// 原样输出等于在后台上下文执行任意 HTML/JS（可窃取后台会话）。
+	// 这里强制按 JSON 解析，只回吐结构合法的 JSON；不合法一律回空数组。
+	if (!headers_sent()) @header('Content-Type: application/json; charset=UTF-8');
+	$decoded = json_decode((string)$result, true);
+	if (!is_array($decoded)) $decoded = [];
+	exit(json_encode($decoded, JSON_UNESCAPED_UNICODE));
 }
 if($egn=='update') {
 	// 更新包体积大、解压慢，先放宽执行时间；用户中途关页面也要把流程走完

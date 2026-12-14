@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if ($egn == 'site_stats') {
     $site = $yhc['sqldz'];
     if (empty($site)) {

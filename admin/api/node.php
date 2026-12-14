@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 $mnbt_admin_node_actions = [
     'listnode',
     'addnode',

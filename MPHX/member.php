@@ -8,10 +8,14 @@ $clientip=$_SERVER['REMOTE_ADDR'];
 if(isset($_COOKIE["admin_token"]))
 {
 	$token=authcode(daddslashes($_COOKIE['admin_token']), 'DECODE', SYS_KEY);
-	list($user, $sid) = explode("\t", $token);
+	$td_parts = explode("\t", is_string($token) ? $token : '');
+	$sid = isset($td_parts[1]) ? (string)$td_parts[1] : '';
 	$session=md5($conf['user'].$conf['pwd'].$password_hash);
-	if($session==$sid) {
+	// 恒定时间比较：== 在 0e 开头的 md5 之间会判等，且空 sid 可能被弱类型绕过
+	if($sid !== '' && hash_equals($session, $sid)) {
 		$islogin=1;
+		// 后台 AJAX 的 logjl($user, ...) 依赖 $user，账号取自配置而不是 cookie 里的原始值
+		$user = (string)$conf['user'];
 	}
 }
 
@@ -33,7 +37,8 @@ if($conf['kzmbqk']=='false'){sysmsg('控制面板已经被关闭详细请联系�
 	$sid = $td_token_parts[1] ?? '';
 	$yhc = $DB->get_row_prepare("SELECT * FROM MN_zj WHERE user=? limit 1", [$user]);
 	$session=is_array($yhc) ? md5($yhc['user'].mnbt_secret_decrypt($yhc['pass']).$password_hash) : '';
-	if(is_array($yhc) && $session==$sid) {
+	// 恒定时间比较 + 非空 sid：空 token 时 $sid 为空串，弱比较会放过
+	if(is_array($yhc) && $sid !== '' && hash_equals($session, (string)$sid)) {
 		$islogins=1;
 		$yhid=$yhc['id'];
 		$zjid=$yhc['btid'];

@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if ($egn == 'plugin_list') {
 	mnbt_plugin_require_admin();
 	$list = mnbt_plugin_list();

@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='cxtj') {
 	//一键部署添加
 	$cxname=daddslashes($_POST['cxname']);

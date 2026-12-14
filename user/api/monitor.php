@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 $monitor_actions = ['monitor_save','monitor_del','monitor_toggle','notice_read'];
 if(!in_array($egn, $monitor_actions, true)) return;
 include_once("../MPHX/monitor.function.php");

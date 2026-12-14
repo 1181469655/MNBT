@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 /**
  * 保存控制面板页上传的三张 Logo：只收 PNG/JPG，超大文件或伪造图片一律拒绝。
  * 先全部校验再落盘，避免出现「前一张已覆盖、后一张报错」的半更新状态。

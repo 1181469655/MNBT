@@ -1,4 +1,6 @@
 <?php
+if (!defined('IN_CRONLITE')) exit('Access Denied');
+
 if($egn=='login') {
 	if(isset($_POST['user']) && isset($_POST['pass'])) {
 		$user=trim((string)($_POST['user'] ?? ''));
@@ -23,7 +25,7 @@ if($egn=='login') {
 				json_exit_error($captchaRs);
 			}
 		}
-		if($user==$conf['user'] && mnbt_admin_password_verify($pass, $conf['pwd'])) {
+		if(hash_equals((string)$conf['user'], (string)$user) && mnbt_admin_password_verify($pass, $conf['pwd'])) {
 			mnbt_throttle_clear('login_admin', $ip);
 			// 明文历史密码在首次登录成功后升级为 bcrypt 哈希；会话令牌按存储值换算，旧登录态失效一次
 			if (!mnbt_admin_password_is_hash($conf['pwd'])) {
