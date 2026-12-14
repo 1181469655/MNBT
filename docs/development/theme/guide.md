@@ -96,12 +96,12 @@ templates/my_theme/user/login.php
 
 ```php
 <?php
-// user/sy.php
+// user/index.php
 include("../MPHX/common.php");
 $title = 'MN宝塔主机首页目录';
 mnbt_user_require_login();
 // 此处可准备 $data 等变量(会进入 $GLOBALS,视图可直接使用)
-mnbt_render('sy');
+mnbt_render('index');
 ```
 
 ### 4.2 管理端控制器示例
@@ -141,7 +141,7 @@ mnbt_admin_render('set');
 | `$siteid` | 双端 | 配置站点 ID(通常 1) |
 | `$mn_conf` | 双端 | 内部运行配置(含 `xf` 修复标记) |
 
-部分页面控制器还会准备专用变量,例如 `monitor.php` 的 `$tasks`、`$task_count`,`monitor_log.php` / `notice.php` 的 `$logs`、`$page`、`$total`,`sqlgl.php` 的 `$bf_data`、`$hxd`。
+部分页面控制器还会准备专用变量,例如 `monitor.php` 的 `$tasks`、`$task_count`,`monitor_log.php` / `notice.php` 的 `$logs`、`$page`、`$total`。
 
 ## 5. 静态资源隔离
 

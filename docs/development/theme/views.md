@@ -13,15 +13,11 @@ description: 主题开发必选/可选视图清单:用户端、管理端、Docke
 |----------|------|------|
 | `head.php` | 公共 `<head>` + 公共 CSS/JS | 改整体风格必改 |
 | `login.php` | 登录页 | 强烈建议覆盖 |
-| `index.php` | 框架壳(侧栏 + 多标签 iframe) | 强烈建议覆盖 |
-| `sy.php` | 仪表盘 | 建议 |
-| `set.php` | 站点设置(PHP/SSL/Gzip 等) | 建议 |
+| `index.php` | SPA 规范入口(侧栏 + hash 路由承载仪表盘/设置/备份/部署等) | 强烈建议覆盖 |
 | `site_stats.php` | 站点统计 | 可选 |
 | `monitor.php` | 监控任务 | 可选 |
 | `monitor_log.php` | 监控日志 | 可选 |
 | `notice.php` | 通知日志 | 可选 |
-| `webgl.php` | 一键部署 | 可选 |
-| `sqlgl.php` | 数据库备份 | 可选 |
 | `ftp.php` | 在线文件管理 | 复杂,可不覆盖 |
 
 ## 3.2 管理端 `templates/{theme}/admin/`

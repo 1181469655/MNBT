@@ -100,15 +100,12 @@ templates/tdesign/
 │   ├── head.php               # 插件页 iframe 壳
 │   ├── assets/                # head 壳所需 CSS(user-common 等)
 │   ├── login.php              # 登录页入口
-│   ├── index.php / sy.php     # 首页入口
+│   ├── index.php              # 首页/SPA 规范入口(hash 路由承载设置/备份/部署等)
 │   ├── ftp.php                # 在线文件管理入口
-│   ├── set.php                # 设置类页面(set.php?gn=xxx → SPA 路由)
 │   ├── site_stats.php         # 站点统计
-│   ├── sqlgl.php              # SQL 备份
 │   ├── monitor.php            # 监控任务
 │   ├── monitor_log.php        # 监控日志
-│   ├── notice.php             # 公告
-│   └── webgl.php              # 一键部署
+│   └── notice.php             # 公告
 │
 ├── docker/                    # Docker 控制台 PHP 入口(7 视图 + _spa_boot.php)
 │   └── assets/captcha-images/ # 滑块验证码图集

@@ -10,15 +10,7 @@
             "templates/tdesign/admin/list.php",
             "templates/tdesign/admin/set.php",
             "templates/tdesign/admin/sy.php",
-            "templates/tdesign/user/set.php",
-            "templates/tdesign/user/sqlgl.php",
-            "templates/tdesign/user/sy.php",
-            "templates/tdesign/user/webgl.php",
-            "user/fn.php",
-            "user/set.php",
-            "user/sqlgl.php",
-            "user/sy.php",
-            "user/webgl.php"
+            "user/fn.php"
         ],
         "physical_api_files": [
             "api/api.class.php",
@@ -55,7 +47,7 @@
         "legacy_files": [],
         "global_count": 336,
         "daddslashes_count": 25,
-        "gn_action_count": 24,
+        "gn_action_count": 23,
         "concat_sql_count": 36,
         "view_violations": [],
         "installer_db_refs": 509,
@@ -418,11 +410,7 @@
         "templates/tdesign/user/monitor.php",
         "templates/tdesign/user/monitor_log.php",
         "templates/tdesign/user/notice.php",
-        "templates/tdesign/user/set.php",
         "templates/tdesign/user/site_stats.php",
-        "templates/tdesign/user/sqlgl.php",
-        "templates/tdesign/user/sy.php",
-        "templates/tdesign/user/webgl.php",
         "tests/contract/normalize.php",
         "tools/audit-routes.php",
         "tools/check-structure.php",
@@ -455,11 +443,7 @@
         "user/mysql.php",
         "user/notice.php",
         "user/plugin.php",
-        "user/set.php",
         "user/site_stats.php",
-        "user/sqlgl.php",
-        "user/sy.php",
-        "user/webgl.php",
         "xx.php"
     ]
 }

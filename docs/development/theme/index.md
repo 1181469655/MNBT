@@ -92,20 +92,20 @@ MN_config.usertheme / admintheme
 ## 架构一览
 
 ```
-浏览器请求 user/sy.php
+浏览器请求 user/index.php
     │
     ▼
-user/sy.php(控制器)
+user/index.php(控制器)
   · include MPHX/common.php
   · 登录校验 / 取数据
-  · mnbt_render('sy')
+  · mnbt_render('index')
     │
     ▼
 MPHX/theme.php
   · 解析当前主题 + fallback
     │
     ▼
-templates/{theme}/user/sy.php(视图)
+templates/{theme}/user/index.php(视图)
   · mnbt_theme_include('head')
   · HTML / CSS / JS
 ```

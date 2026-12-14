@@ -59,12 +59,12 @@ mnbt_register_page('user', 'index', 'user/index.php', '用户页');
 
 ### 3.4.1 页面接管（Page Override）
 
-让插件**接管或包裹已有主题页面的整页输出**，无需修改主题文件。当核心入口（`user/set.php`、`admin/list.php` 等）调用 `mnbt_render($view)` 时，引擎会按 priority 升序遍历所有注册的 override 回调，第一个返回非 null 的值即生效，后续回调不再调用（短路语义）。
+让插件**接管或包裹已有主题页面的整页输出**，无需修改主题文件。当核心入口（`user/index.php`、`admin/list.php` 等）调用 `mnbt_render($view)` 时，引擎会按 priority 升序遍历所有注册的 override 回调，第一个返回非 null 的值即生效，后续回调不再调用（短路语义）。
 
 ```php
 // 模式 1：完全接管（替换整页）
-mnbt_register_page_override('user', 'set', function ($vars) {
-    if (($_GET['gn'] ?? '') !== 'my_section') return null; // 其他 gn 走原逻辑
+mnbt_register_page_override('user', 'notice', function ($vars) {
+    if (($_GET['tab'] ?? '') !== 'my_section') return null; // 其他参数走原逻辑
     return '<div>我的自定义内容</div>';
 });
 

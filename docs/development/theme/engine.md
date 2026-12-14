@@ -17,10 +17,10 @@ description: 主题引擎行为细节、混合 UI 框架主题策略、官方主
 
 ## 8. 主题引擎行为细节
 
-### 8.1 解析顺序(以用户端 `sy` 为例)
+### 8.1 解析顺序(以用户端 `index` 为例)
 
-1. `templates/{当前主题}/user/sy.php`
-2. 若不存在:回退引擎默认主题 `templates/tdesign/user/sy.php`(V1.87 起 `MNBT_THEME_DEFAULT = 'tdesign'`)
+1. `templates/{当前主题}/user/index.php`
+2. 若不存在:回退引擎默认主题 `templates/tdesign/user/index.php`(V1.87 起 `MNBT_THEME_DEFAULT = 'tdesign'`)
 3. 仍不存在:输出错误 `Theme view not found`
 
 ### 8.2 主题名校验
@@ -56,7 +56,7 @@ description: 主题引擎行为细节、混合 UI 框架主题策略、官方主
 - 后续回调不再调用
 
 **典型场景**:
-- 完全接管:插件替换某页面分支(如 `set.php?gn=url`)
+- 完全接管:插件替换某页面分支
 - 包裹模式:在所有页面注入全局 banner / 公告 / 统计代码
 - 优先级控制:低 priority 抢注接管,高 priority 包裹装饰
 

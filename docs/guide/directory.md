@@ -35,14 +35,11 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │   └── update.php            # 系统更新
 │
 ├── user/                     # 用户控制面板
-│   ├── index.php             # 用户面板框架（侧边栏导航）
+│   ├── index.php             # 用户面板规范入口（SPA 壳，hash 路由承载各页面）
 │   ├── login.php             # 用户登录
-│   ├── sy.php                # 用户仪表盘（资源用量/流量趋势图）
-│   ├── set.php               # 用户设置（PHP/Gzip/缓存/防盗链/SSL等）
 │   ├── monitor.php           # 监控任务管理（URL + 资源监控）
 │   ├── monitor_log.php       # 监控检测日志
 │   ├── notice.php            # 通知日志（到期/流量/监控告警）
-│   ├── webgl.php             # 一键部署
 │   ├── ajax.php              # 路由入口 → 11 个模块文件
 │   ├── api/                  # AJAX 模块
 │   │   ├── login.php         # 登录/退出
@@ -57,7 +54,6 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │   │   └── other.php         # 其他功能（重置密码/邮箱绑定）
 │   ├── ftp.php               # 在线文件管理
 │   ├── mysql.php             # SQL 管理面板
-│   ├── sqlgl.php             # SQL 数据备份
 │   └── plugin.php            # 插件页面入口（支付发起见 /v1/user/pay）
 │
 ├── MPHX/                     # 核心框架

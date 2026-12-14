@@ -319,13 +319,13 @@ mnbt_register_route('POST', '/domain/buy', function ($params, $ctx) {
 });
 
 /* ============================================================
- * 11. 页面接管：set.php 的 gn=url 分支
+ * 11. 页面接管：旧用户端 set.php 的 gn=url 分支
  *     通过 mnbt_register_page_override() 注册 filter，
- *     当用户访问 set.php?gn=url 且非 CDN 产品时，
- *     返回 iframe 加载插件 bind 页，替代原主题 set.php 的 url 分支。
- *     其他 gn（CDN_url/pass/php/ssl 等）返回 null，走原主题逻辑。
- *     此机制使所有主题（default/layui/bootstrapui/jqueryui）自动适配，
- *     无需修改各主题的 set.php 文件。
+ *     当渲染 user/set 视图且 gn=url、非 CDN 产品时，
+ *     返回 iframe 加载插件 bind 页，替代旧主题 set 视图的 url 分支。
+ *     其余情况返回 null，走原主题逻辑。
+ *     P3-2 已删除 user/set.php 旧别名页，本覆盖仅保留 A4 兼容；
+ *     域名绑定页的规范入口为插件菜单 plugin.php?p=domain_shop&page=bind。
  * ============================================================ */
 mnbt_register_page_override('user', 'set', function ($vars) {
 	$gn = $_GET['gn'] ?? '';

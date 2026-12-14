@@ -42,26 +42,19 @@ description: tdesign 主题与 PHP 的对接:三端入口映射、__TD_BOOT__ �
 | 访问 | SPA 路由 |
 |------|----------|
 | `/user/login.php` | `#/login` |
-| `/user/index.php` `/user/sy.php` | `#/dashboard` |
-| `/user/set.php?gn=php` | `#/settings/php` |
-| `/user/set.php?gn=pass` | `#/settings/pass` |
-| `/user/set.php?gn=mrwd` | `#/settings/default-doc` |
-| `/user/set.php?gn=yxml` | `#/settings/run-dir` |
-| `/user/set.php?gn=wjt` | `#/settings/rewrite` |
-| `/user/set.php?gn=ssl` | `#/settings/ssl` |
-| `/user/set.php?gn=fdl` | `#/settings/hotlink` |
-| `/user/set.php?gn=gzip` | `#/settings/gzip` |
-| `/user/set.php?gn=cache` | `#/settings/cache` |
-| `/user/set.php?gn=xgpass` | `#/settings/password` |
-| `/user/set.php?gn=mysqlcz` | `#/settings/sql-auth` |
+| `/user/index.php` | `#/dashboard` |
 | `/user/site_stats.php` | `#/stats` |
-| `/user/sqlgl.php` | `#/sql-backup` |
 | `/user/monitor.php` | `#/monitor` |
 | `/user/monitor_log.php` | `#/monitor/log` |
 | `/user/notice.php` | `#/notice` |
-| `/user/webgl.php` | `#/deploy` |
 | `/user/ftp.php` | `#/ftp`(V1.87 起 SPA 原生文件管理) |
 | `/user/plugin.php?p=xxx&page=yyy` | `#/plugin?p=xxx&page=yyy`(iframe 在 layout 内加载) |
+
+> P3-2 起旧别名页 `user/sy.php`、`user/set.php`、`user/sqlgl.php`、`user/webgl.php` 及其 tdesign 旧视图已删除。
+> 站点设置、SQL 备份、一键部署统一从规范入口 `/user/index.php` 的 hash 路由进入：
+> `#/settings/php`、`#/settings/pass`、`#/settings/default-doc`、`#/settings/run-dir`、`#/settings/rewrite`、
+> `#/settings/ssl`、`#/settings/hotlink`、`#/settings/gzip`、`#/settings/cache`、`#/settings/password`、
+> `#/settings/sql-auth`、`#/sql-backup`、`#/deploy`。
 
 ## 主页入口映射(official_site 插件,V1.88 起不再属于主题)
 
