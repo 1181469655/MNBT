@@ -1,4 +1,4 @@
-import { apiGn } from '@/shared/api/http'
+import { apiGn, apiRequest } from '@/shared/api/http'
 
 // ============ PHP 版本 ============
 /** 获取 PHP 版本列表 (gn=set_init, section=php) */
@@ -11,13 +11,13 @@ export function setPhpVersion(php) {
 }
 
 // ============ 域名 ============
-/** 获取域名绑定列表 (gn=listurl) */
+/** 获取域名绑定列表 */
 export function getDomainList() {
-  return apiGn('listurl', {}, { silent: true })
+  return apiRequest('get', '/domains', {}, { silent: true })
 }
-/** 获取域名解析列表 (gn=hqzmlls) */
+/** 获取域名解析列表 */
 export function getDomainDnsList() {
-  return apiGn('hqzmlls', {}, { silent: true })
+  return apiRequest('get', '/domains/resolve', {}, { silent: true })
 }
 
 // ============ 密码访问 ============
@@ -117,9 +117,9 @@ export function setGzip(enabled, opts = {}) {
 }
 
 // ============ 缓存 ============
-/** 设置缓存规则 (gn=cache, suffix=后缀, time_out=缓存时间) */
+/** 设置缓存规则 (suffix=后缀, time_out=缓存时间) */
 export function setCache(suffix, time_out) {
-  return apiGn('cache', { suffix, time_out })
+  return apiRequest('put', '/site/cache', { suffix, time_out })
 }
 
 // ============ 修改密码 ============

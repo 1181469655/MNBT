@@ -25,16 +25,13 @@ if($islogins==1 || $egn=='login') {
 if (($islogins==1 || $egn=='login') && function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('user', $egn)) {
 	return;
 }
-include("api/domain.php");
 include("api/file.php");
-include("api/cache.php");
 include("api/site.php");
 include("api/ssl.php");
 include("api/monitor.php");
 include("api/crontab.php");
 include("api/deploy.php");
 include("api/database.php");
-include("api/site_stats.php");
 include("api/other.php");
 include("api/panel.php");
 exit('{"code":"请求错误！"}');

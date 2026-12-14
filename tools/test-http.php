@@ -272,6 +272,12 @@ check('站点统计重置路由', Router::match('POST', '/v1/admin/nodes/site-st
 $userLogin = Router::match('POST', '/v1/user/session');
 check('用户登录路由免登录', $userLogin !== null && $userLogin['route']['auth'] === 'none' && $userLogin['route']['scope'] === 'user');
 check('用户注销路由', Router::match('DELETE', '/v1/user/session') !== null);
+check('用户域名列表路由', Router::match('GET', '/v1/user/domains') !== null);
+$userResolve = Router::match('GET', '/v1/user/domains/resolve');
+check('域名解析路由优先于列表', $userResolve !== null && $userResolve['route']['path'] === '/v1/user/domains/resolve');
+check('站点统计路由', Router::match('GET', '/v1/user/site/stats') !== null);
+check('缓存规则保存路由', Router::match('PUT', '/v1/user/site/cache') !== null);
+check('缓存规则删除路由', Router::match('DELETE', '/v1/user/site/cache') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
