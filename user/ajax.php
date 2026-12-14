@@ -25,5 +25,6 @@ if($islogins==1 || $egn=='login') {
 if (($islogins==1 || $egn=='login') && function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('user', $egn)) {
 	return;
 }
+// 文件管理动作已迁入 /v1/user/files*；user/api/file.php 仅保留移动端桥接所需的路径函数
 include("api/file.php");
 exit('{"code":"请求错误！"}');

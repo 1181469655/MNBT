@@ -21,6 +21,10 @@ $mnbtUserAppDeployController = new \MNBT\Modules\User\Http\AppDeployController()
 $mnbtUserPanelController = new \MNBT\Modules\User\Http\PanelController();
 $mnbtUserPanelInitController = new \MNBT\Modules\User\Http\PanelInitController();
 $mnbtUserAppCatalogController = new \MNBT\Modules\User\Http\AppCatalogController();
+$mnbtUserFileController = new \MNBT\Modules\User\Http\FileController();
+$mnbtUserFileArchiveController = new \MNBT\Modules\User\Http\FileArchiveController();
+$mnbtUserFileTransferController = new \MNBT\Modules\User\Http\FileTransferController();
+$mnbtUserFileCopyController = new \MNBT\Modules\User\Http\FileCopyController();
 
 // 登录/注销不要求登录态（注销本身要能清掉过期 Cookie）
 \MNBT\Http\Router::add('POST', '/v1/user/session', [$mnbtUserSessionController, 'login'], ['scope' => 'user', 'auth' => 'none']);
@@ -101,3 +105,21 @@ $mnbtUserAppCatalogController = new \MNBT\Modules\User\Http\AppCatalogController
 \MNBT\Http\Router::add('GET', '/v1/user/apps', [$mnbtUserAppCatalogController, 'deployable'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('GET', '/v1/user/site/password-dirs', [$mnbtUserAppCatalogController, 'passwordDirs'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('GET', '/v1/user/panel/init', [$mnbtUserPanelInitController, 'init'], ['scope' => 'user', 'auth' => 'user']);
+
+// 在线文件管理（路径一律站点相对路径，规范化在 FileGuard）
+\MNBT\Http\Router::add('POST', '/v1/user/files/upload/prepare', [$mnbtUserFileTransferController, 'prepare'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/files/upload', [$mnbtUserFileTransferController, 'upload'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/files/download', [$mnbtUserFileTransferController, 'download'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/files/archive', [$mnbtUserFileArchiveController, 'compress'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/files/extract', [$mnbtUserFileArchiveController, 'extract'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/files/size', [$mnbtUserFileArchiveController, 'size'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/files/access', [$mnbtUserFileArchiveController, 'access'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/files/access', [$mnbtUserFileArchiveController, 'setAccess'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/files/batch', [$mnbtUserFileController, 'destroyBatch'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/files/content', [$mnbtUserFileController, 'read'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/files/content', [$mnbtUserFileController, 'save'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/files/name', [$mnbtUserFileController, 'rename'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/files/copy', [$mnbtUserFileCopyController, 'copy'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/files', [$mnbtUserFileController, 'index'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/files', [$mnbtUserFileController, 'create'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/files', [$mnbtUserFileController, 'destroy'], ['scope' => 'user', 'auth' => 'user']);

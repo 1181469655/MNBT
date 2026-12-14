@@ -328,6 +328,23 @@ check('备份列表路由', Router::match('GET', '/v1/user/site/database/backups
 check('可部署程序列表路由', Router::match('GET', '/v1/user/apps') !== null);
 check('密码目录列表路由', Router::match('GET', '/v1/user/site/password-dirs') !== null);
 check('面板初始化路由', Router::match('GET', '/v1/user/panel/init') !== null);
+check('文件列表路由', Router::match('GET', '/v1/user/files') !== null);
+check('文件新建路由', Router::match('POST', '/v1/user/files') !== null);
+check('文件删除路由', Router::match('DELETE', '/v1/user/files') !== null);
+check('文件批量删除路由', Router::match('DELETE', '/v1/user/files/batch') !== null);
+check('文件内容读取路由', Router::match('GET', '/v1/user/files/content') !== null);
+check('文件内容保存路由', Router::match('PUT', '/v1/user/files/content') !== null);
+check('文件重命名路由', Router::match('PUT', '/v1/user/files/name') !== null);
+check('文件复制路由', Router::match('POST', '/v1/user/files/copy') !== null);
+check('文件压缩路由', Router::match('POST', '/v1/user/files/archive') !== null);
+check('文件解压路由', Router::match('POST', '/v1/user/files/extract') !== null);
+check('文件大小路由', Router::match('GET', '/v1/user/files/size') !== null);
+check('文件权限读取路由', Router::match('GET', '/v1/user/files/access') !== null);
+check('文件权限设置路由', Router::match('PUT', '/v1/user/files/access') !== null);
+$uploadPrepare = Router::match('POST', '/v1/user/files/upload/prepare');
+check('上传续传查询路由优先于上传', $uploadPrepare !== null && $uploadPrepare['route']['path'] === '/v1/user/files/upload/prepare');
+check('分片上传路由', Router::match('POST', '/v1/user/files/upload') !== null);
+check('文件下载路由', Router::match('GET', '/v1/user/files/download') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
