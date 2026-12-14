@@ -21,3 +21,4 @@ require_once __DIR__ . '/Plugin/routes.php';
 require_once __DIR__ . '/Program/routes.php';
 require_once __DIR__ . '/Settings/routes.php';
 require_once __DIR__ . '/Updater/routes.php';
+require_once __DIR__ . '/User/routes.php';

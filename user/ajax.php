@@ -25,7 +25,6 @@ if($islogins==1 || $egn=='login') {
 if (($islogins==1 || $egn=='login') && function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('user', $egn)) {
 	return;
 }
-include("api/login.php");
 include("api/domain.php");
 include("api/file.php");
 include("api/cache.php");

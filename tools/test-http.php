@@ -268,6 +268,11 @@ check('节点日志级别设置路由', Router::match('PUT', '/v1/admin/nodes/lo
 check('节点日志统计路由', Router::match('GET', '/v1/admin/nodes/log-stats') !== null);
 check('站点统计重置路由', Router::match('POST', '/v1/admin/nodes/site-stats/reset') !== null);
 
+// ---- 模块路由：用户端登录态（P1-6）----
+$userLogin = Router::match('POST', '/v1/user/session');
+check('用户登录路由免登录', $userLogin !== null && $userLogin['route']['auth'] === 'none' && $userLogin['route']['scope'] === 'user');
+check('用户注销路由', Router::match('DELETE', '/v1/user/session') !== null);
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

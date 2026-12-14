@@ -17,6 +17,7 @@ $boot = [
 	'loggedIn'     => isset($islogins) && (int)$islogins === 1,
 	'needCaptcha'  => isset($conf['yzme']) && $conf['yzme'] === 'true',
 	'ajaxBase'     => rtrim(base_url(), '/') . '/user/ajax.php',
+	'apiBase'      => base_url('user'),
 	'captchaUrl'   => base_url('public') . '/captcha',
 	'logo'         => mnbt_asset_url('upload_logo/logo.login.png'),
 	'logoHead'     => mnbt_asset_url('upload_logo/logo.head.png'),

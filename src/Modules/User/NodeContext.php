@@ -1,0 +1,74 @@
+<?php
+
+namespace MNBT\Modules\User;
+
+use MNBT\Database\Db;
+use MNBT\Security\CurrentUser;
+
+/**
+ * 用户端节点上下文（R7：原 user/ajax.php 顶部预置的 $cert / $btipe / $btkeye / $os_xt）
+ *
+ * 一个主机账号绑定一个宝塔节点（MN_zj.ssbt → MN_bt.btdh）。控制器不再依赖入口预置的
+ * 全局变量，统一从这里取主机行、节点行、API 客户端与系统路径前缀。
+ */
+final class NodeContext
+{
+	/** 当前登录用户的主机行（MN_zj），未登录返回 null */
+	public static function host(): ?array
+	{
+		return CurrentUser::host();
+	}
+
+	/** 主机名（套餐站点名，宝塔侧的站点标识） */
+	public static function site(): string
+	{
+		return (string)(self::host()['sqldz'] ?? '');
+	}
+
+	/** 主机绑定的宝塔节点行（MN_bt），未绑定或未登录返回 null */
+	public static function node(): ?array
+	{
+		$host = self::host();
+		if ($host === null) {
+			return null;
+		}
+		$row = Db::row('SELECT * FROM MN_bt WHERE btdh=? limit 1', [(string)($host['ssbt'] ?? '')]);
+		return is_array($row) ? $row : null;
+	}
+
+	/** 操作系统路径前缀（Linux/Windows 由节点 btos 决定，含结尾斜杠） */
+	public static function osPrefix(): string
+	{
+		$node = self::node();
+		$conf = (array)($GLOBALS['conf'] ?? []);
+		$isWindows = $node !== null && (string)($node['btos'] ?? '') === '1';
+		$base = $isWindows ? (string)($conf['hxi'] ?? '') : (string)($conf['hxo'] ?? '');
+		return $base . '/';
+	}
+
+	/**
+	 * 当前主机的宝塔 API 客户端；节点缺失时按旧行为直接输出错误并终止。
+	 */
+	public static function api(): object
+	{
+		$node = self::node();
+		if ($node === null) {
+			self::message('宝塔服务器配置错误，请联系管理员');
+		}
+		require_once SYSTEM_ROOT . 'bt_api.php';
+		$protocol = (string)($node['ptl'] ?? '') === 'true' ? 'https' : 'http';
+		return new \bt_api(
+			$protocol . '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? ''),
+			(string)($node['btmy'] ?? '')
+		);
+	}
+
+	/** 旧用户端响应：{"code":"提示信息"}（前端按文案判定成功/失败） */
+	public static function message(string $message): void
+	{
+		if (!headers_sent()) {
+			header('Content-Type: text/html; charset=UTF-8');
+		}
+		exit(json_encode(['code' => $message], JSON_UNESCAPED_UNICODE));
+	}
+}
