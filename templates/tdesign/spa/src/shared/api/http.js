@@ -178,34 +178,67 @@ export function parseResult(data) {
   return { ok: false, message: '操作失败', data: null, raw: data }
 }
 
+function reportResult(label, raw, silent) {
+  const result = parseResult(raw)
+  if (!result.ok) {
+    console.warn(`[api] ${label} 失败:`, result.message, result.raw)
+    if (!silent) {
+      MessagePlugin.error(result.message || '请求失败')
+    }
+  }
+  return result
+}
+
+function reportError(label, e, silent) {
+  let msg = e.message || '网络错误'
+  const body = e?.response?.data
+  if (typeof body === 'string' && body.trim()) {
+    const plain = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+    if (plain) msg = plain.slice(0, 160)
+  } else if (body && typeof body === 'object') {
+    msg = body.msg || body.message || body.code || msg
+  }
+  console.error(`[api] ${label} 异常:`, e, body)
+  if (!silent) MessagePlugin.error(msg)
+  return { ok: false, message: msg, data: null, raw: body ?? null }
+}
+
 /**
+ * 旧 gn 通道请求（B 类，随模块迁移逐步下线）
  * @param {string} gn
  * @param {Record<string, any>} data
  * @param {{ silent?: boolean }} options silent=true 时失败不弹窗
  */
 export async function apiGn(gn, data = {}, { silent = false } = {}) {
   try {
-    const raw = await postGn(gn, data)
-    const result = parseResult(raw)
-    if (!result.ok) {
-      console.warn(`[apiGn] ${gn} 失败:`, result.message, result.raw)
-      if (!silent) {
-        MessagePlugin.error(result.message || '请求失败')
-      }
-    }
-    return result
+    return reportResult(gn, await postGn(gn, data), silent)
   } catch (e) {
-    let msg = e.message || '网络错误'
-    const body = e?.response?.data
-    if (typeof body === 'string' && body.trim()) {
-      const plain = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-      if (plain) msg = plain.slice(0, 160)
-    } else if (body && typeof body === 'object') {
-      msg = body.code || body.msg || body.message || msg
+    return reportError(gn, e, silent)
+  }
+}
+
+/**
+ * 版本化通道请求（P1：/v1/{scope}/...）
+ * apiBase 由 _spa_boot.php 注入，形如 index.php?_r=/v1/admin
+ */
+export async function apiRequest(method, path, data = {}, { silent = false } = {}) {
+  const label = `${String(method).toUpperCase()} ${path}`
+  try {
+    const boot = window.__TD_BOOT__ || {}
+    const base = boot.apiBase || '../index.php?_r=/v1/admin'
+    const url = base + path
+    const verb = String(method).toLowerCase()
+    let res
+    if (verb === 'get') {
+      res = await http.get(url, { params: data })
+    } else if (verb === 'delete') {
+      res = await http.delete(url, { params: data })
+    } else {
+      res = await http.request({ method: verb, url, data })
     }
-    console.error(`[apiGn] ${gn} 异常:`, e, body)
-    if (!silent) MessagePlugin.error(msg)
-    return { ok: false, message: msg, data: null, raw: body ?? null }
+    return reportResult(label, res.data, silent)
+  } catch (e) {
+    return reportError(label, e, silent)
   }
 }
 

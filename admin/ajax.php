@@ -11,7 +11,6 @@ if (function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('a
 require_once './api/login.php';
 require_once './api/repair.php';
 require_once './api/setting.php';
-require_once './api/log.php';
 require_once './api/bt.php';
 require_once './api/node.php';
 require_once './api/zj.php';

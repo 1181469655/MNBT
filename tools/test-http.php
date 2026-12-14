@@ -130,6 +130,15 @@ check('验证码 _r 形态路径不被参数污染', $captchaReq->path() === '/v
 check('验证码 action 从查询串读取', $captchaReq->input('action') === 'get');
 check('API 路径识别', Router::isApiPath('/v1') && Router::isApiPath('/v1/admin/hosts') && !Router::isApiPath('/v2') && !Router::isApiPath('/user'));
 
+// ---- 模块路由：操作日志（P1-5）----
+require_once $root . '/src/Modules/routes.php';
+check('日志列表路由', Router::match('GET', '/v1/admin/logs') !== null);
+$clearRoute = Router::match('DELETE', '/v1/admin/logs/all');
+check('日志清空路由优先于单条', $clearRoute !== null && $clearRoute['route']['path'] === '/v1/admin/logs/all');
+check('日志单条删除路由', Router::match('DELETE', '/v1/admin/logs/12') !== null);
+$batchRoute = Router::match('DELETE', '/v1/admin/logs');
+check('日志批量删除路由', $batchRoute !== null && $batchRoute['route']['path'] === '/v1/admin/logs');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

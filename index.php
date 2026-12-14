@@ -11,6 +11,7 @@
  */
 include("./MPHX/common.php");
 require_once __DIR__ . '/src/Http/routes.php';
+require_once __DIR__ . '/src/Modules/routes.php';
 
 $mnbtRequest = \MNBT\Http\Request::current();
 $mnbtPath = $mnbtRequest->path();
