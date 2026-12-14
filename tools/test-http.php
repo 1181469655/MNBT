@@ -213,6 +213,23 @@ check('公告列表路由', Router::match('GET', '/v1/admin/dashboard/ads') !== 
 $updateRun = Router::match('POST', '/v1/admin/update/run');
 check('在线更新执行路由', $updateRun !== null && $updateRun['route']['auth'] === 'admin');
 
+// ---- 模块路由：Docker 管理（P1-5）----
+check('Docker 节点列表路由', Router::match('GET', '/v1/admin/docker/nodes') !== null);
+check('Docker 节点新增路由', Router::match('POST', '/v1/admin/docker/nodes') !== null);
+check('Docker 节点修改路由', Router::match('PUT', '/v1/admin/docker/nodes/3') !== null);
+$dockerCfg = Router::match('GET', '/v1/admin/docker/nodes/3/config');
+check('Docker 节点配置路由', $dockerCfg !== null && $dockerCfg['params']['id'] === '3');
+check('Docker 节点容器路由', Router::match('GET', '/v1/admin/docker/nodes/3/containers') !== null);
+check('Docker 用户列表路由', Router::match('GET', '/v1/admin/docker/users') !== null);
+check('Docker 用户删除路由', Router::match('DELETE', '/v1/admin/docker/users/5') !== null);
+$dockerPwd = Router::match('POST', '/v1/admin/docker/users/5/password');
+check('Docker 用户重置密码路由', $dockerPwd !== null && $dockerPwd['route']['path'] === '/v1/admin/docker/users/{id}/password');
+check('Docker 用户暂停路由', Router::match('POST', '/v1/admin/docker/users/5/pause') !== null);
+check('Docker 用户恢复路由', Router::match('POST', '/v1/admin/docker/users/5/resume') !== null);
+check('Docker 套餐列表路由', Router::match('GET', '/v1/admin/docker/plans') !== null);
+check('Docker 套餐修改路由', Router::match('PUT', '/v1/admin/docker/plans/2') !== null);
+check('Docker 选项路由', Router::match('GET', '/v1/admin/docker/options') !== null);
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],
