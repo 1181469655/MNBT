@@ -10,6 +10,9 @@ $mnbtUserSessionController = new \MNBT\Modules\User\Http\SessionController();
 $mnbtUserDomainController = new \MNBT\Modules\User\Http\DomainController();
 $mnbtUserCacheController = new \MNBT\Modules\User\Http\CacheController();
 $mnbtUserSiteStatsController = new \MNBT\Modules\User\Http\SiteStatsController();
+$mnbtUserSslController = new \MNBT\Modules\User\Http\SslController();
+$mnbtUserSiteConfigController = new \MNBT\Modules\User\Http\SiteConfigController();
+$mnbtUserMonitorController = new \MNBT\Modules\User\Http\MonitorController();
 
 // 登录/注销不要求登录态（注销本身要能清掉过期 Cookie）
 \MNBT\Http\Router::add('POST', '/v1/user/session', [$mnbtUserSessionController, 'login'], ['scope' => 'user', 'auth' => 'none']);
@@ -23,3 +26,25 @@ $mnbtUserSiteStatsController = new \MNBT\Modules\User\Http\SiteStatsController()
 // 静态缓存规则
 \MNBT\Http\Router::add('PUT', '/v1/user/site/cache', [$mnbtUserCacheController, 'save'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('DELETE', '/v1/user/site/cache', [$mnbtUserCacheController, 'destroy'], ['scope' => 'user', 'auth' => 'user']);
+
+// 首页概况
+\MNBT\Http\Router::add('GET', '/v1/user/overview', [$mnbtUserSiteConfigController, 'overview'], ['scope' => 'user', 'auth' => 'user']);
+
+// SSL 与强制 HTTPS
+\MNBT\Http\Router::add('POST', '/v1/user/site/ssl/apply', [$mnbtUserSslController, 'apply'], ['scope' => 'user', 'auth' => 'user', 'priority' => 5]);
+\MNBT\Http\Router::add('GET', '/v1/user/site/ssl', [$mnbtUserSslController, 'show'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/ssl', [$mnbtUserSslController, 'save'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/site/ssl', [$mnbtUserSslController, 'destroy'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/force-https', [$mnbtUserSslController, 'forceHttps'], ['scope' => 'user', 'auth' => 'user']);
+
+// 防盗链 / 访问日志 / 通知邮箱
+\MNBT\Http\Router::add('GET', '/v1/user/site/anti-leech', [$mnbtUserSiteConfigController, 'hotlink'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/site/anti-leech', [$mnbtUserSiteConfigController, 'saveHotlink'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/site/access-log', [$mnbtUserSiteConfigController, 'accessLog'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('PUT', '/v1/user/profile/mail', [$mnbtUserSiteConfigController, 'bindMail'], ['scope' => 'user', 'auth' => 'user']);
+
+// 监控任务与通知
+\MNBT\Http\Router::add('POST', '/v1/user/monitor/tasks', [$mnbtUserMonitorController, 'save'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('DELETE', '/v1/user/monitor/tasks/{id}', [$mnbtUserMonitorController, 'destroy'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/monitor/tasks/{id}/toggle', [$mnbtUserMonitorController, 'toggle'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('POST', '/v1/user/notices/read', [$mnbtUserMonitorController, 'readNotice'], ['scope' => 'user', 'auth' => 'user']);

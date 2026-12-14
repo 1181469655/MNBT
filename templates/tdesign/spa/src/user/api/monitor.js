@@ -1,21 +1,21 @@
-import { apiGn } from '@/shared/api/http'
+import { apiGn, apiRequest } from '@/shared/api/http'
 
 // ============ 监控任务 ============
 /** 监控任务列表 (gn=monitor_list) */
 export function listMonitorTasks() {
   return apiGn('monitor_list', {}, { silent: true })
 }
-/** 保存监控任务 (gn=monitor_save) */
+/** 保存监控任务 */
 export function saveMonitorTask(data) {
-  return apiGn('monitor_save', data)
+  return apiRequest('post', '/monitor/tasks', data)
 }
-/** 删除监控任务 (gn=monitor_del, id=任务ID) */
+/** 删除监控任务 */
 export function deleteMonitorTask(id) {
-  return apiGn('monitor_del', { id })
+  return apiRequest('delete', `/monitor/tasks/${encodeURIComponent(id)}`, {})
 }
-/** 切换监控任务开关 (gn=monitor_toggle, id=任务ID) */
+/** 切换监控任务开关 */
 export function toggleMonitorTask(id) {
-  return apiGn('monitor_toggle', { id })
+  return apiRequest('post', `/monitor/tasks/${encodeURIComponent(id)}/toggle`, {})
 }
 
 // ============ 监控日志 ============
@@ -29,7 +29,7 @@ export function listMonitorLog(id = 0, page = 1, page_size = 20) {
 export function listNoticeLog(page = 1, page_size = 15) {
   return apiGn('notice_list', { page, page_size }, { silent: true })
 }
-/** 标记通知已读 (gn=notice_read, id=通知ID) */
+/** 标记通知已读 (id=通知ID) */
 export function markNoticeRead(id) {
-  return apiGn('notice_read', { id })
+  return apiRequest('post', '/notices/read', { id })
 }

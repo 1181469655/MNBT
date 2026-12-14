@@ -27,11 +27,8 @@ if (($islogins==1 || $egn=='login') && function_exists('mnbt_plugin_dispatch_aja
 }
 include("api/file.php");
 include("api/site.php");
-include("api/ssl.php");
-include("api/monitor.php");
 include("api/crontab.php");
 include("api/deploy.php");
 include("api/database.php");
-include("api/other.php");
 include("api/panel.php");
 exit('{"code":"请求错误！"}');

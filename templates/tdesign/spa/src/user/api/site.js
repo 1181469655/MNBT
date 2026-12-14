@@ -69,35 +69,35 @@ export function setRewrite(wb) {
 }
 
 // ============ SSL ============
-/** 获取 SSL 配置 (gn=getssl) */
+/** 获取 SSL 配置 */
 export function getSsl() {
-  return apiGn('getssl', {}, { silent: true })
+  return apiRequest('get', '/site/ssl', {}, { silent: true })
 }
-/** 设置 SSL 证书 (gn=setssl, key=密钥, pem=证书PEM) */
+/** 设置 SSL 证书 (key=密钥, pem=证书PEM) */
 export function setSsl(key, pem) {
-  return apiGn('setssl', { key, pem })
+  return apiRequest('put', '/site/ssl', { key, pem })
 }
-/** 关闭 SSL (gn=clossl) */
+/** 关闭 SSL */
 export function closeSsl() {
-  return apiGn('clossl')
+  return apiRequest('delete', '/site/ssl', {})
 }
-/** 申请/续签 Let's Encrypt SSL (gn=sqssl, list=域名数组, type=false申请/true续签) */
+/** 申请/续签 Let's Encrypt SSL (list=域名数组, type=false申请/true续签) */
 export function applySsl(list, type = false) {
-  return apiGn('sqssl', { list, type: type ? 'true' : 'false' })
+  return apiRequest('post', '/site/ssl/apply', { list, type: type ? 'true' : 'false' })
 }
-/** 强制 HTTPS (gn=httpsqz, qk=开关) */
+/** 强制 HTTPS (qk=开关) */
 export function forceHttps(enabled) {
-  return apiGn('httpsqz', { qk: enabled ? 'true' : 'false' })
+  return apiRequest('put', '/site/force-https', { qk: enabled ? 'true' : 'false' })
 }
 
 // ============ 防盗链 ============
-/** 获取防盗链配置 (gn=getfdl) */
+/** 获取防盗链配置 */
 export function getHotlink() {
-  return apiGn('getfdl', {}, { silent: true })
+  return apiRequest('get', '/site/anti-leech', {}, { silent: true })
 }
-/** 设置防盗链 (gn=fdlkg, fix=后缀, domains=域名, status=开关, return_rule, http_status) */
+/** 设置防盗链 (fix=后缀, domains=域名, status=开关, return_rule, http_status) */
 export function setHotlink(fix, domains, status, return_rule = '', http_status = '') {
-  return apiGn('fdlkg', { fix, domains, status, return_rule, http_status })
+  return apiRequest('put', '/site/anti-leech', { fix, domains, status, return_rule, http_status })
 }
 
 // ============ Gzip ============

@@ -278,6 +278,22 @@ check('域名解析路由优先于列表', $userResolve !== null && $userResolve
 check('站点统计路由', Router::match('GET', '/v1/user/site/stats') !== null);
 check('缓存规则保存路由', Router::match('PUT', '/v1/user/site/cache') !== null);
 check('缓存规则删除路由', Router::match('DELETE', '/v1/user/site/cache') !== null);
+check('首页概况路由', Router::match('GET', '/v1/user/overview') !== null);
+$sslApply = Router::match('POST', '/v1/user/site/ssl/apply');
+check('SSL 申请路由优先于证书保存', $sslApply !== null && $sslApply['route']['path'] === '/v1/user/site/ssl/apply');
+check('SSL 回显路由', Router::match('GET', '/v1/user/site/ssl') !== null);
+check('SSL 保存路由', Router::match('PUT', '/v1/user/site/ssl') !== null);
+check('SSL 关闭路由', Router::match('DELETE', '/v1/user/site/ssl') !== null);
+check('强制 HTTPS 路由', Router::match('PUT', '/v1/user/site/force-https') !== null);
+check('防盗链读取路由', Router::match('GET', '/v1/user/site/anti-leech') !== null);
+check('防盗链保存路由', Router::match('PUT', '/v1/user/site/anti-leech') !== null);
+check('访问日志路由', Router::match('POST', '/v1/user/site/access-log') !== null);
+check('通知邮箱绑定路由', Router::match('PUT', '/v1/user/profile/mail') !== null);
+check('监控任务保存路由', Router::match('POST', '/v1/user/monitor/tasks') !== null);
+$monitorToggle = Router::match('POST', '/v1/user/monitor/tasks/3/toggle');
+check('监控任务开关路由', $monitorToggle !== null && $monitorToggle['params']['id'] === '3');
+check('监控任务删除路由', Router::match('DELETE', '/v1/user/monitor/tasks/3') !== null);
+check('通知已读路由', Router::match('POST', '/v1/user/notices/read') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
