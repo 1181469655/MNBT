@@ -6,7 +6,7 @@
  * 依赖：user_info 插件（认证）、balance 插件（余额支付/退款）。
  * 架构：
  *   - 上游服务：lib/upstream.php（ZjmfUpstream，封装全部魔方财务 API 调用）
- *   - 辅助函数：lib/zjmf.php（URL/渲染/金额/加价计算 + 数据表操作 + 开通编排）
+ *   - 辅助函数：lib/reserve_api.php（URL/渲染/金额/加价计算 + 数据表操作 + 开通编排）
  *   - 用户端：通过 P2 路由注册 /reserve/* 路径
  *   - 管理员端：通过 mnbt_register_page('admin', ...) 注册到 plugin.php
  *   - 开通：通过 order.paid 钩子处理 lx=zjmf 订单，调用上游开通，失败自动退款
@@ -16,7 +16,7 @@ if (!defined('IN_CRONLITE')) {
 	exit;
 }
 
-require_once __DIR__ . '/lib/zjmf.php';
+require_once __DIR__ . '/lib/reserve_api.php';
 require_once __DIR__ . '/lib/upstream.php';
 
 // 确保插件数据表存在：用 option 标记一次性执行，避免每请求都跑一遍 install.sql。

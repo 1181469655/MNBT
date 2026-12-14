@@ -81,9 +81,8 @@ alipay_official/
 ├── uninstall.sql
 ├── lib/
 │   └── AlipayService.php # dedemao/alipay SDK
-└── views/
-    └── admin/
-        └── settings.php # 设置页
+└── admin/
+    └── plugin_settings.php # 设置页
 ```
 
 ## 相关文档

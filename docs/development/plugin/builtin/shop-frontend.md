@@ -47,7 +47,7 @@ shop_frontend/
 │   ├── shop_order.php       # 购买下单
 │   ├── shop_assets.php      # 我的主机
 │   ├── shop_orders.php      # 我的订单
-│   └── admin/settings.php   # 后台前端设置
+│   └── admin/plugin_settings.php   # 后台前端设置
 └── README.md
 ```
 

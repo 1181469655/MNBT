@@ -200,10 +200,10 @@ function collectStats(): array
 			$stats['legacy_response_count'] += grepCount($rel, '#\b(?:json_exit_success|json_exit_error|json_exit|mnbt_json_encode)\s*\(|exit\s*\(\s*json_encode\s*\(#');
 		}
 	}
-	// 视图目录：SQL 与 $DB 直查
+	// 视图目录：SQL 与 $DB 直查（排除 HTML <select> 等标签误报）
 	foreach ($stats['files'] as $rel => $lines) {
 		if (preg_match('#(^|/)(views|Views)/[^/]+\\.php$#', $rel)) {
-			$n = grepCount($rel, '#(SELECT|INSERT|UPDATE|DELETE)\\s|\\$DB->#i');
+			$n = grepCount($rel, '#(?<![<\\w-])(SELECT|INSERT|UPDATE|DELETE)\\s|\\$DB->#i');
 			if ($n > 0) {
 				$stats['view_violations'][$rel] = $n;
 			}

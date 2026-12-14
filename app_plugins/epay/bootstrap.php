@@ -183,7 +183,7 @@ mnbt_register_route('GET', '/pay/epay/return', function ($params, $ctx) {
 // ============================================================
 //  后台设置页
 // ============================================================
-mnbt_register_page('admin', 'settings', 'admin/settings.php', '易支付设置');
+mnbt_register_page('admin', 'settings', 'admin/plugin_settings.php', '易支付设置');
 
 mnbt_register_settings_tab([
 	'title' => '易支付设置',

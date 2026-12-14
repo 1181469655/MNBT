@@ -100,7 +100,7 @@ function shop_frontend_render_homepage()
 /* ============================================================
  *  2) 管理员页面与设置
  * ============================================================ */
-mnbt_register_page('admin', 'settings', 'views/admin/settings.php', '售卖前端设置');
+mnbt_register_page('admin', 'settings', 'views/admin/plugin_settings.php', '售卖前端设置');
 
 mnbt_register_menu('admin', [
 	'title' => '售卖前端',

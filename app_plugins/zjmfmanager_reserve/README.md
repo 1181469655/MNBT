@@ -30,7 +30,7 @@ app_plugins/zjmfmanager_reserve/
 ├── lib/
 │   ├── CubeFinanceClient.php  # 上游 API 客户端（JWT 登录/请求封装）
 │   ├── upstream.php           # ZjmfUpstream 服务层（按供应商路由：同步/开通/主机/升级）
-│   └── zjmf.php               # 辅助函数 + 数据表操作 + 开通编排
+│   └── reserve_api.php        # 辅助函数 + 数据表操作 + 开通编排
 ├── views/
 │   ├── layout.php             # 用户端公共布局
 │   ├── shop.php               # 商品列表（按供应商分组）

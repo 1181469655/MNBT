@@ -243,7 +243,7 @@ mnbt_register_route('GET', '/pay/alipay_official/return', function ($params, $ct
 // ============================================================
 //  后台设置页
 // ============================================================
-mnbt_register_page('admin', 'settings', 'admin/settings.php', '支付宝官方设置');
+mnbt_register_page('admin', 'settings', 'admin/plugin_settings.php', '支付宝官方设置');
 
 mnbt_register_settings_tab([
 	'title' => '支付宝官方设置',

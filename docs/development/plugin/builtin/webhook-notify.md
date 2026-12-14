@@ -101,7 +101,7 @@ webhook_notify/
 ├── bootstrap.php        # 主入口（钩子 + 设置页 + AJAX + 仪表盘小部件）
 ├── install.sql          # 无自建表（配置存 MN_plugin_option）
 └── admin/
-    └── settings.php     # 设置页
+    └── plugin_settings.php     # 设置页
 ```
 
 ## 相关文档

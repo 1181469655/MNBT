@@ -13,7 +13,7 @@ mnbt_register_menu('admin', [
 	'multitabs' => true,
 ]);
 
-mnbt_register_page('admin', 'settings', 'admin/settings.php', 'Webhook 通知');
+mnbt_register_page('admin', 'settings', 'admin/plugin_settings.php', 'Webhook 通知');
 mnbt_register_settings_tab([
 	'title' => 'Webhook 通知',
 	'page' => 'settings',

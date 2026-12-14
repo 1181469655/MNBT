@@ -54,7 +54,7 @@ mnbt_register_menu('admin', [
 	],
 ]);
 
-mnbt_register_page('admin', 'settings', 'admin/settings.php', '启明智联域名设置');
+mnbt_register_page('admin', 'settings', 'admin/plugin_settings.php', '启明智联域名设置');
 mnbt_register_page('admin', 'orders',   'admin/orders.php',   '域名订单记录');
 mnbt_register_page('admin', 'accounts', 'admin/accounts.php', '用户云账号');
 

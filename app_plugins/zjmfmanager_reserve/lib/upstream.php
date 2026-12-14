@@ -2057,7 +2057,7 @@ class ZjmfUpstream
 
 	/**
 	 * 上游主机数据 → 本地展示状态（active/suspend/pending/terminated/unknown）。
-	 * 状态映射委托统一实现 zjmf_map_upstream_status（lib/zjmf.php，主表），
+	 * 状态映射委托统一实现 zjmf_map_upstream_status（lib/reserve_api.php，主表），
 	 * 无状态字段时用 qk 兜底（false 视为不可用）。
 	 */
 	public static function mapHostStatus($data)

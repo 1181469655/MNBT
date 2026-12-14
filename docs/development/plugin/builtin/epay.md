@@ -78,9 +78,8 @@ epay/
 ├── bootstrap.php        # 主入口（注册支付方式 + 设置页 + 网关构造 + 验签回调）
 ├── install.sql          # 无自建表（配置存 MN_plugin_option）
 ├── uninstall.sql
-└── views/
-    └── admin/
-        └── settings.php # 设置页
+└── admin/
+    └── plugin_settings.php # 设置页
 ```
 
 ## 相关文档

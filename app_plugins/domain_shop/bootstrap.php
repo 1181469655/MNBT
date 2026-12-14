@@ -290,8 +290,8 @@ mnbt_add_action('order.paid', function ($order, $ctx = []) {
 	$lx = $order['lx'] ?? '';
 	if ($lx !== 'ymgm') return;
 
-	// ymgm 结算逻辑迁自原核心，已搬到 lib/settle.php
-	require_once __DIR__ . '/lib/settle.php';
+	// ymgm 结算逻辑迁自原核心，已搬到 lib/order_settlement.php
+	require_once __DIR__ . '/lib/order_settlement.php';
 	domain_shop_settle_ymgm($order, $ctx);
 }, 10);
 

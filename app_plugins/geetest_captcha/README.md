@@ -42,5 +42,5 @@ geetest_captcha/
 ├── plugin.json        # 插件元数据
 ├── bootstrap.php      # provider/spa.boot 过滤器 + 二次校验 + 设置保存 AJAX
 ├── adapter.js         # 前端适配器（极验 GT4 bind 模式）
-└── admin/settings.php # 后台配置页（captchaId / captcha_key）
+└── admin/plugin_settings.php # 后台配置页（captchaId / captcha_key）
 ```

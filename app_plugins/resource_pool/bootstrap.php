@@ -25,8 +25,8 @@ mnbt_plugin_register('resource_pool', [
  *  菜单与页面
  * ============================================================ */
 
-mnbt_register_page('admin', 'add',   'admin/add.php',   '添加资源池');
-mnbt_register_page('admin', 'list',  'admin/list.php',  '资源池列表');
+mnbt_register_page('admin', 'add',   'admin/pool_form.php',   '添加资源池');
+mnbt_register_page('admin', 'list',  'admin/pool_listing.php', '资源池列表');
 mnbt_register_page('admin', 'hosts', 'admin/hosts.php', '资源主机管理');
 
 mnbt_register_menu('admin', [

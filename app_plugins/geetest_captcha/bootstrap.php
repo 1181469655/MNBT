@@ -91,7 +91,7 @@ mnbt_register_menu('admin', [
 	'order'     => 28,
 	'multitabs' => true,
 ]);
-mnbt_register_page('admin', 'settings', 'admin/settings.php', '极验行为验证 4.0 设置');
+mnbt_register_page('admin', 'settings', 'admin/plugin_settings.php', '极验行为验证 4.0 设置');
 mnbt_register_settings_tab([
 	'title' => '极验行为验证 4.0',
 	'page'  => 'settings',
