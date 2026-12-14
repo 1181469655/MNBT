@@ -1,0 +1,202 @@
+[
+  {
+    "id": "p2_4-open-auth-static",
+    "channel": "open",
+    "note": "P2-4 /v1/open 通道静态检查：ScopeGateway 登记 open 默认解析器并映射 ext scope（Q9）；OpenAuth 使用 HMAC-SHA256 + hash_equals + ±300 秒窗口 + MNBT_OPEN_KEYS/config open_keys，缺失即 fail-closed；routes.php 仅登记最小 GET /v1/open/ping，不改动 Docker Open 旧外部接口。",
+    "static_checks": [
+      {
+        "file": "src/Http/OpenAuth.php",
+        "contains": [
+          "public const HEADER_KEY = 'X-MNBT-Key';",
+          "public const HEADER_TIMESTAMP = 'X-MNBT-Timestamp';",
+          "public const HEADER_SIGNATURE = 'X-MNBT-Signature';",
+          "public const TIMESTAMP_WINDOW = 300;",
+          "private const ENV_KEYS = 'MNBT_OPEN_KEYS';",
+          "'message' => '缺少开放 API 签名认证信息',",
+          "'message' => '开放 API 未配置接入密钥',",
+          "'message' => '请求时间戳已过期或超前',",
+          "hash_hmac('sha256', $signatureString, $secret);",
+          "if (!hash_equals($expected, $signature)) {",
+          "'open_keys'",
+          "$request->method() . \"\\n\" . $request->path() . \"\\n\" . $timestampRaw . \"\\n\" . $request->rawBody()"
+        ],
+        "not_contains": [
+          "sk-",
+          "MNBT_OPEN_TEST_KEY"
+        ]
+      },
+      {
+        "file": "src/Http/ScopeGateway.php",
+        "contains": [
+          "public const EXT = 'ext';",
+          "self::$resolvers[self::OPEN] = static fn (Request $request): bool => OpenAuth::verify($request);",
+          "self::EXT",
+          "$failure = OpenAuth::failure($request);",
+          "Response::fail($failure['code'], $failure['message'])->send();"
+        ]
+      },
+      {
+        "file": "src/Http/routes.php",
+        "contains": [
+          "\\MNBT\\Http\\Router::add('GET', '/v1/open/ping',",
+          "'scope' => 'open',",
+          "'auth' => 'open',",
+          "\\MNBT\\Http\\Response::ok(['service' => 'mnbt', 'pong' => true], 'ok')"
+        ]
+      },
+      {
+        "file": "api/docker.php",
+        "contains": [
+          "\\MNBT\\Modules\\Docker\\Open\\ProvisionEndpoint::handle($_GET, $_POST);"
+        ],
+        "not_contains": [
+          "\\MNBT\\Http\\Response",
+          "ErrorCode::"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p2_4-open-ping-no-auth",
+    "channel": "open",
+    "note": "开放通道无签名信息：统一包络 code=1000、HTTP 401（ErrorCode 映射），不输出旧结构或裸文本。缺少请求头在读取密钥之前拦截，无需配置 MNBT_OPEN_KEYS。",
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/ping"
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "msg": "缺少开放 API 签名认证信息",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p2_4-open-ping-missing-header",
+    "channel": "open",
+    "note": "开放通道缺少签名/时间戳头之一：仍按未认证统一包络 1000/401。",
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/ping",
+      "headers": {
+        "X-MNBT-Key": "contract-open-key"
+      }
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "msg": "缺少开放 API 签名认证信息",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p2_4-open-ping-bad-signature",
+    "channel": "open",
+    "note": "开放通道携带完整三头但签名/时间戳/密钥任一不合法：统一包络 code=1100、HTTP 403。无论是否配置测试密钥或时间戳是否过期，均稳定返回 1100，仅校验错误命名空间不锁定具体文案。",
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/ping",
+      "headers": {
+        "X-MNBT-Key": "contract-unknown-key",
+        "X-MNBT-Timestamp": "1700000000",
+        "X-MNBT-Signature": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p2_4-open-ping-expired-timestamp",
+    "channel": "open",
+    "note": "开放通道时间戳超出 ±300 秒窗口：统一包络 code=1100、HTTP 403。需要配置 MNBT_OPEN_TEST_KEY（与 MNBT_OPEN_KEYS 中某 key 一致）才能通过密钥存在性校验进入时间戳窗口校验，环境缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_TEST_KEY"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/ping",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_TEST_KEY}",
+        "X-MNBT-Timestamp": "1700000000",
+        "X-MNBT-Signature": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "msg": "请求时间戳已过期或超前",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p2_4-open-ping-ok",
+    "channel": "open",
+    "note": "开放通道正确签名：GET /v1/open/ping 返回统一包络 200/code=0。需要提供新鲜（±300 秒内）的 MNBT_OPEN_TEST_TIMESTAMP 与 MNBT_OPEN_TEST_SIGNATURE（按 README 公式用测试密钥计算，禁止写入真实密钥），并确保服务端 MNBT_OPEN_KEYS/config['open_keys'] 含该测试密钥；任一环境变量缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_TEST_KEY",
+      "MNBT_OPEN_TEST_TIMESTAMP",
+      "MNBT_OPEN_TEST_SIGNATURE"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/ping",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_TEST_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_TEST_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_TEST_SIGNATURE}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "msg": "ok",
+        "data": {
+          "service": "mnbt",
+          "pong": true
+        }
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  }
+]

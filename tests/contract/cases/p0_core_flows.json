@@ -1,8 +1,44 @@
 [
   {
+    "id": "p0-core-admin-login-fail",
+    "channel": "internal",
+    "note": "P0 admin 登录失败分支（P2-2 统一包络）：POST /v1/admin/session 错误密码返回 HTTP 409、code=4000、msg=用户名或密码错误。需要登录前会话 Cookie+CSRF（MNBT_ADMIN_LOGIN_COOKIE / MNBT_ADMIN_CSRF），管理员未开启验证码；放在登录正例之前，避免登录成功轮换会话导致本用例 CSRF 失配。",
+    "requires": [
+      "MNBT_ADMIN_USER",
+      "MNBT_ADMIN_CSRF",
+      "MNBT_ADMIN_LOGIN_COOKIE"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/admin/session",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_ADMIN_CSRF}"
+      },
+      "cookie": "${MNBT_ADMIN_LOGIN_COOKIE}",
+      "form": {
+        "user": "${MNBT_ADMIN_USER}",
+        "pass": "contract-wrong-password"
+      }
+    },
+    "expect": {
+      "http": 409,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 4000,
+        "msg": "用户名或密码错误",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
     "id": "p0-core-admin-login-ok",
     "channel": "internal",
-    "note": "P0 admin 登录正例：POST /v1/admin/session。阶段 1 登录响应仍为旧形状 {success,code,msg,redirect}，code/msg 为中文文案。需要已登录前会话 Cookie+CSRF（MNBT_ADMIN_LOGIN_COOKIE / MNBT_ADMIN_CSRF），且测试站管理员未开启验证码；开启验证码时需按现有参数补充 captchaVerification/captchaToken。",
+    "note": "P0 admin 登录正例：POST /v1/admin/session。P2-2 起统一 JSON 包络 {success,code,msg,data,meta}（成功 code=0、msg=登陆成功、data=null）。需要登录前会话 Cookie+CSRF（MNBT_ADMIN_LOGIN_COOKIE / MNBT_ADMIN_CSRF），且测试站管理员未开启验证码；开启验证码时需按现有参数补充 captchaVerification/captchaToken。",
     "requires": [
       "MNBT_ADMIN_USER",
       "MNBT_ADMIN_PASS",
@@ -23,19 +59,59 @@
     },
     "expect": {
       "http": 200,
-      "shape": "legacy",
+      "shape": "success",
       "fields": {
         "success": true,
-        "code": "登陆成功",
+        "code": 0,
         "msg": "登陆成功",
-        "redirect": null
+        "data": null
       }
-    }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p0-core-user-login-fail",
+    "channel": "internal",
+    "note": "P0 user 登录失败分支（P2-2 统一包络）：POST /v1/user/session 错误密码返回 HTTP 401、code=1000、msg=用户不存在或密码错误！。需要登录前会话 Cookie+CSRF（MNBT_USER_LOGIN_COOKIE / MNBT_USER_CSRF），且未开启用户登录验证码；放在登录正例之前，避免登录成功轮换会话导致本用例 CSRF 失配。",
+    "requires": [
+      "MNBT_USER_USERNAME",
+      "MNBT_USER_CSRF",
+      "MNBT_USER_LOGIN_COOKIE"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/user/session",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_USER_CSRF}"
+      },
+      "cookie": "${MNBT_USER_LOGIN_COOKIE}",
+      "form": {
+        "user": "${MNBT_USER_USERNAME}",
+        "pass": "contract-wrong-password"
+      }
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "msg": "用户不存在或密码错误！",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
   },
   {
     "id": "p0-core-user-login-ok",
     "channel": "internal",
-    "note": "P0 user 登录正例：POST /v1/user/session。阶段 1 登录响应仍为旧形状 {success,code,msg,redirect}。需要登录前会话 Cookie+CSRF（MNBT_USER_LOGIN_COOKIE / MNBT_USER_CSRF），且测试站未开启用户登录验证码（yzme=false）；数据库存在对应 MN_zj 主机账号。",
+    "note": "P0 user 登录正例：POST /v1/user/session。P2-2 起统一 JSON 包络 {success,code,msg,data,meta}（成功 code=0、msg=登陆成功、data=null）。需要登录前会话 Cookie+CSRF（MNBT_USER_LOGIN_COOKIE / MNBT_USER_CSRF），且测试站未开启用户登录验证码（yzme=false）；数据库存在对应 MN_zj 主机账号。",
     "requires": [
       "MNBT_USER_USERNAME",
       "MNBT_USER_PASS",
@@ -56,14 +132,18 @@
     },
     "expect": {
       "http": 200,
-      "shape": "legacy",
+      "shape": "success",
       "fields": {
         "success": true,
-        "code": "登陆成功",
+        "code": 0,
         "msg": "登陆成功",
-        "redirect": null
+        "data": null
       }
-    }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
   },
   {
     "id": "p0-core-csrf-reject",
@@ -202,7 +282,7 @@
   {
     "id": "p0-admin-host-provision-ok",
     "channel": "internal",
-    "note": "P0 开通主机正例：已登录管理员 POST /v1/admin/hosts（btdh/user/pass/datae/webkj/sqlkj/ll/ymbds/kg）。会在真实宝塔节点建站并写入 MN_zj 一行，响应阶段 1 仍为旧形状 json_exit('添加成功')；需要数据库环境执行 dbDelta（MNBT_DB_*）、有效管理员会话 Cookie+CSRF、可用宝塔节点与唯一新主机账号。",
+    "note": "P0 开通主机正例：已登录管理员 POST /v1/admin/hosts（btdh/user/pass/datae/webkj/sqlkj/ll/ymbds/kg）。会在真实宝塔节点建站并写入 MN_zj 一行；P2-2 起响应为统一 JSON 包络 {success,code,msg,data,meta}（成功 code=0、msg=添加成功、data=null）；需要数据库环境执行 dbDelta（MNBT_DB_*）、有效管理员会话 Cookie+CSRF、可用宝塔节点与唯一新主机账号（用例不带幂等键，按普通写请求执行）。",
     "requires": [
       "MNBT_ADMIN_SESSION_COOKIE",
       "MNBT_ADMIN_SESSION_CSRF",
@@ -231,17 +311,21 @@
     },
     "expect": {
       "http": 200,
-      "shape": "legacy",
+      "shape": "success",
       "fields": {
         "success": true,
-        "code": "添加成功",
+        "code": 0,
         "msg": "添加成功",
-        "redirect": null
+        "data": null
       },
       "dbDelta": {
         "MN_zj": 1
       }
-    }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
   },
   {
     "id": "p0-docker-open-kt-positive",

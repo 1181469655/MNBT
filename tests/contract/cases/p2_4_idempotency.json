@@ -1,0 +1,217 @@
+[
+  {
+    "id": "p2_4-idempotency-static",
+    "channel": "static",
+    "note": "P2-4 写操作幂等键静态检查：仅 json 通道 + 路由 idempotent=true + POST/PUT/PATCH/DELETE 生效；键来源/白名单/冲突 3100/校验 2000/fail-open 与迁移 v190（MySQL 5.6 兼容、唯一键长度 680<767、表前缀 MN_）就位；说明见 tests/contract/README.md。",
+    "static_checks": [
+      {
+        "file": "src/Http/Idempotency.php",
+        "contains": [
+          "public const HEADER = 'X-Request-Id';",
+          "public const PARAM = 'request_id';",
+          "private const TABLE = 'MN_idempotency_keys';",
+          "private const DEFAULT_TTL = 86400;",
+          "private const WRITE_METHODS = ['POST', 'PUT', 'PATCH', 'DELETE'];",
+          "private const KEY_PATTERN = '/^[A-Za-z0-9._:\\-]{1,128}$/';",
+          "ErrorCode::VALIDATION_FAILED,",
+          "'request_id 非法：长度需为 1~128，且仅允许字母、数字与 . _ : -'",
+          "Response::fail(ErrorCode::CONFLICT, '幂等键冲突：相同 request_id 的请求参数不一致')",
+          "hash('sha256', $method . \"\\n\" . $path . \"\\n\" . $queryString . \"\\n\" . $request->rawBody())",
+          "INSERT INTO `MN_idempotency_keys`",
+          "fail-open"
+        ],
+        "not_contains": [
+          "md5("
+        ]
+      },
+      {
+        "file": "src/Http/Router.php",
+        "contains": [
+          "if ($responseType === 'json' && !empty($entry['idempotent']) && Idempotency::supportsMethod($request->method())) {",
+          "Idempotency::begin($idemScope, $request->method(), $request->path(), $request);",
+          "Idempotency::STATUS_REPLAY",
+          "private static function storeIdempotency(array $idem, Response $response): void"
+        ]
+      },
+      {
+        "file": "src/Http/Request.php",
+        "contains": [
+          "public function query(): array"
+        ]
+      },
+      {
+        "file": "database/migrations/v190_idempotency_keys.sql",
+        "contains": [
+          "CREATE TABLE IF NOT EXISTS `MN_idempotency_keys`",
+          "`path_hash` char(64) CHARACTER SET ascii NOT NULL DEFAULT ''",
+          "`request_id` varchar(128) NOT NULL",
+          "`response_json` longtext NOT NULL",
+          "UNIQUE KEY `uk_idem_lookup` (`scope`,`method`,`path_hash`,`request_id`)",
+          "KEY `idx_expire` (`expire_at`)",
+          "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
+          "DROP TABLE IF EXISTS `MN_idempotency_keys`"
+        ],
+        "not_contains": [
+          "`json`",
+          "GENERATED ALWAYS",
+          "WITH RECURSIVE"
+        ]
+      },
+      {
+        "file": "install/repair_tables.sql",
+        "contains": [
+          "CREATE TABLE IF NOT EXISTS `MN_idempotency_keys`",
+          "UNIQUE KEY `uk_idem_lookup` (`scope`,`method`,`path_hash`,`request_id`)"
+        ]
+      },
+      {
+        "file": "tests/contract/README.md",
+        "contains": [
+          "X-Request-Id",
+          "request_id",
+          "MN_idempotency_keys",
+          "v190_idempotency_keys.sql",
+          "MNBT_IDEMPOTENCY_TTL",
+          "幂等键冲突：相同 request_id 的请求参数不一致"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p2_4-idempotency-invalid-key",
+    "channel": "idempotency",
+    "note": "幂等键格式非法（含白名单外字符 @）：返回统一包络 code=2000、HTTP 400，且不执行 handler。复用管理员会话/CSRF；环境缺失时 SKIP。",
+    "requires": [
+      "MNBT_ADMIN_CSRF",
+      "MNBT_ADMIN_LOGIN_COOKIE"
+    ],
+    "request": {
+      "method": "DELETE",
+      "path": "/v1/admin/session",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_ADMIN_CSRF}",
+        "X-Request-Id": "bad@id!",
+        "Cookie": "${MNBT_ADMIN_LOGIN_COOKIE}"
+      }
+    },
+    "expect": {
+      "http": 400,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 2000,
+        "msg": "request_id 非法：长度需为 1~128，且仅允许字母、数字与 . _ : -",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p2_4-idempotency-first",
+    "channel": "idempotency",
+    "note": "幂等首跑：DELETE /v1/admin/session（idempotent=true、auth=none、JSON 包络）携带固定 X-Request-Id 执行 handler 并落库（v190 表存在时）。复用管理员会话/CSRF；logout 不轮换会话，可安全重复调用。数据库环境缺失时 SKIP。",
+    "requires": [
+      "MNBT_ADMIN_CSRF",
+      "MNBT_ADMIN_LOGIN_COOKIE",
+      "MNBT_DB_HOST",
+      "MNBT_DB_NAME"
+    ],
+    "request": {
+      "method": "DELETE",
+      "path": "/v1/admin/session",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_ADMIN_CSRF}",
+        "X-Request-Id": "contract-idem-logout-0001",
+        "Cookie": "${MNBT_ADMIN_LOGIN_COOKIE}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "msg": "您已成功注销本次登陆",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p2_4-idempotency-replay",
+    "channel": "idempotency",
+    "note": "幂等重放：与 p2_4-idempotency-first 完全相同的 DELETE 路径、请求头与 X-Request-Id，应直接回放首次落库的状态码与 JSON（handler 不再执行），响应与首次一致。表未迁移时退化为再次正常执行，仍返回相同成功包络。",
+    "requires": [
+      "MNBT_ADMIN_CSRF",
+      "MNBT_ADMIN_LOGIN_COOKIE",
+      "MNBT_DB_HOST",
+      "MNBT_DB_NAME"
+    ],
+    "request": {
+      "method": "DELETE",
+      "path": "/v1/admin/session",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_ADMIN_CSRF}",
+        "X-Request-Id": "contract-idem-logout-0001",
+        "Cookie": "${MNBT_ADMIN_LOGIN_COOKIE}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "msg": "您已成功注销本次登陆",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p2_4-idempotency-conflict",
+    "channel": "idempotency",
+    "note": "幂等冲突：相同 X-Request-Id 但查询串不同（指纹包含规范化查询串），返回统一包络 code=3100、HTTP 409。需要已应用 v190 迁移（表缺失时 fail-open 会返回 200，从而暴露迁移缺失）；dbDelta 断言冲突不新增记录。数据库环境缺失时 SKIP。",
+    "requires": [
+      "MNBT_ADMIN_CSRF",
+      "MNBT_ADMIN_LOGIN_COOKIE",
+      "MNBT_DB_HOST",
+      "MNBT_DB_NAME"
+    ],
+    "request": {
+      "method": "DELETE",
+      "path": "/v1/admin/session?contract_conflict=1",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_ADMIN_CSRF}",
+        "X-Request-Id": "contract-idem-logout-0001",
+        "Cookie": "${MNBT_ADMIN_LOGIN_COOKIE}"
+      }
+    },
+    "expect": {
+      "http": 409,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 3100,
+        "msg": "幂等键冲突：相同 request_id 的请求参数不一致",
+        "data": null
+      },
+      "dbDelta": {
+        "MN_idempotency_keys": 0
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  }
+]

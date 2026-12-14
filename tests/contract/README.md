@@ -9,10 +9,12 @@
 - `routes-core-baseline.json`：核心路由清单基线（由 `php tools/route-inventory.php --write` 生成，来源 `Router::routes(null)`）
 - `plugin-routes-baseline.json`：插件静态注册基线（`mnbt_register_route()` / `mnbt_register_ajax()`，含 count 与逐条参数）
 - `cases/*.json`：
-  - `a1_api_freeze.json`：A1 `api/api.php` 冻结检查（8 个 gn 入口、码值/文案、兼容模式、`mn_vs` 检查）及 HTTP 用例
-  - `a2_app_v1.json`：A2 `/app/v1` 包络冻结检查（`success/code/msg/redirect/data/meta`、`meta.api=app/v1`）及配对失败分支
-  - `a9_plugin_routes.json`：插件路由基线存在性/计数范围、`mobile_bridge` 路由、核心基线关键路由
-  - `p0_core_flows.json`：admin/user 登录、CSRF 拒绝、`/v1/user/pay`、`/v1/admin/hosts`、`/api/docker.php?gn=kt`
+  - `a1_api_freeze.json`：A1 `api/api.php` 冻结检查（全部 gn 入口、码值/文案、兼容模式、`mn_vs` 检查、未混入统一包络）及 HTTP 用例
+  - `a2_app_v1.json`：A2 `/app/v1` 包络冻结检查（`success/code/msg/redirect/data/meta`、`meta.api=app/v1`、不引用内核包络类）及配对失败分支
+  - `a9_plugin_routes.json`：插件路由基线固定计数（110/71）与 `/v1` 前缀禁令、`mobile_bridge` 路由、核心基线关键路由、A1/A2 冻结入口静态检查
+  - `p0_core_flows.json`：admin/user 登录、CSRF 拒绝、`/v1/user/pay`、`/v1/admin/hosts`、`/api/docker.php?gn=kt`（内部 `/v1` 已按 P2-2 统一包络断言）
+  - `p2_4_open_channel.json`：`/v1/open/ping` 签名鉴权静态检查与无头 1000/401、缺头、错误签名/过期时间戳 1100/403、正确签名成功（环境缺失 SKIP）
+  - `p2_4_idempotency.json`：写操作幂等键静态检查与非法键 2000/400、同 `X-Request-Id` 首跑/重放、同键不同参数 3100/409 冲突（需数据库与 v190 迁移，缺失 SKIP）
 
 ## 运行
 
@@ -125,12 +127,12 @@ curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-
   - 用户支付下单：`MNBT_PAY_TYPE`、`MNBT_PAY_PROGRAM_ID`
   - Docker 开通：`MNBT_DOCKER_NODE_ID`、`MNBT_DOCKER_KEYE`、`MNBT_DOCKER_USER`、`MNBT_DOCKER_PASS`
   - 开放 API 签名：`MNBT_OPEN_TEST_KEY`、`MNBT_OPEN_TEST_TIMESTAMP`、`MNBT_OPEN_TEST_SIGNATURE`（由测试人员按上文命令现算，时间戳需在 ±300 秒内；缺任一即 SKIP）
-  - 幂等键用例：复用 `MNBT_ADMIN_CSRF`、`MNBT_ADMIN_LOGIN_COOKIE` 与数据库 `MNBT_DB_HOST`/`MNBT_DB_NAME`（用例带 `dbDelta`，缺数据库环境即 SKIP；需已应用 v190 迁移）
+  - 幂等键用例：复用 `MNBT_ADMIN_CSRF`、`MNBT_ADMIN_LOGIN_COOKIE` 与数据库 `MNBT_DB_HOST`/`MNBT_DB_NAME`（缺会话或数据库环境即 SKIP；冲突用例带 `dbDelta` 断言并需已应用 v190 迁移）
 
 ## 约定与注意
 
-- 阶段 1 的 `/v1` 登录、主机开通等旧接口仍返回 `legacy` 形状（`success/code/msg/redirect`，code 可为中文文案）；
-  A1 `/api/api.php` 与 Docker 外部 API 固定返回 `a1` 形状；`/app/v1` 返回 `a2` 形状；新通道统一 `success` 形状。
+- `routes-core-baseline.json` 为 P2-0 生成的历史快照（count=189，早于 P2-3 元数据补齐与 P2-4 `/v1/open/ping`）；当前开发机无 PHP 环境未刷新，需在具备 PHP >= 8.2 的环境执行 `php tools/route-inventory.php --write` 更新。
+- 阶段 2 P2-2 之后内部 `/v1` 接口统一返回 `success` 形状（`success/code/msg/data/meta`，`code` 为数字）；A1 `/api/api.php` 与 Docker 外部 API 固定返回 `a1` 形状；`/app/v1` 返回 `a2` 形状；新 `/v1/open` 通道统一 `success` 形状。
 - 写操作 HTTP 用例（主机开通、Docker 开通）会对真实环境产生数据变更，需在可重置的测试库/节点上运行。
 - 登录正例假设测试站未开启登录验证码；若开启，需按当前接口补充 `captchaVerification`（内置）或 `captchaToken`（插件）字段。
 - 静态用例不依赖站点与数据库，可在任意开发机离线运行；HTTP 用例在未配置环境时只输出 SKIP。

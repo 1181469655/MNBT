@@ -2,7 +2,7 @@
   {
     "id": "a2-app-v1-envelope-static",
     "channel": "a2",
-    "note": "A2 /app/v1 统一包络冻结检查：envelope.php 必须输出 success/code/msg/redirect/data/meta 且 meta.api=app/v1；路由来自 mobile_bridge/bootstrap.php。",
+    "note": "A2 /app/v1 统一包络冻结检查：envelope.php 必须输出 success/code/msg/redirect/data/meta 且 meta.api=app/v1，且不得混入内核 /v1 统一包络类（ErrorCode/MNBT\\Http\\Response）；路由仅来自 mobile_bridge/bootstrap.php 的 /app/v1 前缀（P2-2 迁移不得把 redirect 字段移除或改成内核包络）。",
     "static_checks": [
       {
         "file": "app_plugins/mobile_bridge/lib/envelope.php",
@@ -15,6 +15,10 @@
           "'meta' => mnbt_app_bridge_meta($GLOBALS['mnbt_app_action'] ?? ''),",
           "'api' => 'app/v1',",
           "function mnbt_app_send"
+        ],
+        "not_contains": [
+          "\\MNBT\\Http\\",
+          "ErrorCode::"
         ]
       },
       {
@@ -22,6 +26,11 @@
         "contains": [
           "mnbt_register_route('POST', '/app/v1/{action}', 'mnbt_app_dispatch', 10, null, true);",
           "mnbt_register_route('GET', '/app/v1/pair_page', 'mnbt_app_pair_page', 10, null, true);"
+        ],
+        "not_contains": [
+          "Router::add",
+          "'/v1/",
+          "\\MNBT\\Http\\"
         ]
       },
       {

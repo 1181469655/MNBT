@@ -2,7 +2,7 @@
   {
     "id": "a9-plugin-routes-baseline",
     "channel": "static",
-    "note": "A9 插件路由基线：plugin-routes-baseline.json 必须存在，register_route 计数在 100~130，register_ajax 计数在 60~90。",
+    "note": "A9 插件路由基线冻结：plugin-routes-baseline.json 必须存在，register_route 固定 110 条、register_ajax 固定 71 条（P2-3 审计基线），且不得出现任何 /v1/ 前缀的插件路由（插件旧路由冻结，Q9 的 /v1/ext 由内核后续托管）。",
     "static_checks": [
       {
         "file": "tests/contract/plugin-routes-baseline.json"
@@ -16,14 +16,16 @@
           },
           {
             "path": "count.register_route",
-            "min": 100,
-            "max": 130
+            "equals": 110
           },
           {
             "path": "count.register_ajax",
-            "min": 60,
-            "max": 90
+            "equals": 71
           }
+        ],
+        "not_contains": [
+          "\"path\": \"/v1/",
+          "\"path\": \"/v1/ext/"
         ]
       }
     ]
@@ -61,6 +63,11 @@
         "contains": [
           "mnbt_register_route('POST', '/app/v1/{action}', 'mnbt_app_dispatch', 10, null, true);",
           "mnbt_register_route('GET', '/app/v1/pair_page', 'mnbt_app_pair_page', 10, null, true);"
+        ],
+        "not_contains": [
+          "Router::add",
+          "'/v1/",
+          "\\MNBT\\Http\\"
         ]
       }
     ]
@@ -112,6 +119,57 @@
             },
             "min": 1
           }
+        ],
+        "not_contains": [
+          "\"path\": \"/v1/ext/"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a9-frozen-entrypoints-static",
+    "channel": "static",
+    "note": "A1/A2/A9 冻结入口检查：api/api.php 保持旧外部协议；api/docker.php 与 api/node.php 仍委托 Docker Open / NodeAgent 旧端点；src/Modules/Docker/Open 保持旧 a1 响应形状（success/code/msg），不迁移为统一包络；app_plugins 保持 mnbt_register_route 插件注册路径。",
+    "static_checks": [
+      {
+        "file": "api/api.php",
+        "contains": [
+          "function api_json_exit($code, $msg, $extra = []) {",
+          "'success' => ((int)$code === 200),"
+        ],
+        "not_contains": [
+          "\\MNBT\\Http\\",
+          "ErrorCode::",
+          "'meta' =>"
+        ]
+      },
+      {
+        "file": "api/docker.php",
+        "contains": [
+          "\\MNBT\\Modules\\Docker\\Open\\ProvisionEndpoint::handle($_GET, $_POST);"
+        ],
+        "not_contains": [
+          "\\MNBT\\Http\\",
+          "ErrorCode::"
+        ]
+      },
+      {
+        "file": "api/node.php",
+        "contains": [
+          "(new \\MNBT\\Modules\\Node\\NodeAgentEndpoint())->handle($_GET, (string)file_get_contents('php://input'));"
+        ]
+      },
+      {
+        "file": "src/Modules/Docker/Open/OpenContext.php",
+        "contains": [
+          "'success' => $code === 200,",
+          "'code' => $code,",
+          "'msg' => $msg,"
+        ],
+        "not_contains": [
+          "\\MNBT\\Http\\Response",
+          "ErrorCode::",
+          "'meta' =>"
         ]
       }
     ]
