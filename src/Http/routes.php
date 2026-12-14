@@ -35,3 +35,14 @@ $mnbtCaptchaRoute = static function (array $params, array $ctx): bool {
 	'summary' => '行为验证码（第三方组件协议，保持原形状）',
 	'tags' => ['public', 'captcha'],
 ]);
+
+// 开放 API（/v1/open，Q8/Q9）：密钥签名鉴权由 ScopeGateway → OpenAuth 统一执行
+\MNBT\Http\Router::add('GET', '/v1/open/ping', static function (array $params, array $ctx): \MNBT\Http\Response {
+	return \MNBT\Http\Response::ok(['service' => 'mnbt', 'pong' => true], 'ok');
+}, [
+	'scope' => 'open',
+	'auth' => 'open',
+	'summary' => '开放 API 连通性探测',
+	'tags' => ['open'],
+	'errors' => [1000, 1100],
+]);

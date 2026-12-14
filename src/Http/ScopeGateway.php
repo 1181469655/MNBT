@@ -7,7 +7,7 @@ use MNBT\Security\CurrentUser;
 /**
  * Scope 网关与基址注入（R21）
  *
- * 五类通道（admin / user / docker / open / mobile）只在这里判定一次：
+ * 五类通道（admin / user / docker / open / mobile，另含 Q9 的 ext）只在这里判定一次：
  * 路由只声明 scope 或 auth 要求，不自己实现鉴权与基址计算。
  * 基址不再依赖 SCRIPT_NAME：以项目物理根与 DOCUMENT_ROOT 的关系为准，
  * 因此 index.php?_r=/v1/... 与子目录部署都能得到同一套绝对地址。
@@ -18,16 +18,32 @@ final class ScopeGateway
 	public const USER = 'user';
 	public const DOCKER = 'docker';
 	public const OPEN = 'open';
+	public const EXT = 'ext';
 	public const MOBILE = 'mobile';
 	public const PUBLIC_SCOPE = 'public';
 
 	/** @var array<string, callable> open / mobile 等通道的鉴权实现，由各自入口适配层登记 */
 	private static array $resolvers = [];
 
+	/** open 通道是否已登记默认密钥签名解析器（OpenAuth） */
+	private static bool $openDefaultRegistered = false;
+
 	/** 登记通道鉴权实现（open 走密钥签名、mobile 走 Bearer 令牌，均在后续阶段接入） */
 	public static function register(string $scope, callable $resolver): void
 	{
 		self::$resolvers[$scope] = $resolver;
+	}
+
+	/** open 通道默认解析器：密钥签名（OpenAuth），已显式 register('open', ...) 时尊重外部实现 */
+	private static function ensureDefaultResolvers(): void
+	{
+		if (self::$openDefaultRegistered || isset(self::$resolvers[self::OPEN])) {
+			return;
+		}
+		if (class_exists(OpenAuth::class)) {
+			self::$resolvers[self::OPEN] = static fn (Request $request): bool => OpenAuth::verify($request);
+			self::$openDefaultRegistered = true;
+		}
 	}
 
 	/** 当前请求所属 scope */
@@ -44,7 +60,7 @@ final class ScopeGateway
 			return self::MOBILE;
 		}
 		if (preg_match('#^/v1/([a-z]+)(?:/|$)#', $path, $m)) {
-			return in_array($m[1], [self::ADMIN, self::USER, self::DOCKER, self::OPEN, self::PUBLIC_SCOPE], true)
+			return in_array($m[1], [self::ADMIN, self::USER, self::DOCKER, self::OPEN, self::EXT, self::PUBLIC_SCOPE], true)
 				? $m[1]
 				: self::PUBLIC_SCOPE;
 		}
@@ -76,6 +92,7 @@ final class ScopeGateway
 		if ($auth === self::DOCKER) {
 			return function_exists('docker_auth_current') && docker_auth_current() !== null;
 		}
+		self::ensureDefaultResolvers();
 		if (is_string($auth) && isset(self::$resolvers[$auth])) {
 			return (bool)call_user_func(self::$resolvers[$auth], $request ?? Request::current());
 		}
@@ -94,6 +111,18 @@ final class ScopeGateway
 	public static function authorize($auth, ?Request $request = null): void
 	{
 		$request = $request ?? Request::current();
+		// open 通道：区分「缺少认证信息 1000」与「签名/权限失败 1100」，仍输出统一包络
+		if ($auth === self::OPEN && class_exists(OpenAuth::class)) {
+			self::ensureDefaultResolvers();
+			if (self::$openDefaultRegistered) {
+				$failure = OpenAuth::failure($request);
+				if ($failure === null) {
+					return;
+				}
+				Response::fail($failure['code'], $failure['message'])->send();
+				exit;
+			}
+		}
 		if (self::check($auth, $request)) {
 			return;
 		}
