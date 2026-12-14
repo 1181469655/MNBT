@@ -12,30 +12,19 @@ description: tdesign 主题与 PHP 的对接:三端入口映射、__TD_BOOT__ �
 | 访问 | SPA 路由 |
 |------|----------|
 | `/admin/login.php` | `#/login` |
-| `/admin/index.php` `/admin/sy.php` | `#/dashboard` |
-| `/admin/set.php?gn=wz` | `#/settings/website` |
-| `/admin/set.php?gn=gl` | `#/settings/admin` |
-| `/admin/set.php?gn=api` | `#/settings/api` |
-| `/admin/set.php?gn=mail` | `#/settings/mail` |
-| `/admin/set.php?gn=kzmb` | `#/settings/panel` |
-| `/admin/set.php?gn=jk` | `#/settings/monitor` |
-| `/admin/set.php?gn=theme` | `#/settings/theme` |
-| `/admin/set.php?gn=yzf` | `#/pay` |
-| `/admin/list.php?gn=zj` | `#/host` |
-| `/admin/list.php?gn=bt` | `#/baota` |
-| `/admin/list.php?gn=dd` | `#/order` |
-| `/admin/list.php?gn=cx` | `#/program` |
-| `/admin/list.php?gn=log` | `#/log` |
-| `/admin/add.php?gn=zj` | `#/host/add` |
-| `/admin/add.php?gn=bt` | `#/baota/add` |
-| `/admin/add.php?gn=cx` | `#/program/add` |
-| `/admin/add.php?gn=dr` | `#/program/import` |
+| `/admin/index.php` | `#/dashboard` |
 | `/admin/node.php` | `#/node` |
 | `/admin/node.php?tab=scan` | `#/node/scan` |
 | `/admin/plugin_manage.php` | `#/plugin` |
 | `/admin/pay_settings.php` | `#/pay` |
 | `/admin/tutorial.php` | `#/tutorial` |
 | `/admin/update.php` | `#/update` |
+
+> P3-3 起旧别名页 `admin/sy.php`、`admin/set.php`、`admin/list.php`、`admin/add.php` 及其 tdesign 旧视图已删除。
+> 仪表盘、系统设置、列表、添加统一从规范入口 `/admin/index.php` 的 hash 路由进入：
+> `#/settings/website`、`#/settings/admin`、`#/settings/api`、`#/settings/mail`、`#/settings/panel`、
+> `#/settings/monitor`、`#/settings/theme`、`#/pay`、`#/host`、`#/baota`、`#/order`、`#/program`、
+> `#/log`、`#/host/add`、`#/baota/add`、`#/program/add`、`#/program/import`、`#/docker/node/add`。
 
 ## 用户端入口映射
 

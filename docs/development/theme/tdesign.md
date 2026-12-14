@@ -40,7 +40,7 @@ description: tdesign 主题说明:特性、目录结构、编译、启用、设�
 |------|------|
 | 登录页 | 左侧背景图 + 右侧登录区,验证码支持,登录态自动跳转 |
 | 控制台壳 | 深色侧栏 + 顶栏,折叠/移动端抽屉,退出登录确认 |
-| 仪表盘 | 公告 / 系统信息 / 检查更新(`sy.php` 注入 `$sy`) |
+| 仪表盘 | 公告 / 系统信息 / 检查更新(`admin/index.php` 启动注入 `$sy`) |
 | 系统管理 | 网站设置 / 管理设置 / API / 邮箱 / 控制面板 / 监控 / 系统更新 / 操作日志 |
 | 主机管理 | 主机列表(服务端分页) / 添加主机 / 批量删除 |
 | 节点与宝塔 | 宝塔列表(通信检测 / PHP 版本管理) / 添加宝塔 / 节点列表 / 违禁词扫描 |
@@ -85,10 +85,7 @@ templates/tdesign/
 │   ├── head.php               # 插件页 iframe 壳(Bootstrap/lyear)
 │   ├── assets/                # head 壳所需 CSS(admin-common 等)
 │   ├── login.php              # 登录页入口
-│   ├── index.php / sy.php     # 仪表盘入口(sy.php 注入 $sy)
-│   ├── set.php                # 设置类页面(set.php?gn=xxx → SPA 路由)
-│   ├── list.php               # 列表类页面(list.php?gn=xxx → SPA 路由)
-│   ├── add.php                # 添加类页面(add.php?gn=xxx → SPA 路由)
+│   ├── index.php              # 首页/SPA 规范入口(启动注入 $sy,hash 路由承载仪表盘/设置/列表/添加等)
 │   ├── node.php               # 节点入口(node.php?tab=scan → 违禁词)
 │   ├── plugin_manage.php      # 插件管理
 │   ├── pay_settings.php       # 支付设置

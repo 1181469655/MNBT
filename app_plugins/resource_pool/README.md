@@ -84,12 +84,14 @@
 
 ## 主机列表「资源池」列的实现
 
-不改核心 `templates/default/admin/list.php`。插件通过
+原管理端主机列表页 `admin/list.php?gn=zj` 的「资源池」列通过
 `mnbt_register_partial_override('admin', 'head', ...)` 在管理端 `head` 之后注入一段脚本，
-包装 `$.fn.bootstrapTable`，在核心初始化主机表时把「资源池」列插到「主机操作」列之前，
+包装 `$.fn.bootstrapTable`，在初始化主机表时把「资源池」列插到「主机操作」列之前，
 按行数据的 `user` 字段匹配资源池名。
 
-- 仅在 `admin/list.php?gn=zj` 生效，其他页面回调直接返回 `null`
+- P3-3 已删除旧入口 `admin/list.php` 与 `templates/tdesign/admin/list.php`，该 partial override
+  不再有活动入口（脚本名不是 `list.php` 时直接返回 `null`），仅保留无害降级逻辑；
+  主机列表的规范入口为管理端 SPA 路由 `#/host`
 - 包装时保留库自身属性（`VERSION` / `locales` / `defaults` 等）
 - 全程 `try/catch`，注入失败则静默降级，不影响原页面
 - 资源池名做 HTML 转义；未归属的主机显示 `-`

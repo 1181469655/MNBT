@@ -364,8 +364,8 @@ function mnbt_panel_logo_max_mb()
 
 /**
  * 系统信息（仪表盘）字段的唯一数据源：管理端启动注入（templates/tdesign/admin/index.php）、
- * 旧控制器（admin/sy.php）与 AJAX（admin/api/gg.php 的 system_info）三处共用同一份，
- * 免得同一组数字在三处各算一遍、改一处漏两处（SPA 的 info 会被 AJAX 整体覆盖，字段必须齐）。
+ * /v1 接口（src/Modules/Dashboard/Http/DashboardController.php）与 AJAX（admin/api/gg.php 的 system_info）共用同一份，
+ * 免得同一组数字在各处各算一遍、改一处漏两处（SPA 的 info 会被 AJAX 整体覆盖，字段必须齐）。
  * php_security 走 MPHX/BL.php 的 mnbt_php_security_status()：PHP 补丁版本只在那张表里出现一次。
  */
 function mnbt_sys_info()

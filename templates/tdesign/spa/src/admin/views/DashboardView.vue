@@ -211,7 +211,7 @@ try {
   if (localStorage.getItem('td_admin_ad_closed') === '1') bannerVisible.value = false
 } catch { /* ignore */ }
 
-// 系统信息:优先从 boot.sy 读取(如果由 sy.php 控制器加载),否则通过 AJAX 获取
+// 系统信息:优先从 boot.sy 读取(如果由 admin/index.php 启动注入),否则通过 AJAX 获取
 const bootSy = boot.sy || {}
 
 const info = ref({

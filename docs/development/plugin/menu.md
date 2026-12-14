@@ -59,7 +59,7 @@ mnbt_register_page('user', 'index', 'user/index.php', '用户页');
 
 ### 3.4.1 页面接管（Page Override）
 
-让插件**接管或包裹已有主题页面的整页输出**，无需修改主题文件。当核心入口（`user/index.php`、`admin/list.php` 等）调用 `mnbt_render($view)` 时，引擎会按 priority 升序遍历所有注册的 override 回调，第一个返回非 null 的值即生效，后续回调不再调用（短路语义）。
+让插件**接管或包裹已有主题页面的整页输出**，无需修改主题文件。当核心入口（`user/index.php`、`admin/index.php` 等）调用 `mnbt_render($view)` 时，引擎会按 priority 升序遍历所有注册的 override 回调，第一个返回非 null 的值即生效，后续回调不再调用（短路语义）。
 
 ```php
 // 模式 1：完全接管（替换整页）
@@ -77,8 +77,8 @@ mnbt_register_page_override('user', 'index', function ($vars) {
 });
 
 // 模式 3：管理端接管 + 优先级控制
-mnbt_register_page_override('admin', 'list', function ($vars) {
-    if (($_GET['gn'] ?? '') === 'plugin_section') {
+mnbt_register_page_override('admin', 'index', function ($vars) {
+    if (($_GET['tab'] ?? '') === 'plugin_section') {
         return render_my_plugin_page();
     }
     return null;
@@ -88,7 +88,7 @@ mnbt_register_page_override('admin', 'list', function ($vars) {
 | 参数 | 说明 |
 |------|------|
 | `scope` | `'user'` 或 `'admin'` |
-| `view` | 视图名（如 `'set'`、`'list'`、`'sy'`、`'index'`），对应 `mnbt_render($view)` 的参数 |
+| `view` | 视图名（如 `'index'`、`'tutorial'`、`'update'`），对应 `mnbt_render($view)` 的参数 |
 | `callback` | 签名 `function(array $vars): mixed`，详见下方回调返回值 |
 | `priority` | 优先级（数字越小越先执行），默认 10 |
 
@@ -103,7 +103,7 @@ mnbt_register_page_override('admin', 'list', function ($vars) {
 - 想让某插件优先接管，给它更低的 priority（如 `5`、`1`）
 
 **适用场景**：
-- 插件化原核心功能（如接管 `set.php` 的某个 `gn` 分支）
+- 插件化原核心功能（如接管某个页面的局部视图）
 - 在所有页面注入全局 banner / 公告 / 统计代码（包裹模式 + 高 priority）
 - 替换整个页面输出（如自定义登录页、自定义后台首页）
 - 根据请求参数（`$_GET['gn']`）决定是否接管

@@ -10,7 +10,7 @@ description: 新建主题最短路径、控制器与视图约定、静态资源�
 
 ## 1. 设计原则
 
-1. **路由不变**:访问地址仍是 `/user/login.php`、`/admin/set.php?gn=wz`,不要改控制器 URL。
+1. **路由不变**:访问地址仍是 `/user/login.php`、`/admin/index.php`(设置等页面走 hash 路由如 `#/settings/website`),不要改控制器 URL。
 2. **逻辑与视图分离**:鉴权、查库、调宝塔 API 放在 `user/`、`admin/` 控制器;HTML 放主题。
 3. **AJAX 路径不变**:页面内请求仍使用 `./ajax.php`、`../user/ajax.php` 等现有接口。
 4. **缺页回退**:自定义主题只需覆盖要改的页面,其余自动使用 `default`。
@@ -108,11 +108,12 @@ mnbt_render('index');
 
 ```php
 <?php
-// admin/set.php
+// admin/index.php
 include("../MPHX/common.php");
-$title = 'MN宝塔主机系统设置';
+$title = 'MN宝塔主机管理后台';
 mnbt_admin_require_login();
-mnbt_admin_render('set');
+// 此处可准备 $data 等变量(会进入 $GLOBALS,视图可直接使用)
+mnbt_admin_render('index');
 ```
 
 ### 4.3 视图内引入公共头
@@ -350,7 +351,7 @@ if (function_exists('mnbt_plugin_render_menu_user_html')) {
 
 ### Q: 管理端设置页样式在哪?
 
-默认主题(设置页为 SPA 路由入口):`templates/tdesign/admin/set.php`,后台设置页壳样式:`templates/tdesign/admin/assets/set-page.css`。
+默认主题(设置页为 SPA 路由入口):`templates/tdesign/admin/index.php`,后台设置页壳样式:`templates/tdesign/admin/assets/set-page.css`。
 
 ### Q: 主题里能否直接查数据库?
 

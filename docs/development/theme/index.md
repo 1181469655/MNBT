@@ -33,7 +33,6 @@ templates/
         ├── head.php
         ├── login.php
         ├── index.php
-        ├── set.php
         ├── ...
         └── assets/
 ```
@@ -65,7 +64,7 @@ templates/my_skin/
 
 管理后台 → **系统管理** → **前端模板** → 选择用户端 / 管理端主题 → 保存
 
-对应页面:`admin/set.php?gn=theme`
+对应页面:管理端 SPA 路由 `#/settings/theme`(规范入口 `admin/index.php`)
 
 ### 2. 配置文件
 

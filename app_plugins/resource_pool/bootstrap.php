@@ -47,11 +47,13 @@ mnbt_register_settings_tab([
 ]);
 
 /* ============================================================
- *  主机列表注入「资源池」列
+ *  主机列表注入「资源池」列（历史兼容，无活动入口）
  * ============================================================
  *  不改核心文件：在管理端 head 之后注入一段脚本，包装
- *  $.fn.bootstrapTable，在核心 list.php 初始化主机表时插入一列。
- *  仅在 admin/list.php?gn=zj 生效；异常时静默降级，不影响原页面。
+ *  $.fn.bootstrapTable，在旧主机列表页初始化主机表时插入一列。
+ *  旧入口 admin/list.php?gn=zj 已在 P3-3 删除，本覆盖仅保留无害降级逻辑
+ *  （脚本名不再是 list.php，回调直接返回 null）；主机列表的规范入口为
+ *  管理端 SPA 路由 #/host。异常时静默降级，不影响原页面。
  */
 mnbt_register_partial_override('admin', 'head', function ($vars) {
 	if (($_GET['gn'] ?? '') !== 'zj') {

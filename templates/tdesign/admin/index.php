@@ -1,7 +1,7 @@
 <?php
 // 首页(仪表盘):服务器端准备 $sy 系统信息,注入 boot.sy
-// 字段组装统一走 MPHX/function.php 的 mnbt_sys_info()，与 admin/sy.php 控制器、
-// AJAX 的 system_info 同源，不再各写一份
+// 字段组装统一走 MPHX/function.php 的 mnbt_sys_info()，与 AJAX 的 system_info
+// 同源，不再各写一份
 $td_entry = 'dashboard';
 $td_hash  = '#/dashboard';
 $td_inject = [];

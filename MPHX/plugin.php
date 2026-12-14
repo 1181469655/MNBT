@@ -515,8 +515,8 @@ function mnbt_register_menu($side, $item)
  * @return bool
  *
  * 示例 1：完全接管（替换整页）
- *   mnbt_register_page_override('user', 'set', function ($vars) {
- *       if (($_GET['gn'] ?? '') !== 'my_section') return null;
+ *   mnbt_register_page_override('user', 'notice', function ($vars) {
+ *       if (($_GET['tab'] ?? '') !== 'my_section') return null;
  *       return '<div>我的自定义内容</div>';
  *   });
  *
@@ -529,11 +529,11 @@ function mnbt_register_menu($side, $item)
  *   });
  *
  * 示例 3：按请求参数决定是否接管
- *   mnbt_register_page_override('admin', 'list', function ($vars) {
- *       if (($_GET['gn'] ?? '') === 'plugin_section') {
+ *   mnbt_register_page_override('admin', 'index', function ($vars) {
+ *       if (($_GET['tab'] ?? '') === 'plugin_section') {
  *           return render_my_plugin_page();
  *       }
- *       return null; // 其他 gn 走原逻辑
+ *       return null; // 其他参数走原逻辑
  *   }, 5);
  */
 function mnbt_register_page_override($scope, $view, $callback, $priority = 10)

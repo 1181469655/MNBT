@@ -22,7 +22,7 @@ if (!function_exists('mnbt_version')) {
 
 // php2shell（CVE-2026-109618 / CVE-2026-109619，CVSS 9.2，构造 multipart POST 即可未授权 RCE）
 // 的「分支 => 最低已修补版本」表。安装向导（install/install.api.php）与管理端
-// （仪表盘启动注入 / admin/sy.php / AJAX system_info）都只读这一份，版本号不再各写一遍。
+// （仪表盘启动注入 / AJAX system_info）都只读这一份，版本号不再各写一遍。
 // 7.4 / 8.0 / 8.1 已 EOL、上游永不修复，故不入表；表外且低于 8.5 的分支即视为 EOL。
 // 本函数只描述事实、不做取舍：status 供调用方决定"提示"还是"要操作者确认"，
 // 任何调用点都不许用它来拒绝安装——运行环境是用户的，装不装由用户决定。
