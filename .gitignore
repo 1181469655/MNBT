@@ -13,6 +13,7 @@ install/install.lock
 runtime/logs/
 plugins/wwwlogs/
 runtime/cache/
+runtime/captcha/
 runtime/temp/
 
 # 临时文件

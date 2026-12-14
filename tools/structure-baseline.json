@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-11",
+    "updated_at": "2026-12-14",
     "stats": {
         "pinyin_files": [
             "admin/add.php",
@@ -323,7 +323,6 @@
         "app_plugins/zjmfmanager_reserve/views/shop.php",
         "app_plugins/zjmfmanager_reserve/views/upgrade.php",
         "bash.conf.php",
-        "captcha.php",
         "cf_up.php",
         "class.php",
         "config.bak.php",
@@ -349,6 +348,12 @@
         "mf_modules/servers/mnbthost/mnbthost.php",
         "src/Database/Connection.php",
         "src/Database/Db.php",
+        "src/Http/ErrorCode.php",
+        "src/Http/Request.php",
+        "src/Http/Response.php",
+        "src/Http/Router.php",
+        "src/Http/ScopeGateway.php",
+        "src/Http/routes.php",
         "src/Installer/AdminStep.php",
         "src/Installer/DatabaseStep.php",
         "src/Installer/EnvironmentCheck.php",
@@ -358,6 +363,7 @@
         "src/Installer/SiteStep.php",
         "src/Kernel/bootstrap.php",
         "src/Security/CurrentUser.php",
+        "src/Support/Captcha.php",
         "src/Support/Config.php",
         "templates/tdesign/admin/_spa_boot.php",
         "templates/tdesign/admin/add.php",
@@ -397,6 +403,7 @@
         "templates/tdesign/user/sy.php",
         "templates/tdesign/user/webgl.php",
         "tools/check-structure.php",
+        "tools/test-http.php",
         "user/ajax.php",
         "user/api/cache.php",
         "user/api/crontab.php",

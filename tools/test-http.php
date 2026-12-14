@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__);
+define('IN_CRONLITE', true); // 核心路由文件入口守卫
 require_once $root . '/mail/vendor/autoload.php';
 
 use MNBT\Http\ErrorCode;
@@ -111,6 +112,22 @@ Router::add('GET', '/v1/public/ping', fn () => Response::ok(['pong' => true]), [
 $core = Router::match('GET', '/v1/public/ping');
 check('核心路由可匹配', $core !== null && $core['route']['channel'] === 'core');
 check('核心路由按通道可见', Router::match('GET', '/t/sample/7', null) !== null);
+
+// ---- 核心路由文件：公开验证码（P1-3）----
+require_once $root . '/src/Http/routes.php';
+$captchaRoute = Router::match('POST', '/v1/public/captcha');
+check(
+	'验证码公开路由已登记',
+	$captchaRoute !== null && $captchaRoute['route']['scope'] === 'public' && $captchaRoute['route']['csrf_exempt'] === true
+);
+check('验证码路由支持 GET 取码', Router::match('GET', '/v1/public/captcha') !== null);
+
+$captchaReq = new Request(
+	['SCRIPT_NAME' => '/index.php', 'REQUEST_METHOD' => 'GET'],
+	['_r' => '/v1/public/captcha', 'action' => 'get']
+);
+check('验证码 _r 形态路径不被参数污染', $captchaReq->path() === '/v1/public/captcha', $captchaReq->path());
+check('验证码 action 从查询串读取', $captchaReq->input('action') === 'get');
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(

@@ -1,12 +1,14 @@
 /**
- * 验证码接口：对接根目录 captcha.php（官方组件协议 repCode/repData）
+ * 验证码接口：对接 /v1/public/captcha（官方组件协议 repCode/repData）
  * 表单编码提交，token/pointJson 为 base64 字符串，由 URLSearchParams 负责转义
+ * 基址由 _spa_boot.php 注入，形如 index.php?_r=/v1/public/captcha，故追加参数用 & 
  */
 
 function endpoint(action) {
 	const boot = window.__TD_BOOT__ || {}
-	const base = boot.captchaUrl || '../captcha.php'
-	return base + '?action=' + action
+	const base = boot.captchaUrl || '../index.php?_r=/v1/public/captcha'
+	const sep = base.indexOf('?') === -1 ? '?' : '&'
+	return base + sep + 'action=' + action
 }
 
 function captchaPost(action, data) {

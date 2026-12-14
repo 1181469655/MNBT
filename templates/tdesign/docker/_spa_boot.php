@@ -23,7 +23,7 @@ if ($dkUser) {
 $boot = [
 	'siteName'  => $conf['name'] ?? 'MNBT',
 	'footer'    => $conf['hxp'] ?? '',
-	'ajaxBase'  => './ajax.php',
+	'ajaxBase'  => rtrim(base_url(), '/') . '/docker/ajax.php',
 	'theme'     => 'tdesign',
 	'version'      => '0.4.0',
 	'scope'     => 'docker',
@@ -31,7 +31,7 @@ $boot = [
 	'vendorBase'=> mnbt_asset_url('vendor/'),
 	'entry'     => $td_entry ?? 'console',
 	'hash'      => $td_hash ?? '',
-	'captchaUrl' => '../captcha.php',
+	'captchaUrl' => base_url('public') . '/captcha',
 	'dockerUser' => $dkUser ? array_merge($dkUser, [
 		'password_hash' => null,
 		'plan_name'     => $dkPlan['name'] ?? '',

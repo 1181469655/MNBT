@@ -724,7 +724,7 @@ function mnbt_home_asset($path): string
 
 /* ============================================================
  *  行为验证码（fastknife/ajcaptcha，根 vendor 手动 vendor）
- *  协议见 captcha.php；一次验证产物 captchaVerification 由登录接口二次校验
+ *  协议见 /v1/public/captcha（src/Support/Captcha）；一次验证产物 captchaVerification 由登录接口二次校验
  * ============================================================ */
 
 /** 客户端 IP（仅信任 MNBT_TRUSTED_PROXIES 声明的代理头） */
