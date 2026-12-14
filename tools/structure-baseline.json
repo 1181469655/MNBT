@@ -36,7 +36,6 @@
             "user/webgl.php"
         ],
         "physical_api_files": [
-            "admin/api/bt.php",
             "admin/api/cx.php",
             "admin/api/docker.php",
             "admin/api/gg.php",
@@ -90,9 +89,9 @@
         ],
         "legacy_files": [],
         "global_count": 342,
-        "daddslashes_count": 154,
-        "gn_action_count": 176,
-        "concat_sql_count": 53,
+        "daddslashes_count": 136,
+        "gn_action_count": 166,
+        "concat_sql_count": 52,
         "view_violations": {
             "app_plugins/qmzl_domain/views/index.php": 2,
             "app_plugins/qmzl_domain/views/templates.php": 2,
@@ -128,7 +127,6 @@
         "_router.php",
         "admin/add.php",
         "admin/ajax.php",
-        "admin/api/bt.php",
         "admin/api/cx.php",
         "admin/api/docker.php",
         "admin/api/gg.php",
@@ -350,6 +348,9 @@
         "src/Kernel/bootstrap.php",
         "src/Modules/Auth/Http/SessionController.php",
         "src/Modules/Auth/routes.php",
+        "src/Modules/BtNode/Http/BtNodeController.php",
+        "src/Modules/BtNode/Http/BtPhpController.php",
+        "src/Modules/BtNode/routes.php",
         "src/Modules/Ops/Http/LogController.php",
         "src/Modules/Ops/routes.php",
         "src/Modules/Order/Http/OrderController.php",

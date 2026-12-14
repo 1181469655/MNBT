@@ -178,6 +178,21 @@ check('登录路由免登录', $loginRoute !== null && $loginRoute['route']['aut
 $logoutRoute = Router::match('DELETE', '/v1/admin/session');
 check('注销路由', $logoutRoute !== null && $logoutRoute['route']['method'] === 'DELETE');
 
+// ---- 模块路由：宝塔节点（P1-5）----
+check('宝塔列表路由', Router::match('GET', '/v1/admin/bt-nodes') !== null);
+check('宝塔新增路由', Router::match('POST', '/v1/admin/bt-nodes') !== null);
+$btDetail = Router::match('GET', '/v1/admin/bt-nodes/7');
+check('宝塔详情路由', $btDetail !== null && $btDetail['params']['id'] === '7');
+check('宝塔修改路由', Router::match('PUT', '/v1/admin/bt-nodes/7') !== null);
+check('宝塔删除路由', Router::match('DELETE', '/v1/admin/bt-nodes/7') !== null);
+$btStatus = Router::match('GET', '/v1/admin/bt-nodes/7/status');
+check('宝塔连通检测路由', $btStatus !== null && $btStatus['params']['id'] === '7');
+$btPhp = Router::match('GET', '/v1/admin/bt-nodes/php-versions');
+check('节点 PHP 版本路由优先于详情', $btPhp !== null && $btPhp['route']['path'] === '/v1/admin/bt-nodes/php-versions');
+check('节点 PHP 自动检测路由', Router::match('POST', '/v1/admin/bt-nodes/php-versions/auto-detect') !== null);
+check('节点 PHP 设置路由', Router::match('POST', '/v1/admin/bt-nodes/php-versions') !== null);
+check('版本摘要路由', Router::match('GET', '/v1/admin/update/summary') !== null);
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

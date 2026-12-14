@@ -95,6 +95,34 @@ final class UpdaterController
 		return true;
 	}
 
+	/** GET /v1/admin/update/summary 仪表盘版本摘要（原 admin/api/bt.php 的 egn=mnbt） */
+	public function version(array $params, array $ctx): bool
+	{
+		$this->loadEngine();
+		// 只走 GitHub/Gitee Release 检查更新，不再回连自建服务器
+		$content = mnbt_updater_check();
+		if (($content['ok'] ?? 0) != 1) {
+			$cl = 'mdi-cloud-off';
+			$gx = '暂时无法检查更新：' . (string)($content['error'] ?? '');
+		} elseif (($content['can_update'] ?? 0) == 1) {
+			$cl = 'mdi-arrow-up-bold-circle';
+			$gx = '已经有新版本推出！请前往系统管理->系统更新处进行更新';
+		} else {
+			$cl = 'mdi-bookmark-check';
+			$gx = '您使用的已是最新版本！';
+		}
+		$this->json([
+			'cl' => $cl,
+			'gx' => $gx,
+			'vs' => mnbt_version(),
+			'gg' => '',
+			'newver' => (string)($content['latest'] ?? ''),
+			'cver' => (string)($content['current'] ?? ''),
+			'canupdate' => $content['can_update'] ?? 0,
+		]);
+		return true;
+	}
+
 	private function loadEngine(): void
 	{
 		if ($this->engineLoaded) {

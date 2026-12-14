@@ -14,3 +14,4 @@ $mnbtUpdaterController = new \MNBT\Modules\Updater\Http\UpdaterController();
 \MNBT\Http\Router::add('POST', '/v1/admin/update/config', [$mnbtUpdaterController, 'saveConfig'], ['scope' => 'admin', 'auth' => 'admin']);
 \MNBT\Http\Router::add('GET', '/v1/admin/update/check', [$mnbtUpdaterController, 'check'], ['scope' => 'admin', 'auth' => 'admin']);
 \MNBT\Http\Router::add('GET', '/v1/admin/update/progress', [$mnbtUpdaterController, 'progress'], ['scope' => 'admin', 'auth' => 'admin']);
+\MNBT\Http\Router::add('GET', '/v1/admin/update/summary', [$mnbtUpdaterController, 'version'], ['scope' => 'admin', 'auth' => 'admin']);

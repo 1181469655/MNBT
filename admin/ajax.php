@@ -9,7 +9,6 @@ if (function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('a
 	return;
 }
 require_once './api/repair.php';
-require_once './api/bt.php';
 require_once './api/node.php';
 require_once './api/zj.php';
 require_once './api/cx.php';

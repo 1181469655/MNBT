@@ -4,7 +4,7 @@ const S = { silent: true }
 
 /** 检查更新 / 版本信息 */
 export function checkUpdate() {
-  return apiGn('mnbt', {}, S)
+  return apiRequest('get', '/update/summary', {}, S)
 }
 
 /** 系统信息(仪表盘) */
