@@ -19,53 +19,53 @@ $mnbtDockerResource = new \MNBT\Modules\Docker\Http\ConsoleResourceController();
 $mnbtDockerProxy = new \MNBT\Modules\Docker\Http\ConsoleProxyController();
 
 // 控制台会话（原 docker/ajax.php 的 login/logout）
-\MNBT\Http\Router::add('POST', '/v1/docker/session', [$mnbtDockerConsoleSession, 'store'], ['scope' => 'docker', 'auth' => 'none']);
-\MNBT\Http\Router::add('DELETE', '/v1/docker/session', [$mnbtDockerConsoleSession, 'destroy'], ['scope' => 'docker', 'auth' => 'docker']);
+\MNBT\Http\Router::add('POST', '/v1/docker/session', [$mnbtDockerConsoleSession, 'store'], ['scope' => 'docker', 'auth' => 'none', 'summary' => 'Docker 控制台登录', 'tags' => ['docker', 'auth'], 'errors' => [1000, 1100, 2000], 'idempotent' => true]);
+\MNBT\Http\Router::add('DELETE', '/v1/docker/session', [$mnbtDockerConsoleSession, 'destroy'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => 'Docker 控制台登出', 'tags' => ['docker', 'auth'], 'errors' => [1000, 1100], 'idempotent' => true]);
 
 // 我的容器（原 my_container / container_* / container_ports）
-\MNBT\Http\Router::add('GET', '/v1/docker/container', [$mnbtDockerContainer, 'show'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('POST', '/v1/docker/container/start', [$mnbtDockerContainer, 'start'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('POST', '/v1/docker/container/stop', [$mnbtDockerContainer, 'stop'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('POST', '/v1/docker/container/restart', [$mnbtDockerContainer, 'restart'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('GET', '/v1/docker/container/ports', [$mnbtDockerContainer, 'ports'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('DELETE', '/v1/docker/container', [$mnbtDockerContainer, 'destroy'], ['scope' => 'docker', 'auth' => 'docker']);
+\MNBT\Http\Router::add('GET', '/v1/docker/container', [$mnbtDockerContainer, 'show'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '我的容器信息（容器/用户/套餐/节点）', 'tags' => ['docker', 'console'], 'errors' => [1000, 3000, 5100]]);
+\MNBT\Http\Router::add('POST', '/v1/docker/container/start', [$mnbtDockerContainer, 'start'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '启动我的容器', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 3000, 4000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/docker/container/stop', [$mnbtDockerContainer, 'stop'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '停止我的容器', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 3000, 4000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/docker/container/restart', [$mnbtDockerContainer, 'restart'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '重启我的容器', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 3000, 4000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('GET', '/v1/docker/container/ports', [$mnbtDockerContainer, 'ports'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '我的容器端口列表', 'tags' => ['docker', 'console'], 'errors' => [1000, 3000]]);
+\MNBT\Http\Router::add('DELETE', '/v1/docker/container', [$mnbtDockerContainer, 'destroy'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '删除我的容器（卸载应用）', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 3000, 4000, 5100], 'idempotent' => true]);
 
 // 应用商店（原 app_list / app_detail / app_dependence / app_create）
-\MNBT\Http\Router::add('GET', '/v1/docker/apps', [$mnbtDockerApp, 'index'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('POST', '/v1/docker/apps', [$mnbtDockerApp, 'store'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('GET', '/v1/docker/apps/{appname}', [$mnbtDockerApp, 'show'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('GET', '/v1/docker/apps/{appname}/dependence', [$mnbtDockerApp, 'dependence'], ['scope' => 'docker', 'auth' => 'docker']);
+\MNBT\Http\Router::add('GET', '/v1/docker/apps', [$mnbtDockerApp, 'index'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '应用商店列表', 'tags' => ['docker', 'console'], 'errors' => [1000, 3000]]);
+\MNBT\Http\Router::add('POST', '/v1/docker/apps', [$mnbtDockerApp, 'store'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '创建应用（开通容器）', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 2000, 3000, 3100, 4000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('GET', '/v1/docker/apps/{appname}', [$mnbtDockerApp, 'show'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '单个应用详情', 'tags' => ['docker', 'console'], 'errors' => [1000, 2000, 3000]]);
+\MNBT\Http\Router::add('GET', '/v1/docker/apps/{appname}/dependence', [$mnbtDockerApp, 'dependence'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '应用依赖列表', 'tags' => ['docker', 'console'], 'errors' => [1000, 3000]]);
 
 // 只读资源（原 image_list / volume_list / compose_list）
-\MNBT\Http\Router::add('GET', '/v1/docker/images', [$mnbtDockerResource, 'images'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('GET', '/v1/docker/volumes', [$mnbtDockerResource, 'volumes'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('GET', '/v1/docker/compose', [$mnbtDockerResource, 'compose'], ['scope' => 'docker', 'auth' => 'docker']);
+\MNBT\Http\Router::add('GET', '/v1/docker/images', [$mnbtDockerResource, 'images'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '镜像列表', 'tags' => ['docker', 'console'], 'errors' => [1000, 3000]]);
+\MNBT\Http\Router::add('GET', '/v1/docker/volumes', [$mnbtDockerResource, 'volumes'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '存储卷列表', 'tags' => ['docker', 'console'], 'errors' => [1000, 3000]]);
+\MNBT\Http\Router::add('GET', '/v1/docker/compose', [$mnbtDockerResource, 'compose'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => 'Compose 模板与项目', 'tags' => ['docker', 'console'], 'errors' => [1000, 3000]]);
 
 // 反向代理（原 proxy_list / proxy_create / proxy_delete）
-\MNBT\Http\Router::add('GET', '/v1/docker/proxies', [$mnbtDockerProxy, 'index'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('POST', '/v1/docker/proxies', [$mnbtDockerProxy, 'store'], ['scope' => 'docker', 'auth' => 'docker']);
-\MNBT\Http\Router::add('DELETE', '/v1/docker/proxies/{id}', [$mnbtDockerProxy, 'destroy'], ['scope' => 'docker', 'auth' => 'docker']);
+\MNBT\Http\Router::add('GET', '/v1/docker/proxies', [$mnbtDockerProxy, 'index'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '反向代理列表', 'tags' => ['docker', 'console'], 'errors' => [1000, 5100]]);
+\MNBT\Http\Router::add('POST', '/v1/docker/proxies', [$mnbtDockerProxy, 'store'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '创建反向代理', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 2000, 4000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('DELETE', '/v1/docker/proxies/{id}', [$mnbtDockerProxy, 'destroy'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '删除反向代理', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 2000, 5100], 'idempotent' => true]);
 
 // 节点
-\MNBT\Http\Router::add('GET', '/v1/admin/docker/nodes', [$mnbtDockerNodeController, 'index'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('POST', '/v1/admin/docker/nodes', [$mnbtDockerNodeController, 'store'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('PUT', '/v1/admin/docker/nodes/{id}', [$mnbtDockerNodeController, 'update'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('DELETE', '/v1/admin/docker/nodes/{id}', [$mnbtDockerNodeController, 'destroy'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('GET', '/v1/admin/docker/nodes/{id}/config', [$mnbtDockerNodeController, 'config'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('GET', '/v1/admin/docker/nodes/{id}/containers', [$mnbtDockerNodeController, 'containers'], ['scope' => 'admin', 'auth' => 'admin']);
+\MNBT\Http\Router::add('GET', '/v1/admin/docker/nodes', [$mnbtDockerNodeController, 'index'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => 'Docker 节点列表', 'tags' => ['admin', 'docker'], 'errors' => [1000]]);
+\MNBT\Http\Router::add('POST', '/v1/admin/docker/nodes', [$mnbtDockerNodeController, 'store'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '添加 Docker 节点', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 2000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('PUT', '/v1/admin/docker/nodes/{id}', [$mnbtDockerNodeController, 'update'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '编辑 Docker 节点', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('DELETE', '/v1/admin/docker/nodes/{id}', [$mnbtDockerNodeController, 'destroy'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '删除 Docker 节点', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 4000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('GET', '/v1/admin/docker/nodes/{id}/config', [$mnbtDockerNodeController, 'config'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '节点 Docker 配置与安装检测', 'tags' => ['admin', 'docker'], 'errors' => [1000, 3000, 5000]]);
+\MNBT\Http\Router::add('GET', '/v1/admin/docker/nodes/{id}/containers', [$mnbtDockerNodeController, 'containers'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '节点容器列表', 'tags' => ['admin', 'docker'], 'errors' => [1000, 3000]]);
 
 // 用户
-\MNBT\Http\Router::add('GET', '/v1/admin/docker/users', [$mnbtDockerUserController, 'index'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('POST', '/v1/admin/docker/users', [$mnbtDockerUserController, 'store'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('PUT', '/v1/admin/docker/users/{id}', [$mnbtDockerUserController, 'update'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('DELETE', '/v1/admin/docker/users/{id}', [$mnbtDockerUserController, 'destroy'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('POST', '/v1/admin/docker/users/{id}/password', [$mnbtDockerUserController, 'resetPassword'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('POST', '/v1/admin/docker/users/{id}/pause', [$mnbtDockerUserController, 'pause'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('POST', '/v1/admin/docker/users/{id}/resume', [$mnbtDockerUserController, 'resume'], ['scope' => 'admin', 'auth' => 'admin']);
+\MNBT\Http\Router::add('GET', '/v1/admin/docker/users', [$mnbtDockerUserController, 'index'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => 'Docker 用户列表', 'tags' => ['admin', 'docker'], 'errors' => [1000]]);
+\MNBT\Http\Router::add('POST', '/v1/admin/docker/users', [$mnbtDockerUserController, 'store'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '添加 Docker 用户', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 3100, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('PUT', '/v1/admin/docker/users/{id}', [$mnbtDockerUserController, 'update'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '编辑 Docker 用户', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 2000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('DELETE', '/v1/admin/docker/users/{id}', [$mnbtDockerUserController, 'destroy'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '删除 Docker 用户', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 3000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/admin/docker/users/{id}/password', [$mnbtDockerUserController, 'resetPassword'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '重置 Docker 用户密码', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 2000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/admin/docker/users/{id}/pause', [$mnbtDockerUserController, 'pause'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '暂停 Docker 用户', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/admin/docker/users/{id}/resume', [$mnbtDockerUserController, 'resume'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '恢复 Docker 用户', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 5000], 'idempotent' => true]);
 
 // 套餐与选项
-\MNBT\Http\Router::add('GET', '/v1/admin/docker/plans', [$mnbtDockerPlanController, 'index'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('POST', '/v1/admin/docker/plans', [$mnbtDockerPlanController, 'store'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('PUT', '/v1/admin/docker/plans/{id}', [$mnbtDockerPlanController, 'update'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('DELETE', '/v1/admin/docker/plans/{id}', [$mnbtDockerPlanController, 'destroy'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('GET', '/v1/admin/docker/options', [$mnbtDockerPlanController, 'options'], ['scope' => 'admin', 'auth' => 'admin']);
+\MNBT\Http\Router::add('GET', '/v1/admin/docker/plans', [$mnbtDockerPlanController, 'index'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => 'Docker 套餐列表', 'tags' => ['admin', 'docker'], 'errors' => [1000]]);
+\MNBT\Http\Router::add('POST', '/v1/admin/docker/plans', [$mnbtDockerPlanController, 'store'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '添加 Docker 套餐', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 2000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('PUT', '/v1/admin/docker/plans/{id}', [$mnbtDockerPlanController, 'update'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '编辑 Docker 套餐', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 2000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('DELETE', '/v1/admin/docker/plans/{id}', [$mnbtDockerPlanController, 'destroy'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '删除 Docker 套餐', 'tags' => ['admin', 'docker'], 'errors' => [1000, 1100, 4000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('GET', '/v1/admin/docker/options', [$mnbtDockerPlanController, 'options'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => 'Docker 下拉数据（节点/套餐）', 'tags' => ['admin', 'docker'], 'errors' => [1000]]);
