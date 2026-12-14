@@ -1278,7 +1278,7 @@ function mnbt_register_route($method, $path, $callback, $priority = 10, $auth = 
 
 /**
  * 分发通用路由。
- * 由 index.php 或 _router.php 在请求未命中实际文件时调用。
+ * 由 index.php 或 tools/router.php 在请求未命中实际文件时调用。
  *
  * @return bool  true 表示已匹配并由插件处理（请求已终止）；false 表示无匹配
  */

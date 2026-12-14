@@ -108,9 +108,9 @@ http://example.com/index.php?_r=/shop
 如希望使用 `/account/register` 这样无 `index.php?_r=` 前缀的简洁 URL，
 需配置 Web 服务器把未命中实际文件的请求转发到 `index.php`：
 
-- **开发环境（PHP 内置服务器）**：`_router.php` 已自动支持，无需额外配置。
+- **开发环境（PHP 内置服务器）**：`tools/router.php` 已自动支持，无需额外配置。
   ```bash
-  php -S localhost:8080 _router.php
+  php -S localhost:8080 tools/router.php
   ```
 - **Nginx**：在站点配置中加入：
   ```nginx

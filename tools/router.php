@@ -1,5 +1,5 @@
 <?php
-$root = realpath(__DIR__); // 获取绝对路径，消除符号链接影响
+$root = realpath(__DIR__ . '/..'); // 仓库根目录（本文件位于 tools/），并消除符号链接影响
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
 // 1. 安全过滤：去除路径中的 ../ 和 ./，防止路径遍历

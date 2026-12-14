@@ -298,27 +298,5 @@ function monitor_resource_name($resourceType) {
 }
 
 function monitor_send_mail($to, $subject, $message) {
-    global $conf;
-    if (!$to || empty($conf['mailhost']) || empty($conf['mailuser'])) return false;
-    $autoload = ROOT.'mail/vendor/autoload.php';
-    if (!is_file($autoload)) return false;
-    require_once $autoload;
-    $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-    try {
-        $mail->isSMTP();
-        $mail->Host = $conf['mailhost'];
-        $mail->SMTPAuth = true;
-        $mail->Username = $conf['mailuser'];
-        $mail->Password = $conf['mailpassword'];
-        $mail->SMTPSecure = 'ssl';
-        $mail->Port = $conf['mailport'];
-        $mail->CharSet = 'UTF-8';
-        $mail->setFrom($conf['mailuser'], 'MNBT监控');
-        $mail->addAddress($to);
-        $mail->Subject = $subject;
-        $mail->Body = $message;
-        return $mail->send();
-    } catch (Exception $e) {
-        return false;
-    }
+    return \MNBT\Support\Mailer::send((string)$to, (string)$subject, (string)$message, 'MNBT监控');
 }

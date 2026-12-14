@@ -21,7 +21,7 @@ if(!mnbt_cron_auth_check('jk'))
 
 ?>
 <?php
-include("./class.php");
+require_once ROOT . 'MPHX/bt_api.php';
 
 // ========== 辅助函数 ==========
 function jk_get_bt_config($ssbt, &$bt_cache) {
@@ -205,7 +205,6 @@ echo '执行完成，所有主机的月使用流量清零完毕！';
 }
 elseif(($_GET['gn'] ?? '') == "ywjkdel")		//清除不使用的主机
 {
-    include_once("./mail.php");
     $all_zj=$DB->get_all_prepare("SELECT * FROM MN_zj");
     foreach ($all_zj as $yhc){
         $cert=jk_get_bt_config($yhc['ssbt'], $bt_cache);
@@ -248,7 +247,7 @@ elseif(($_GET['gn'] ?? '') == "ywjkdel")		//清除不使用的主机
                             {
                                 echo("数据库配置不对,没有读取到正常的配置");
                             }
-                            if(sendEmail($yhc['mailuser'],"MN系统",$message))
+                            if(\MNBT\Support\Mailer::send($yhc['mailuser'],"MN系统",$message))
                             {
                                 echo "邮箱发送成功";
                             }
@@ -260,7 +259,7 @@ elseif(($_GET['gn'] ?? '') == "ywjkdel")		//清除不使用的主机
                         else
                         {
                             $message = "检测到".$yhc['user']. "的主机".$xxx."天内未使用,超过".$conf['ymjktsyz']."天将会暂停或删除";
-                            sendEmail($yhc['mailuser'],"MN系统",$message);
+                            \MNBT\Support\Mailer::send($yhc['mailuser'],"MN系统",$message);
                         }
                     }
                     else
@@ -274,7 +273,7 @@ elseif(($_GET['gn'] ?? '') == "ywjkdel")		//清除不使用的主机
                     if($conf['mtyxfskg'] == "true")
                     {
                         $message = "检测到".$yhc['user']. "的主机天".$xxx."未使用请尽快使用";
-                        sendEmail($yhc['mailuser'],"MN系统",$message);
+                        \MNBT\Support\Mailer::send($yhc['mailuser'],"MN系统",$message);
                     }
                 }
                 

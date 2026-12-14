@@ -277,7 +277,7 @@ final class UpdateRunnerController
 	}
 
 	/**
-	 * 当前后台目录：默认是站点根的 admin/；后台改名后按目录特征（ajax.php + class.php）定位。
+	 * 当前后台目录：默认是站点根的 admin/；后台改名后按目录特征（ajax.php + update.php）定位。
 	 */
 	private function adminDir(): string
 	{
@@ -286,7 +286,7 @@ final class UpdateRunnerController
 			return str_replace('\\', '/', $std);
 		}
 		foreach (glob(ROOT . '*', GLOB_ONLYDIR) ?: [] as $dir) {
-			if (is_file($dir . '/ajax.php') && is_file($dir . '/class.php')) {
+			if (is_file($dir . '/ajax.php') && is_file($dir . '/update.php')) {
 				return str_replace('\\', '/', $dir);
 			}
 		}

@@ -28,7 +28,7 @@ description: PHP 运行环境安全基线（php2shell）、同批次 CVE 影响�
 只能作为过渡措施，不能替代升级：
 
 1. **面板自身** `php.ini`：设置 `session.upload_progress.enabled = 0`，保存后 reload 面板所在版本的 PHP-FPM。`MPHX/common.php` 在请求初始化时另有 `@ini_set('session.upload_progress.enabled', '0')` 兜底，但不经过入口脚本的请求不受其覆盖，以 php.ini 为准。
-2. **租户站点（重要前提）**：`bash.conf.php` 的 `$fpm_conf` 池模板已追加 `php_admin_value[session.upload_progress.enabled] = 0`（同批加入 `pm.max_requests = 500`，限制残留请求状态跨请求累积）。用 `php_admin_value` 是为了让租户无法通过 `.user.ini` 或 `ini_set` 重新打开。但 ⚠️ **该模板在当前版本没有下发通道**：`bash.conf.php` 全仓库仅被 `MPHX/bt_api.php` 的 `GetAllFile()` 引用且只用其中的 `$shell_get_file`，`$fpm_conf` / `$nginx_conf` / `$shell_phpset_bash` 均无消费方；`bash.conf.php` 文末注释提到的「后台 → 宝塔列表 → 修复配置」按钮也已随 V1.87 移除 classic 后台一起消失。租户池实际是宝塔节点在 `AddSite` / `SetPHPVersion` 时按节点默认参数生成的，所以这条改动目前只是"模板已备好"，**不会自动落到任何一个站点**。
+2. **租户站点（重要前提）**：`src/Support/Shell/BashTemplates.php` 的 `fpmConf()` 池模板已追加 `php_admin_value[session.upload_progress.enabled] = 0`（同批加入 `pm.max_requests = 500`，限制残留请求状态跨请求累积）。用 `php_admin_value` 是为了让租户无法通过 `.user.ini` 或 `ini_set` 重新打开。但 ⚠️ **该模板在当前版本没有下发通道**：`BashTemplates` 全仓库仅被 `MPHX/bt_api.php` 的 `GetAllFile()` 调用 `shellGetFile()`，`fpmConf()` / `nginxConf()` / `shellPhpSetBash()` 均无消费方；原模板文末注释提到的「后台 → 宝塔列表 → 修复配置」按钮也已随 V1.87 移除 classic 后台一起消失。租户池实际是宝塔节点在 `AddSite` / `SetPHPVersion` 时按节点默认参数生成的，所以这条改动目前只是"模板已备好"，**不会自动落到任何一个站点**。
 3. **让缓解真正生效（在每个宝塔节点上执行，不需要重启面板或节点上的宝塔服务）**：
 
    ```bash
@@ -88,7 +88,7 @@ description: PHP 运行环境安全基线（php2shell）、同批次 CVE 影响�
 
 `MPHX/secret.php` 的加密密钥 `$mnbt_secret_key` 只存在根目录 `config.php` 里，密钥一丢，库里全部 `enc1:` 密文就永久解不开。**这次故障的成因是 `config.php` 被在线覆盖更新冲掉**：更新流程原本走"先备份 → 解压覆盖站点根 → 完成后还原"，一旦在中途被 FPM 硬杀、502、磁盘满打断，站点上留下的就是**打包人自己的 config.php**——数据库配置错还能改回来，`$mnbt_secret_key` 换成别人的等于把所有密文判死刑且现场不可恢复。这一版把这条路径改成不依赖"事后还原"：
 
-- **`config.php` 只由安装生成**：它本就 gitignored，GitHub/Gitee 自动源码包里根本没有；在线更新的解压阶段现在直接**跳过**本地文件条目（`MPHX/github_updater.php` 的 `mnbt_updater_local_keep()`：`config.php`、`cf_up.php`、`runtime/bt_cookie/`、`templates/active_*_theme`），包里带着也不写盘，备份还原只作为额外保险保留。样例见新增入库的 `config.bak.php`（程序不读它，只给手工部署的人抄）。
+- **`config.php` 只由安装生成**：它本就 gitignored，GitHub/Gitee 自动源码包里根本没有；在线更新的解压阶段现在直接**跳过**本地文件条目（`MPHX/github_updater.php` 的 `mnbt_updater_local_keep()`：`config.php`、`cf_up.php`、`runtime/bt_cookie/`、`templates/active_*_theme`），包带着也不写盘，备份还原只作为额外保险保留，不再随仓库下发 `config.php` 样例文件。
 - **安装向导不再覆盖已有 `config.php`**：`database_info_wire` 检测到根目录已有 `config.php` 就拒绝写入并说明后果——`install.lock` 丢了但站点还活着时重走向导，以前会静默换掉密钥。要全新重装请先在服务器上删除或改名该文件。
 - **解密只读现有密钥，任何情况下都不再生成、不再写 `config.php`**。以前解密路径也会触发"缺密钥就自动生成一把新的追加写回"，等于把旧密文判死刑还不留现场——这条路径已经删掉。
 - **加密（写入）路径缺密钥时直接报错**：`mnbt_secret_key()` 先扫库里是否已有 `enc1:` 值，有则抛 `MNBT_SecretException`（提示恢复原 `config.php` 或重录凭据），**不会**生成新密钥；库里一条密文都没有才按老行为自动生成。`MPHX/common.php` 装了未捕获异常兜底，这类错误会以一句话原文回给前端并写日志 `runtime/logs/php-error.log`，其他异常只回"服务器内部错误"，细节不外泄。

@@ -3,7 +3,7 @@ if (!defined('IN_CRONLITE')) exit();
 
 /**
  * 统一宝塔面板API操作类
- * 合并自: class.php, admin/class.php, user/class.php, api/api.class.php
+ * 合并自原各入口的 bt_api 引用包装器（旧兼容壳文件已删除）
  */
 
 class bt_api
@@ -1420,8 +1420,7 @@ class bt_api
 
     public function GetAllFile()
     {
-        include(ROOT . 'bash.conf.php');
-        return $this->shell_yx($shell_get_file);
+        return $this->shell_yx(\MNBT\Support\Shell\BashTemplates::shellGetFile());
     }
 
     // ========================================================================

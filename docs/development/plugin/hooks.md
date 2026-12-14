@@ -158,7 +158,7 @@ $rows = $DB->get_all_prepare("SELECT * FROM plg_my_plugin_log ORDER BY id DESC L
 |------|------|
 | V1.81 P0 | 引擎、安装启用、AJAX/菜单/页面、host 钩子、cron、示例 |
 | V1.81 P1 | HTTP、widget、settings_tab、order.paid、host.renewed、用户菜单、Webhook 插件 |
-| V1.81 P2 | 首页接管（`mnbt_register_home`）、通用路由（`mnbt_register_route`）、路径参数匹配、`_router.php` 路由分发 |
+| V1.81 P2 | 首页接管（`mnbt_register_home`）、通用路由（`mnbt_register_route`）、路径参数匹配、`tools/router.php` 路由分发 |
 | V1.81 P3 | 支付插件系统（`mnbt_register_payment`、`mnbt_pay_settle_order`）、统一支付设置页、易支付/支付宝官方插件、旧 `notify_url.php`/`return_url.php` 完全废弃 |
 
 后续可能：zip 安装、`gn` 冲突检测 UI、SPA 菜单协议、细粒度能力 ACL。

@@ -9,7 +9,7 @@ $cert=$DB->get_row_prepare("SELECT * FROM MN_bt WHERE btdh=? limit 1", [$ssbt]);
 $btipe=($cert['ptl']=='true'?'https':'http').'://'.$cert['btip'].':'.$cert['btdk'];
 $btkeye=$cert['btmy'];
 
-include("./class.php");
+require_once ROOT . 'MPHX/bt_api.php';
 $api = new bt_api_rj($btipe,$btkeye);
 $data=$api->api_sql_cf() ?: [];
 if(!($data['status'] ?? false)){$data=$api->api_sql_set('start') ?: []; $data=$api->api_sql_cf() ?: [];}

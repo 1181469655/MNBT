@@ -1,3 +1,15 @@
 {
-    "deleted": []
+    "deleted": [
+        "class.php",
+        "admin/class.php",
+        "user/class.php",
+        "api/api.class.php",
+        "mail.php",
+        "admin/mail.php",
+        "bash.conf.php",
+        "_router.php",
+        "xy.html",
+        "config.bak.php",
+        "update_forbidden_scan.sql"
+    ]
 }

@@ -46,7 +46,7 @@ description: 安装、对接、使用过程中的常见问题解答
 只能做临时缓解，不能替代升级：
 
 1. 面板自身的 `php.ini`：设置 `session.upload_progress.enabled = 0`，然后重启 PHP-FPM
-2. 租户站点：`bash.conf.php` 的 PHP-FPM 池模板已写入 `php_admin_value[session.upload_progress.enabled] = 0`（租户无法用 `.user.ini`/`ini_set` 覆盖），但**当前版本没有把该模板下发到节点的通道**——旧「修复配置」入口随 classic 后台一起移除，租户池是宝塔节点在建站/切 PHP 版本时按节点默认生成的。所以这条只能算已备好的模板改动，真正生效要在节点侧对池文件手工追加该指令并 reload 对应 php-fpm，命令见[安全说明](/guide/security)
+2. 租户站点：`src/Support/Shell/BashTemplates.php` 的 PHP-FPM 池模板已写入 `php_admin_value[session.upload_progress.enabled] = 0`（租户无法用 `.user.ini`/`ini_set` 覆盖），但**当前版本没有把该模板下发到节点的通道**——旧「修复配置」入口随 classic 后台一起移除，租户池是宝塔节点在建站/切 PHP 版本时按节点默认生成的。所以这条只能算已备好的模板改动，真正生效要在节点侧对池文件手工追加该指令并 reload 对应 php-fpm，命令见[安全说明](/guide/security)
 3. 在入口前置 Nginx/防火墙拦截异常 multipart 请求，并尽快排期升级到 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12 及以上
 
 完整口径（同批次 CVE、出站 TLS 校验、升级动作清单）见[安全说明](/guide/security)。

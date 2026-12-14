@@ -20,7 +20,7 @@ description: 环境要求、安装部署步骤与快速开始
 >
 > ⚠️ **安全说明（php2shell）**：PHP 官方 2026 年发布的 CVE-2026-109618 / CVE-2026-109619（CVSS 9.2）允许未认证攻击者用构造的 multipart POST 请求远程执行代码，**只有 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12 及更高版本包含补丁**。PHP 7.4 / 8.0 / 8.1 已停止上游维护，官方不会再出补丁，装在这些版本上的面板属于永久未修补状态，所以安装向导会把 PHP 项标成警示态，并要求勾选「我已知悉当前 PHP 未修复 php2shell，风险自负，继续安装」后才让你提交——**面板不以 PHP 版本为由拒绝安装，是否继续使用旧版本由运维自己决定**。同一批 2026 年修复还包含 OpenSSL 主机名校验缺陷（CVE-2026-91769 / CVE-2026-91767）、跨源重定向凭证泄漏（CVE-2026-91766）与 CVE-2026-93682，升级到这四个补丁版本（8.2.35 / 8.3.36 / 8.4.27 / 8.5.12，5 月与 9 月的常规安全版本不覆盖 php2shell）可一并处理。
 >
-> **暂时无法升级的服务器的临时缓解**：在面板自身的 `php.ini` 中设置 `session.upload_progress.enabled = 0`（并重启 PHP-FPM），只作为过渡措施，请尽快升级到修复版本；租户站点侧的 `bash.conf.php` PHP-FPM 池模板也已写入 `php_admin_value[session.upload_progress.enabled] = 0`（`php_admin_value` 让租户无法用 `.user.ini` 或 `ini_set` 覆盖），但**该模板在当前版本没有下发通道**（旧「修复配置」入口随 classic 后台一起移除，租户池实际由宝塔节点在建站/切版本时按节点默认生成），所以要真正生效仍需在节点侧手工处理，具体命令见[安全说明](/guide/security)的「缓解」一节。同批次 CVE、出站 TLS 校验开关与升级动作清单见[安全说明](/guide/security)。
+> **暂时无法升级的服务器的临时缓解**：在面板自身的 `php.ini` 中设置 `session.upload_progress.enabled = 0`（并重启 PHP-FPM），只作为过渡措施，请尽快升级到修复版本；租户站点侧的 `src/Support/Shell/BashTemplates.php` PHP-FPM 池模板也已写入 `php_admin_value[session.upload_progress.enabled] = 0`（`php_admin_value` 让租户无法用 `.user.ini` 或 `ini_set` 覆盖），但**该模板在当前版本没有下发通道**（旧「修复配置」入口随 classic 后台一起移除，租户池实际由宝塔节点在建站/切版本时按节点默认生成），所以要真正生效仍需在节点侧手工处理，具体命令见[安全说明](/guide/security)的「缓解」一节。同批次 CVE、出站 TLS 校验开关与升级动作清单见[安全说明](/guide/security)。
 >
 > **MySQL 8 用户**：系统在安装与运行时会话级清空 `sql_mode`，兼容 MySQL 8 默认严格模式；MySQL 8 默认认证插件为 `caching_sha2_password`，需 PHP 使用 mysqlnd 驱动（PHP 7.4+ 默认自带）方可连接，若 PHP 编译时使用 libmysqlclient 可能报 "Authentication plugin not supported"。
 

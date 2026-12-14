@@ -15,7 +15,7 @@ mnbt_register_ajax('user', 'urllist', function () {
 	mnbt_plugin_require_user();
 	global $yhc, $ssbt, $zjid, $cert, $btipe, $btkeye, $os_xt;
 	$type = isset($_POST['type']) && $_POST['type'] !== '' ? $_POST['type'] : 3;
-	include("../class.php");
+	require_once ROOT . 'MPHX/bt_api.php';
 	$apie = new bt_api_set($btipe, $btkeye);
 	$api  = new bt_api($btipe, $btkeye);
 	$list  = $apie->btapi_ym($zjid) ?: [];
@@ -65,7 +65,7 @@ mnbt_register_ajax('user', 'p_domain_tjurl', function () {
 	else $iful = $url;
 	if ($iful == $cert['btip'] || $ure[0] == $cert['btip']) exit('{"code":"禁止添加本站IP！"}');
 
-	include("../class.php");
+	require_once ROOT . 'MPHX/bt_api.php';
 	$apie = new bt_api_set($btipe, $btkeye);
 	$api  = new bt_api($btipe, $btkeye);
 	$ymzce = array_merge($apie->GetLogsy($zjid) ?: [], $api->urlzmlls($zjid)['binding'] ?? []);
@@ -125,7 +125,7 @@ mnbt_register_ajax('user', 'p_domain_scurl', function () {
 	$path = daddslashes($_POST['dir']);
 	if ($url == $yhc['sqldz']) exit('{"code":"禁止删除主机名称"}');
 
-	include("../class.php");
+	require_once ROOT . 'MPHX/bt_api.php';
 	$apie = new bt_api_set($btipe, $btkeye);
 	$api  = new bt_api($btipe, $btkeye);
 	if ($path == '/') {
@@ -159,7 +159,7 @@ mnbt_register_ajax('user', 'p_domain_seturl', function () {
 		exit('{"code":"域名前缀不合法！"}');
 	}
 
-	include("../class.php");
+	require_once ROOT . 'MPHX/bt_api.php';
 	$apie = new bt_api_set($btipe, $btkeye);
 	$api  = new bt_api($btipe, $btkeye);
 	$ymzce = array_merge($apie->GetLogsy($zjid) ?: [], $api->urlzmlls($zjid)['binding'] ?? []);

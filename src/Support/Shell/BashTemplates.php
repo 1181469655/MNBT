@@ -1,5 +1,20 @@
-<?php 
-$shell_get_file=' //获取指定目录的所有文件
+<?php
+
+namespace MNBT\Support\Shell;
+
+/**
+ * 节点侧 Shell / Nginx / PHP-FPM 模板（P4-1a）
+ *
+ * 由根目录旧 Shell 模板配置迁移而来，保留全部原有模板文本；
+ * 当前仅 shellGetFile() 被 MPHX/bt_api.php 的 GetAllFile() 消费，
+ * 其余模板保留为参数化方法，便于后续下发通道接入（不得静默丢弃）。
+ */
+final class BashTemplates
+{
+	/** 获取指定目录的所有文件 */
+	public static function shellGetFile(): string
+	{
+		return ' //获取指定目录的所有文件
 #!/bin/bash  
 # 指定目录  
 dir=/www/wwwroot/  
@@ -12,10 +27,13 @@ for file in $(find "$dir" -type f); do
    fi  
 done  
 echo ${files_array[@]}  
-';          //获取指定目录的所有文件bash(请勿修改！不要修改！禁止修改！)
+';
+	}
 
-
-$shell_list_user='
+	/** 获取 Linux 用户列表 */
+	public static function shellListUser(): string
+	{
+		return '
 #!/bin/bash
 function get_users
 {
@@ -29,12 +47,16 @@ do
         users=${users}","${user}
 done
 echo $users
-';          //获取Linux用户列表的bash(请勿修改！不要修改！禁止修改！)
+';
+	}
 
-$shell_phpset_bash='
+	/** PHP 启动/关闭脚本（需传入 PHP 版本） */
+	public static function shellPhpSetBash(string $phpvs): string
+	{
+		return '
 #! /bin/sh
 
-phpvs='.$phpvs.'
+phpvs=' . $phpvs . '
 prefix=/www/server/php/${phpvs}
 exec_prefix=${prefix}
 sitenames=$3
@@ -176,12 +198,16 @@ case "$1" in
 
 esac
 
-';          //PHP的启动/关闭脚本(请勿修改！不要修改！禁止修改！)
+';
+	}
 
-$nginx_conf='
+	/** Nginx 配置片段（需传入 PHP 版本） */
+	public static function nginxConf(string $phpvs): string
+	{
+		return '
 	location ~ [^/]\.php(/|$)
 	{
-	    set $phpvsrc '.$phpvs.';
+	    set $phpvsrc ' . $phpvs . ';
 	    set $phpsockfiles /tmp/$server_name/$phpvsrc.sock;
 		try_files $uri =404;
         if ( !-f /www/server/php/$phpvsrc/var/run/$server_name.pid) {
@@ -192,16 +218,21 @@ $nginx_conf='
 		include fastcgi.conf;
 		include pathinfo.conf;
 	}
-';          //Nginx配置(请勿修改！不要修改！禁止修改！)
-$fpm_conf='
+';
+	}
+
+	/** 默认 PHP-FPM 池配置（需传入用户池名，缺省保留 `$pool` 占位符） */
+	public static function fpmConf(string $pool = '$pool'): string
+	{
+		return '
 listen.backlog = 8192
 listen.allowed_clients = 127.0.0.1
 listen.owner = www
 listen.group = www
 listen.mode = 0666
-user = $pool
+user = ' . $pool . '
 group = www
-php_value[session.save_path] = "0;600;/tmp/"$pool
+php_value[session.save_path] = "0;600;/tmp/"' . $pool . '
 ;php2shell缓解(CVE-2026-109618/CVE-2026-109619)：关闭会话上传进度通道，用admin_value租户无法经.user.ini/ini_set覆盖；仅缓解，升级到修复版本才是根治
 php_admin_value[session.upload_progress.enabled] = 0
 pm = dynamic
@@ -215,6 +246,6 @@ request_terminate_timeout = 100
 request_slowlog_timeout = 30
 slowlog = var/log/slow.log
 
-';          //默认的主机配置文件，如果不懂则请勿修改！！！！！！！！！！！！！！！！！
-//乱改改废了的处理方法：去官网下载最新版本然后在压缩包中找到此文件，然后再复制粘贴到这，然后保存，然后再将MNBT所有添加的宝塔的所有PHP版本全部拆卸重装，然后去MNBT后台->宝塔列表最后一个操作列，将所有宝塔全部执行一次[修复配置](正数第二个按钮)即可。
-?>
+';
+	}
+}

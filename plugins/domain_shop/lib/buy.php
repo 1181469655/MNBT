@@ -44,7 +44,7 @@ function domain_shop_handle_buy()
 	}
 	$btipe = ($cert['ptl'] == 'true' ? 'https' : 'http') . '://' . $cert['btip'] . ':' . $cert['btdk'];
 	$btkeye = $cert['btmy'];
-	include_once __DIR__ . "/../../user/class.php";
+	require_once ROOT . 'MPHX/bt_api.php';
 	$apie = new bt_api_set($btipe, $btkeye);
 	$ymzce = $apie->GetLogsy($zjid) ?: [];
 	$azxcr = count($ymzce);

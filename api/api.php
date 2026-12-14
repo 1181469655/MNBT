@@ -2,7 +2,7 @@
 @header('Content-Type: application/json; charset=UTF-8');
 include("../MPHX/common.php");
 include("../MPHX/BL.php");
-include("./api.class.php");
+require_once __DIR__ . '/../MPHX/bt_api.php';
 
 function api_json_exit($code, $msg, $extra = []) {
     $result = array_merge([

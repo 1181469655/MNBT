@@ -111,7 +111,7 @@ include_once __DIR__ . '/../MPHX/BL.php';
                     </div>
                 </div>
                 <div class="license-box">
-                    <iframe src="/xy.html"></iframe>
+                    <iframe src="/assets/xy.html"></iframe>
                 </div>
                 <div class="agree-card use-terms must">
                     <div class="check">

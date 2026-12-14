@@ -26,8 +26,6 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │   │   ├── plugin.php        # 插件管理 AJAX
 │   │   └── log.php           # 操作日志
 │   ├── plugin.php            # 插件管理页 / 插件页面入口
-│   ├── class.php             # bt_api 引用包装器
-│   ├── mail.php              # 邮件发送
 │   └── update.php            # 系统更新
 │
 ├── user/                     # 用户控制面板
@@ -89,7 +87,6 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │
 ├── api/                      # 外部 API 接口
 │   ├── api.php               # RESTful API 入口
-│   ├── api.class.php         # bt_api 引用包装器
 │   └── node.php              # MNBT 节点 API
 │
 ├── install/                  # 安装向导
@@ -100,11 +97,11 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │
 ├── jk.php                    # 域名/文件监控
 ├── jk_monitor.php            # 监控计划任务执行脚本（URL检测/资源阈值/到期提醒）
-├── config.bak.php             # 配置样例（入库，程序不读；真实 config.php 由安装生成且不入库）
-├── config.php                # 数据库配置文件
-├── bash.conf.php             # Shell 命令配置
+├── config.php                # 数据库配置文件（仅安装生成，不入库）
 ├── composer.json             # Composer（vendor-dir: mail/vendor）
 ├── mail/                     # PHPMailer 6.x 邮件库
+├── assets/                   # 静态页面资源（xy.html 用户协议页）
+├── tools/                    # 开发与门禁脚本（router.php 为 PHP 内置服务器开发路由）
 ├── filecx/                   # 一键部署程序包
 ├── plugins/                  # MNBT 节点插件（宝塔侧 Python）
 ├── runtime/                  # 运行时文件
