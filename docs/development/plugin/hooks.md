@@ -137,7 +137,7 @@ $rows = $DB->get_all_prepare("SELECT * FROM plg_my_plugin_log ORDER BY id DESC L
 | `admin/api/setting.php` | 含 `setpaymethods` AJAX 处理器 |
 | `admin/api/plugin.php` | 安装/启用/卸载 AJAX |
 | `user/plugin.php` | 用户端插件页面入口 |
-| `user/pay.php` | 创建订单后调 `mnbt_pay_dispatch_gateway()` 分发到支付插件 |
+| `POST /v1/user/pay`（原 `user/pay.php`） | 创建订单后调 `mnbt_pay_dispatch_gateway()` 分发到支付插件 |
 | `user/ajax.php` / `admin/ajax.php` | 插件 AJAX 优先分发 |
 | `update/update_v181_plugin.sql` | 已有站点升级表结构（P0-P1） |
 | `update/update_v181_p3_pay.sql` | P3 支付字段迁移（`MN_config.pay_methods`） |

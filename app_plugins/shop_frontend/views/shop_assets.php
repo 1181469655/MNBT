@@ -41,7 +41,7 @@ ob_start();
                 <td><span class="sf-badge sf-badge-<?= $status_cls[$a['status']] ?? 'default' ?>"><?= $status_labels[$a['status']] ?? $a['status'] ?></span></td>
                 <td>
                   <?php if (!empty($a['host_user']) && !empty($a['host_pass'])): ?>
-                    <form method="POST" action="<?= htmlspecialchars(shop_frontend_core_url('user/idcdl.php?gn=logine'), ENT_QUOTES) ?>" target="_blank" style="display:inline;">
+                    <form method="POST" action="<?= htmlspecialchars(shop_frontend_core_url('index.php?_r=/v1/user/sso/login'), ENT_QUOTES) ?>" target="_blank" style="display:inline;">
                       <input type="hidden" name="username" value="<?= htmlspecialchars($a['host_user'], ENT_QUOTES) ?>">
                       <input type="hidden" name="password" value="<?= htmlspecialchars($a['host_pass'], ENT_QUOTES) ?>">
                       <button type="submit" class="sf-btn sf-btn-primary sf-btn-xs">一键登录</button>

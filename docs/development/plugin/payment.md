@@ -12,7 +12,7 @@ description: MNBT 支付插件系统（V1.81 P3）：概念数据流、关键约
 ```
 客户端                    系统层                      支付插件
   │                         │                            │
-  │  POST /user/pay.php     │                            │
+  │  POST /v1/user/pay       │                            │
   │  type=epay__alipay      │                            │
   │ ───────────────────────>│                            │
   │                         │ mnbt_pay_dispatch_gateway  │
@@ -66,7 +66,7 @@ mnbt_register_payment('my_pay', [
 
 ## 3.12.4 订单上下文 `$order`
 
-`user/pay.php` 在创建 `MN_dd` 订单记录后，构造以下数组传给 `mnbt_pay_dispatch_gateway`：
+`POST /v1/user/pay`（原 `user/pay.php`，已迁入 `Modules/Order/Http/PaymentController`）在创建 `MN_dd` 订单记录后，构造以下数组传给 `mnbt_pay_dispatch_gateway`：
 
 | 字段 | 说明 |
 |------|------|

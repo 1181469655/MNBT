@@ -261,7 +261,8 @@ async function exportRow(row) {
 }
 
 function downloadSource(row) {
-  window.open('./wjxz.php?idh=' + encodeURIComponent(row.id), '_blank')
+  const base = (window.__TD_BOOT__ || {}).apiBase || '../index.php?_r=/v1/admin'
+  window.open(`${base}/files/download/program?id=${encodeURIComponent(row.id)}`, '_blank')
 }
 
 function batchDelete() {

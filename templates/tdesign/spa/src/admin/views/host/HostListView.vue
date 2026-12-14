@@ -427,7 +427,7 @@ function batchDelete() {
 
 async function loginPanel(row) {
   try {
-    await fetch('../user/idcdl.php?gn=logine', {
+    await fetch('../index.php?_r=/v1/user/sso/login', {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

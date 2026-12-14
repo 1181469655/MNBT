@@ -33,7 +33,7 @@ ob_start();
               <td><span class="ly-status ly-status-<?= $a['status'] ?>"><?= $status_labels[$a['status']] ?? $a['status'] ?></span></td>
               <td>
                 <?php if (!empty($a['host_user']) && !empty($a['host_pass'])): ?>
-                  <form method="POST" action="<?= htmlspecialchars(hosting_core_url('user/idcdl.php?gn=logine'), ENT_QUOTES) ?>" target="_blank" style="display:inline;">
+                  <form method="POST" action="<?= htmlspecialchars(hosting_core_url('index.php?_r=/v1/user/sso/login'), ENT_QUOTES) ?>" target="_blank" style="display:inline;">
                     <input type="hidden" name="username" value="<?= htmlspecialchars($a['host_user'], ENT_QUOTES) ?>">
                     <input type="hidden" name="password" value="<?= htmlspecialchars($a['host_pass'], ENT_QUOTES) ?>">
                     <button type="submit" class="layui-btn layui-btn-xs layui-btn-normal">一键登录</button>

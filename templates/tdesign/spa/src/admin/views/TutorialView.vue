@@ -167,7 +167,8 @@ async function copy(text) {
 }
 
 function download(ne) {
-  window.open('./wjxz.php?ne=' + encodeURIComponent(ne), '_blank')
+  const base = (window.__TD_BOOT__ || {}).apiBase || '../index.php?_r=/v1/admin'
+  window.open(`${base}/files/download/addon?ne=${encodeURIComponent(ne)}`, '_blank')
 }
 </script>
 

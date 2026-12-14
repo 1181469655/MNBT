@@ -385,7 +385,7 @@ foreach ([
 	'/v1/public/captcha' => 'public',
 	'/app/v1/ping' => 'mobile',
 	'/admin/index.php' => 'admin',
-	'/user/pay.php' => 'user',
+	'/user/set.php' => 'user',
 	'/account' => 'public',
 ] as $path => $expected) {
 	check('scope 推断 ' . $path, ScopeGateway::fromPath($path) === $expected, ScopeGateway::fromPath($path));
