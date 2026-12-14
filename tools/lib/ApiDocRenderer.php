@@ -168,6 +168,56 @@ final class ApiDocRenderer
 	}
 
 	/**
+	 * 校验 docs/api/generated 下的生成文档与当前路由表一致且 100% 覆盖。
+	 * 与 tools/gen-api-docs.php --check 共用同一判定算法，供结构门禁复用。
+	 *
+	 * @param array<int, array<string,mixed>> $routes
+	 * @param array<string,int> $counts
+	 * @return array<int,string> 问题列表（空数组表示通过）
+	 */
+	public static function checkDocs(string $outDir, array $routes, array $counts): array
+	{
+		$expectedKeys = [];
+		foreach ($routes as $route) {
+			$expectedKeys[] = $route['method'] . ' ' . $route['path'];
+		}
+		$problems = [];
+		$routesFile = $outDir . '/routes.md';
+		if (!is_file($routesFile)) {
+			$problems[] = '缺少生成文档：docs/api/generated/routes.md';
+		} else {
+			$documentedKeys = self::parseRouteKeys((string)file_get_contents($routesFile));
+			$missing = array_values(array_diff($expectedKeys, $documentedKeys));
+			$extra = array_values(array_diff(array_unique($documentedKeys), $expectedKeys));
+			if ($missing !== []) {
+				$problems[] = '文档缺少 ' . count($missing) . ' 条路由：' . implode(', ', array_slice($missing, 0, 20)) . (count($missing) > 20 ? ' …' : '');
+			}
+			if ($extra !== []) {
+				$problems[] = '文档包含 ' . count($extra) . ' 条多余/过期路由：' . implode(', ', array_slice($extra, 0, 20)) . (count($extra) > 20 ? ' …' : '');
+			}
+		}
+		$files = [
+			'overview.md' => ApiDocOverview::render($routes, $counts),
+			'routes.md' => self::renderRoutes($routes, $counts),
+		];
+		foreach ($files as $name => $content) {
+			$target = $outDir . '/' . $name;
+			if (!is_file($target)) {
+				if ($name !== 'routes.md') {
+					$problems[] = '缺少生成文档：docs/api/generated/' . $name;
+				}
+				continue;
+			}
+			// 统一 LF 后比对，避免 Windows autocrlf 检出为 CRLF 时误报
+			$onDisk = str_replace("\r\n", "\n", (string)file_get_contents($target));
+			if ($onDisk !== str_replace("\r\n", "\n", $content)) {
+				$problems[] = 'docs/api/generated/' . $name . ' 与当前路由表不一致（请运行 php tools/gen-api-docs.php 重新生成）';
+			}
+		}
+		return $problems;
+	}
+
+	/**
 	 * @param array<string,mixed> $route
 	 */
 	private static function renderRow(array $route): string

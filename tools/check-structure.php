@@ -1,6 +1,6 @@
 <?php
 /**
- * MNBT 结构门禁脚本（R3）：S1~S20 可检查子集
+ * MNBT 结构门禁脚本（R3 / P2-6）：S1~S24 可检查子集
  *
  * 用法（需 PHP >= 8.2）：
  *   php tools/check-structure.php --update-baseline   # 首次生成/收敛基线（需人工审阅 diff 后提交）
@@ -8,6 +8,8 @@
  *
  * 门禁哲学：存量违规按基线快照"只减不增"，新增违规零容忍。
  * 基线文件：tools/structure-baseline.json（入库，PR 不得随意放宽）。
+ * S21~S24（P2-6）：旧响应助手/旧 gn 参数/字符串码值清零、核心路由元数据与 API 文档 100% 覆盖、
+ * 幂等与开放通道关键文件及全新安装 schema 同步、A1 入口冻结边界。
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -47,19 +49,25 @@ function lineCount(string $rel): int
 	return count(file(ROOT . '/' . $rel) ?: []);
 }
 
-function grepCount(string $rel, string $pattern): int
+/** 返回命中行号列表（跳过注释行，避免文档说明误报） */
+function matchingLines(string $rel, string $pattern): array
 {
-	$n = 0;
-	foreach (file(ROOT . '/' . $rel) ?: [] as $line) {
+	$hits = [];
+	foreach (file(ROOT . '/' . $rel) ?: [] as $i => $line) {
 		$t = ltrim($line);
 		if ($t === '' || $t[0] === '*' || $t[0] === '#' || str_starts_with($t, '//')) {
-			continue; // 跳过注释行，避免文档说明误报
+			continue;
 		}
 		if (preg_match($pattern, $line)) {
-			$n++;
+			$hits[] = $i + 1;
 		}
 	}
-	return $n;
+	return $hits;
+}
+
+function grepCount(string $rel, string $pattern): int
+{
+	return count(matchingLines($rel, $pattern));
 }
 
 /** 采集当前全仓统计 */
@@ -79,6 +87,7 @@ function collectStats(): array
 		'legacy_lines' => 0,
 		'view_violations' => [],
 		'installer_db_refs' => 0,
+		'legacy_response_count' => 0,
 	];
 	foreach (phpFiles() as $rel) {
 		$lines = lineCount($rel);
@@ -106,6 +115,9 @@ function collectStats(): array
 		$stats['daddslashes_count'] += grepCount($rel, '#daddslashes\\s*\\(#');
 		$stats['gn_action_count'] += grepCount($rel, '#\\$_GET\\[[\'"]gn[\'"]\\]|\\$egn\\b#');
 		$stats['concat_sql_count'] += grepCount($rel, '#["\'](SELECT|INSERT|UPDATE|DELETE)[^"\']*\\$[A-Za-z_]#i');
+		if (str_starts_with($rel, 'src/Modules/')) {
+			$stats['legacy_response_count'] += grepCount($rel, '#\b(?:json_exit_success|json_exit_error|json_exit|mnbt_json_encode)\s*\(|exit\s*\(\s*json_encode\s*\(#');
+		}
 	}
 	// 视图目录：SQL 与 $DB 直查
 	foreach ($stats['files'] as $rel => $lines) {
@@ -189,6 +201,119 @@ foreach (phpFiles() as $rel) {
 	}
 }
 
+/** 是否命中冻结白名单（目录以 / 结尾表示前缀匹配） */
+$isFrozen = static function (string $rel, array $list): bool {
+	foreach ($list as $allowed) {
+		if (str_ends_with($allowed, '/')) {
+			if (str_starts_with($rel, $allowed)) {
+				return true;
+			}
+		} elseif ($rel === $allowed) {
+			return true;
+		}
+	}
+	return false;
+};
+
+// ---- S21 src/Modules 禁止旧响应助手（仅 A1/A9 冻结文件白名单）----
+$legacyHelperPattern = '#\b(?:json_exit_success|json_exit_error|json_exit|mnbt_json_encode)\s*\(|exit\s*\(\s*json_encode\s*\(#';
+$legacyHelperAllowlist = ['src/Modules/Docker/Open/', 'src/Modules/Plugin/PluginAjax.php'];
+foreach (phpFiles() as $rel) {
+	if (!str_starts_with($rel, 'src/Modules/') || $isFrozen($rel, $legacyHelperAllowlist)) {
+		continue;
+	}
+	$hits = matchingLines($rel, $legacyHelperPattern);
+	if ($hits !== []) {
+		$failures[] = 'S21 src/Modules 残留旧响应助手: ' . $rel . ':' . implode(',', array_slice($hits, 0, 5));
+	}
+}
+
+// ---- S22 内部模块禁止旧 gn 入口/参数与旧字符串码值响应 ----
+$gnPattern = '#\?gn=|\$_GET\s*\[\s*[\'"]gn[\'"]\s*\]#';
+$stringCodePattern = '#[\'"]code[\'"]\s*(?:=>|:)\s*[\'"]#';
+$stringCodeAllowlist = ['src/Modules/Plugin/PluginAjax.php'];
+foreach (phpFiles() as $rel) {
+	if (!str_starts_with($rel, 'src/Modules/')) {
+		continue;
+	}
+	$gnHits = matchingLines($rel, $gnPattern);
+	if ($gnHits !== []) {
+		$failures[] = 'S22 内部模块残留旧 gn 入口/参数: ' . $rel . ':' . implode(',', array_slice($gnHits, 0, 5));
+	}
+	if (!$isFrozen($rel, $stringCodeAllowlist)) {
+		$codeHits = matchingLines($rel, $stringCodePattern);
+		if ($codeHits !== []) {
+			$failures[] = 'S22 内部模块残留旧字符串码值响应: ' . $rel . ':' . implode(',', array_slice($codeHits, 0, 5));
+		}
+	}
+}
+
+// ---- S23 核心路由元数据合规与 API 文档 100% 覆盖（复用 RouteAuditCore / ApiDocRenderer）----
+$realRoot = realpath(ROOT) ?: ROOT;
+if (!is_file($realRoot . '/mail/vendor/autoload.php')) {
+	$failures[] = 'S23 缺少 mail/vendor/autoload.php，无法加载核心路由';
+} else {
+	if (!defined('IN_CRONLITE')) {
+		define('IN_CRONLITE', true);
+	}
+	require_once $realRoot . '/mail/vendor/autoload.php';
+	require_once $realRoot . '/src/Http/routes.php';
+	require_once $realRoot . '/src/Modules/routes.php';
+	require_once $realRoot . '/tools/lib/RouteAuditCore.php';
+	require_once $realRoot . '/tools/lib/ApiDocRenderer.php';
+	require_once $realRoot . '/tools/lib/ApiDocOverview.php';
+	$audit = RouteAuditCore::audit($realRoot);
+	foreach ($audit['errors'] as $item) {
+		$failures[] = 'S23 路由审计失败 [' . $item['check'] . ']: ' . $item['message'];
+	}
+	$normalized = ApiDocRenderer::normalize(\MNBT\Http\Router::routes(null));
+	foreach ($normalized['errors'] as $message) {
+		$failures[] = 'S23 路由元数据不完整: ' . $message;
+	}
+	if ($normalized['routes'] === []) {
+		$failures[] = 'S23 未加载到任何核心路由';
+	}
+	$docProblems = ApiDocRenderer::checkDocs($realRoot . '/docs/api/generated', $normalized['routes'], $normalized['counts']);
+	foreach ($docProblems as $problem) {
+		$failures[] = 'S23 ' . $problem;
+	}
+}
+
+// ---- S24 幂等/开放通道关键文件、全新安装 schema 同步与 A1 边界 ----
+$requiredFiles = [
+	'src/Http/Idempotency.php',
+	'src/Http/OpenAuth.php',
+	'database/migrations/v190_idempotency_keys.sql',
+	'database/schema.sql',
+	'install/repair_tables.sql',
+	'src/Installer/SchemaStep.php',
+];
+foreach ($requiredFiles as $rel) {
+	if (!is_file(ROOT . '/' . $rel)) {
+		$failures[] = "S24 缺少关键文件: $rel";
+	}
+}
+$idemTable = '`MN_idempotency_keys`';
+$schemaNeedles = [
+	'database/migrations/v190_idempotency_keys.sql' => 'CREATE TABLE IF NOT EXISTS ' . $idemTable,
+	'install/repair_tables.sql' => 'CREATE TABLE IF NOT EXISTS ' . $idemTable,
+	'database/schema.sql' => 'CREATE TABLE ' . $idemTable,
+	'src/Installer/SchemaStep.php' => "'MN_idempotency_keys'",
+];
+foreach ($schemaNeedles as $rel => $needle) {
+	if (is_file(ROOT . '/' . $rel) && !str_contains((string)file_get_contents(ROOT . '/' . $rel), $needle)) {
+		$failures[] = "S24 $rel 未包含 $needle";
+	}
+}
+if (is_file(ROOT . '/api/api.php')) {
+	$a1Source = (string)file_get_contents(ROOT . '/api/api.php');
+	foreach (['MNBT\\Http\\Response', 'ErrorCode', '/v1/'] as $needle) {
+		if (str_contains($a1Source, $needle)) {
+			$failures[] = "S24 A1 入口 api/api.php 不得引用 $needle";
+		}
+	}
+}
+
 // ---- 存量计数与基线对比：只减不增 ----
 $comparisons = [
 	'S3/S17 拼音/泛名文件' => ['pinyin_files'],
@@ -201,6 +326,7 @@ $comparisons = [
 	'拼接 SQL 计数' => ['concat_sql_count'],
 	'视图违规计数' => ['view_violations'],
 	'S19 安装器自带 DB/PDO' => ['installer_db_refs'],
+	'S21 旧响应助手计数' => ['legacy_response_count'],
 ];
 
 if ($updateBaseline) {
@@ -272,4 +398,4 @@ if ($failures) {
 	echo '结构门禁未通过: ' . count($failures) . " 项违规\n";
 	exit(1);
 }
-echo '结构门禁通过 (S1~S20 可检查子集, 共 ' . count($stats['files']) . " 个 PHP 文件)\n";
+echo '结构门禁通过 (S1~S24 可检查子集, 共 ' . count($stats['files']) . " 个 PHP 文件)\n";

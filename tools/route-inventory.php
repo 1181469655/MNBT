@@ -55,11 +55,10 @@ function mnbt_contract_core_routes(): array
 			'params' => array_values(array_map('strval', (array)($entry['params'] ?? []))),
 		];
 		// 后续阶段扩展的元数据字段若存在则原样保留
-		if (array_key_exists('summary', $entry)) {
-			$item['summary'] = $entry['summary'];
-		}
-		if (array_key_exists('response', $entry)) {
-			$item['response'] = $entry['response'];
+		foreach (['summary', 'response', 'tags', 'errors', 'idempotent'] as $field) {
+			if (array_key_exists($field, $entry)) {
+				$item[$field] = $entry[$field];
+			}
 		}
 		$out[] = $item;
 	}

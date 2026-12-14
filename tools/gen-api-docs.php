@@ -89,40 +89,7 @@ if ($mode === 'write') {
 }
 
 // --check：核对文档与路由表一致、100% 覆盖且无多余/过期路由（不写文件）
-$expectedKeys = [];
-foreach ($routes as $route) {
-	$expectedKeys[] = $route['method'] . ' ' . $route['path'];
-}
-$problems = [];
-$routesFile = $outDir . '/routes.md';
-$documentedKeys = null;
-if (!is_file($routesFile)) {
-	$problems[] = '缺少生成文档：docs/api/generated/routes.md';
-} else {
-	$documentedKeys = ApiDocRenderer::parseRouteKeys((string)file_get_contents($routesFile));
-	$missing = array_values(array_diff($expectedKeys, $documentedKeys));
-	$extra = array_values(array_diff(array_unique($documentedKeys), $expectedKeys));
-	if ($missing !== []) {
-		$problems[] = '文档缺少 ' . count($missing) . ' 条路由：' . implode(', ', array_slice($missing, 0, 20)) . (count($missing) > 20 ? ' …' : '');
-	}
-	if ($extra !== []) {
-		$problems[] = '文档包含 ' . count($extra) . ' 条多余/过期路由：' . implode(', ', array_slice($extra, 0, 20)) . (count($extra) > 20 ? ' …' : '');
-	}
-}
-foreach ($files as $name => $content) {
-	$target = $outDir . '/' . $name;
-	if (!is_file($target)) {
-		if ($name !== 'routes.md') {
-			$problems[] = '缺少生成文档：docs/api/generated/' . $name;
-		}
-		continue;
-	}
-	// 统一 LF 后比对，避免 Windows autocrlf 检出为 CRLF 时误报
-	$onDisk = str_replace("\r\n", "\n", (string)file_get_contents($target));
-	if ($onDisk !== str_replace("\r\n", "\n", $content)) {
-		$problems[] = 'docs/api/generated/' . $name . ' 与当前路由表不一致（请运行 php tools/gen-api-docs.php 重新生成）';
-	}
-}
+$problems = ApiDocRenderer::checkDocs($outDir, $routes, $counts);
 if ($problems !== []) {
 	foreach ($problems as $problem) {
 		fwrite(STDERR, 'FAIL: ' . $problem . "\n");

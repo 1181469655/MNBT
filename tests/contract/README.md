@@ -3,6 +3,7 @@
 本目录存放路由清单基线、A1/A2/A9 冻结用例与 P0 核心链路 HTTP 用例，供重构期间回归比对。
 用例执行器为 `tools/run-contracts.php`，路由/基线生成器为 `tools/route-inventory.php`。
 API 文档生成器为 `tools/gen-api-docs.php`：由 `Router::routes(null)` 生成 `docs/api/generated/overview.md` 与 `docs/api/generated/routes.md`，`--check` 只校验不写文件（文档与路由表一致且 `method+path` 100% 覆盖，缺路由/多路由/内容漂移均非 0 退出），供覆盖率门禁与 CI 使用。
+阶段 2 P2-6 起：SPA 只消费统一包络（`http.js` 的 `parseResult` 仅解析 `{success,code,msg,data,meta}`，并保留 `response=text` 原生文本通道）；A9 插件页内 AJAX 由 iframe 内直接消费，不经过 SPA 解析层。结构门禁 `tools/check-structure.php`（S1~S24）同时覆盖旧响应助手/旧 gn/字符串码值残留、核心路由审计（复用 `RouteAuditCore`）、API 文档 100% 覆盖校验（复用 `ApiDocRenderer::checkDocs`）、幂等/开放通道关键文件与全新安装 schema 同步、A1 入口边界。
 
 ## 目录结构
 
@@ -20,6 +21,10 @@ API 文档生成器为 `tools/gen-api-docs.php`：由 `Router::routes(null)` 生
 ## 运行
 
 ```bash
+# 结构门禁（含 S21~S24 路由元数据/文档覆盖/旧兼容残留/关键文件检查）与路由审计
+php tools/check-structure.php
+php tools/audit-routes.php
+
 # 生成/刷新基线（需要 PHP >= 8.2 与项目依赖）
 php tools/route-inventory.php
 php tools/route-inventory.php --write
@@ -113,7 +118,7 @@ curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-
 - 幂等键：请求头 `X-Request-Id` 优先，回退请求体/查询参数 `request_id`；长度 1~128，字符白名单 `[A-Za-z0-9._:-]`，非法返回 `code=2000`（HTTP 400）
 - 定位与指纹：`(scope, method, path, request_id)` 唯一；请求指纹为 `sha256("METHOD\nPATH\n规范化查询串\n原始请求体")`
 - 语义：首次执行后若返回 `Response`（含数组自动包络）且 HTTP 状态 `<500` 则落库；同键同指纹重放直接输出首次状态码与 JSON（不执行 handler）；同键不同指纹返回 `code=3100`（HTTP 409，`幂等键冲突：相同 request_id 的请求参数不一致`）；5xx 与异常不缓存
-- 存储：表 `MN_idempotency_keys`，迁移 `database/migrations/v190_idempotency_keys.sql`（随 `MN_dbver` 迁移链自动应用，无需登记清单）；`install/repair_tables.sql` 同步补齐
+- 存储：表 `MN_idempotency_keys`；全新安装由 `database/schema.sql` 直接建表（`SchemaStep::standardTables()` 已登记该表），旧库修复走 `install/repair_tables.sql`，在线升级走迁移 `database/migrations/v190_idempotency_keys.sql`（随 `MN_dbver` 迁移链自动应用，无需登记清单）
 - TTL：默认 86400 秒，可用环境变量 `MNBT_IDEMPOTENCY_TTL` 或 `$config['idempotency_ttl']` 覆盖；过期记录惰性删除并低概率批量清理
 - 容错：数据库不可用或表不存在时 fail-open（写 `error_log` 后继续正常执行，不阻塞业务）
 
@@ -136,7 +141,9 @@ curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-
 
 ## 约定与注意
 
-- `routes-core-baseline.json` 为 P2-0 生成的历史快照（count=189，早于 P2-3 元数据补齐与 P2-4 `/v1/open/ping`）；当前开发机无 PHP 环境未刷新，需在具备 PHP >= 8.2 的环境执行 `php tools/route-inventory.php --write` 更新。
+- `routes-core-baseline.json` 为 P2-0 生成的历史快照（count=189，早于 P2-3 元数据补齐与 P2-4 `/v1/open/ping`）；`tools/route-inventory.php` 已导出 `summary/response/tags/errors/idempotent` 元数据，但当前开发机无 PHP 环境未刷新，需在具备 PHP >= 8.2 的环境执行 `php tools/route-inventory.php --write` 更新（勿手工编辑该基线）。
+- P2-6 前端响应解析：`templates/tdesign/spa/src/shared/api/http.js` 仅接受统一包络 `{success,code,msg,data,meta}`（`code` 为数字），`parseResult` 返回 `{ok,message,data,raw}`；除 `response=text` 原生文本通道（如 `/v1/user/site/rewrite`）外不再兼容旧 `qk`/字符串 `code`/A~E 数据载荷形态。A9 插件 AJAX 由插件页面 iframe 直接调用，不走 SPA `parseResult`。
+- 结构门禁 PHP 复验命令（需 PHP >= 8.2）：`php tools/check-structure.php`、`php tools/audit-routes.php`、`php tools/gen-api-docs.php --check`、`php tools/route-inventory.php --write`、`php tools/run-contracts.php`。
 - 阶段 2 P2-2 之后内部 `/v1` 接口统一返回 `success` 形状（`success/code/msg/data/meta`，`code` 为数字）；A1 `/api/api.php` 与 Docker 外部 API 固定返回 `a1` 形状；`/app/v1` 返回 `a2` 形状；新 `/v1/open` 通道统一 `success` 形状。
 - 写操作 HTTP 用例（主机开通、Docker 开通）会对真实环境产生数据变更，需在可重置的测试库/节点上运行。
 - 登录正例假设测试站未开启登录验证码；若开启，需按当前接口补充 `captchaVerification`（内置）或 `captchaToken`（插件）字段。

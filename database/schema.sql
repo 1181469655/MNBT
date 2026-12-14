@@ -421,3 +421,22 @@ CREATE TABLE `MN_dbver` (
   `applied_at` datetime NOT NULL,                               -- 应用时间
   PRIMARY KEY (`version`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- V1.90 写操作幂等键表（R13/P2-4；与 database/migrations/v190_idempotency_keys.sql、install/repair_tables.sql 一致）
+DROP TABLE IF EXISTS `MN_idempotency_keys`;
+CREATE TABLE `MN_idempotency_keys` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `scope` varchar(16) NOT NULL DEFAULT '' COMMENT '作用域：admin/user/docker/open/...',
+  `method` varchar(10) NOT NULL DEFAULT '' COMMENT 'HTTP 方法（大写）',
+  `path` varchar(191) NOT NULL DEFAULT '' COMMENT '规范化请求路径（展示/排障用）',
+  `path_hash` char(64) CHARACTER SET ascii NOT NULL DEFAULT '' COMMENT '路径 SHA-256（参与唯一索引，规避长索引）',
+  `request_id` varchar(128) NOT NULL COMMENT '幂等键（X-Request-Id 或 request_id）',
+  `request_hash` char(64) NOT NULL COMMENT '请求指纹 SHA-256（方法+路径+查询串+原始 body）',
+  `status_code` smallint(5) unsigned NOT NULL DEFAULT '200' COMMENT '首次响应的 HTTP 状态码',
+  `response_json` longtext NOT NULL COMMENT '首次响应完整 JSON（统一包络）',
+  `created_at` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '写入时间（Unix 秒）',
+  `expire_at` int(10) unsigned NOT NULL DEFAULT '0' COMMENT '过期时间（Unix 秒）',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_idem_lookup` (`scope`,`method`,`path_hash`,`request_id`),
+  KEY `idx_expire` (`expire_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='写操作幂等键（P2-4）';

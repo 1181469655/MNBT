@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-14",
+    "updated_at": "2026-12-15",
     "stats": {
         "pinyin_files": [
             "admin/add.php",
@@ -60,7 +60,10 @@
             "app_plugins/zjmfmanager_reserve/views/admin/products.php",
             "app_plugins/zjmfmanager_reserve/views/host.php",
             "mf_modules/servers/mnbtdocker/mnbtdocker.php",
-            "mf_modules/servers/mnbthost/mnbthost.php"
+            "mf_modules/servers/mnbthost/mnbthost.php",
+            "tools/route-inventory.php",
+            "tools/run-contracts.php",
+            "tools/test-http.php"
         ],
         "legacy_files": [],
         "global_count": 336,
@@ -73,7 +76,8 @@
             "app_plugins/zjmfmanager_reserve/views/host.php": 2,
             "app_plugins/zjmfmanager_reserve/views/upgrade.php": 2
         },
-        "installer_db_refs": 509
+        "installer_db_refs": 509,
+        "legacy_response_count": 3
     },
     "baseline_files": [
         "MPHX/360safe/360webscan.php",
@@ -300,6 +304,8 @@
         "src/Database/Connection.php",
         "src/Database/Db.php",
         "src/Http/ErrorCode.php",
+        "src/Http/Idempotency.php",
+        "src/Http/OpenAuth.php",
         "src/Http/Request.php",
         "src/Http/Response.php",
         "src/Http/Router.php",
@@ -435,7 +441,16 @@
         "templates/tdesign/user/sqlgl.php",
         "templates/tdesign/user/sy.php",
         "templates/tdesign/user/webgl.php",
+        "tests/contract/normalize.php",
+        "tools/audit-routes.php",
         "tools/check-structure.php",
+        "tools/gen-api-docs.php",
+        "tools/lib/ApiDocOverview.php",
+        "tools/lib/ApiDocRenderer.php",
+        "tools/lib/RouteAuditCore.php",
+        "tools/lib/RouteAuditPlugin.php",
+        "tools/route-inventory.php",
+        "tools/run-contracts.php",
         "tools/test-flows.php",
         "tools/test-http.php",
         "user/ajax.php",

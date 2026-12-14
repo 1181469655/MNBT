@@ -17,7 +17,7 @@ final class SchemaStep
 	/** 与 MPHX/migrations.php 同一套容忍错误码：表/列/索引已存在、删除不存在的对象 */
 	private const TOLERANT_ERRNO = [1050, 1060, 1061, 1826, 1091];
 
-	/** 标准表清单（含 V1.83 Docker 集成四表、V1.85 迁移游标表 MN_dbver） */
+	/** 标准表清单（含 V1.83 Docker 集成四表、V1.85 迁移游标表 MN_dbver、V1.90 幂等键表） */
 	public static function standardTables(): array
 	{
 		return [
@@ -27,6 +27,7 @@ final class SchemaStep
 			'MN_forbidden_scan', 'MN_forbidden_match',
 			'MN_plugin', 'MN_plugin_option',
 			'MN_docker_node', 'MN_docker_user', 'MN_docker_plan', 'MN_docker_order', 'MN_dbver',
+			'MN_idempotency_keys',
 		];
 	}
 
