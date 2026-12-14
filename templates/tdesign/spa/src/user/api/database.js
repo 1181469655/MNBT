@@ -1,8 +1,8 @@
-import { apiGn, apiRequest } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
-/** 备份列表 (gn=backup_list，仍走旧通道) */
+/** 备份列表 */
 export function listSqlBackup() {
-  return apiGn('backup_list', {}, { silent: true })
+  return apiRequest('get', '/site/database/backups', {}, { silent: true })
 }
 /** 创建备份 (id=数据库ID，即 backup_list 返回的 db_id) */
 export function createBackup(id) {

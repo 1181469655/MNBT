@@ -1,9 +1,9 @@
-import { apiGn, apiRequest } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
 // ============ PHP 版本 ============
-/** 获取 PHP 版本列表 (gn=set_init, section=php) */
+/** 获取 PHP 版本列表 (section=php) */
 export function getPhpList() {
-  return apiGn('set_init', { section: 'php' }, { silent: true })
+  return apiRequest('get', '/panel/init', { section: 'php' }, { silent: true })
 }
 /** 切换 PHP 版本 (php=版本号) */
 export function setPhpVersion(php) {
@@ -21,9 +21,9 @@ export function getDomainDnsList() {
 }
 
 // ============ 密码访问 ============
-/** 获取密码访问目录列表 (gn=pass_list) */
+/** 获取密码访问目录列表 */
 export function getPassList() {
-  return apiGn('pass_list', {}, { silent: true })
+  return apiRequest('get', '/site/password-dirs', {}, { silent: true })
 }
 /** 添加密码访问目录 (name, mbml, user, pass) */
 export function addPassDir(name, mbml, user, pass) {
@@ -35,9 +35,9 @@ export function delPassDir(mb) {
 }
 
 // ============ 默认文档 ============
-/** 获取默认文档 (gn=set_init, section=mrwd) */
+/** 获取默认文档 (section=mrwd) */
 export function getDefaultDoc() {
-  return apiGn('set_init', { section: 'mrwd' }, { silent: true })
+  return apiRequest('get', '/panel/init', { section: 'mrwd' }, { silent: true })
 }
 /** 修改默认文档 (ml=文档内容) */
 export function setDefaultDoc(ml) {
@@ -45,9 +45,9 @@ export function setDefaultDoc(ml) {
 }
 
 // ============ 运行目录 ============
-/** 获取运行目录 (gn=set_init, section=yxml) */
+/** 获取运行目录 (section=yxml) */
 export function getRunDir() {
-  return apiGn('set_init', { section: 'yxml' }, { silent: true })
+  return apiRequest('get', '/panel/init', { section: 'yxml' }, { silent: true })
 }
 /** 设置运行目录 (wb=目录路径) */
 export function setRunDir(wb) {
@@ -55,9 +55,9 @@ export function setRunDir(wb) {
 }
 
 // ============ 伪静态 ============
-/** 获取伪静态规则模板列表 (gn=set_init, section=wjt) */
+/** 获取伪静态规则模板列表 (section=wjt) */
 export function getRewriteTemplates() {
-  return apiGn('set_init', { section: 'wjt' }, { silent: true })
+  return apiRequest('get', '/panel/init', { section: 'wjt' }, { silent: true })
 }
 /** 获取伪静态规则内容 (xz=规则名; xz='0.当前' 读取当前站点规则) */
 export function getRewrite(xz = '0.当前') {
@@ -101,11 +101,11 @@ export function setHotlink(fix, domains, status, return_rule = '', http_status =
 }
 
 // ============ Gzip ============
-/** 获取 Gzip 配置 (gn=set_init, section=gzip) */
+/** 获取 Gzip 配置 (section=gzip) */
 export function getGzipStatus() {
-  return apiGn('set_init', { section: 'gzip' }, { silent: true })
+  return apiRequest('get', '/panel/init', { section: 'gzip' }, { silent: true })
 }
-/** 设置 Gzip (gn=setgzip, action=on/off; 开启时可带 level/min_len/types) */
+/** 设置 Gzip (action=on/off; 开启时可带 level/min_len/types) */
 export function setGzip(enabled, opts = {}) {
   const data = { action: enabled ? 'on' : 'off' }
   if (enabled) {
@@ -129,9 +129,9 @@ export function changePassword(ftp = '', sql = '') {
 }
 
 // ============ SQL 权限 ============
-/** 获取数据库访问权限 (gn=set_init, section=mysqlcz) */
+/** 获取数据库访问权限 (section=mysqlcz) */
 export function getSqlAuth() {
-  return apiGn('set_init', { section: 'mysqlcz' }, { silent: true })
+  return apiRequest('get', '/panel/init', { section: 'mysqlcz' }, { silent: true })
 }
 /** 设置数据库权限 (dataAccess=127.0.0.1 或 % 或指定IP) */
 export function setSqlAuth(dataAccess) {
@@ -139,7 +139,7 @@ export function setSqlAuth(dataAccess) {
 }
 
 // ============ 邮箱绑定 ============
-/** 绑定邮箱 (gn=mailbd, mail=邮箱地址) */
+/** 绑定邮箱 (mail=邮箱地址) */
 export function bindEmail(mail) {
-  return apiGn('mailbd', { mail })
+  return apiRequest('put', '/profile/mail', { mail })
 }

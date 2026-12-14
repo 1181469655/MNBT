@@ -321,6 +321,13 @@ check('用量刷新路由', Router::match('POST', '/v1/user/site/refresh-usage')
 check('Gzip 配置路由', Router::match('PUT', '/v1/user/site/gzip') !== null);
 check('部署表单路由', Router::match('GET', '/v1/user/apps/deploy/form') !== null);
 check('执行部署路由', Router::match('POST', '/v1/user/apps/deploy') !== null);
+check('监控任务列表路由', Router::match('GET', '/v1/user/monitor/tasks') !== null);
+check('监控日志列表路由', Router::match('GET', '/v1/user/monitor/logs') !== null);
+check('通知列表路由', Router::match('GET', '/v1/user/notices') !== null);
+check('备份列表路由', Router::match('GET', '/v1/user/site/database/backups') !== null);
+check('可部署程序列表路由', Router::match('GET', '/v1/user/apps') !== null);
+check('密码目录列表路由', Router::match('GET', '/v1/user/site/password-dirs') !== null);
+check('面板初始化路由', Router::match('GET', '/v1/user/panel/init') !== null);
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(

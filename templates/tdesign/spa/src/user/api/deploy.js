@@ -1,8 +1,8 @@
-import { apiGn, apiRequest } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
-/** 一键部署程序列表 (gn=deploy_list，仍走旧通道) */
+/** 一键部署程序列表 */
 export function listDeployPrograms() {
-  return apiGn('deploy_list', {}, { silent: true })
+  return apiRequest('get', '/apps', {}, { silent: true })
 }
 /** 部署前获取安装表单 */
 export function fetchDeployForm(id) {

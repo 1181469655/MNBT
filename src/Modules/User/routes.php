@@ -18,6 +18,9 @@ $mnbtUserCrontabController = new \MNBT\Modules\User\Http\CrontabController();
 $mnbtUserSiteController = new \MNBT\Modules\User\Http\SiteController();
 $mnbtUserSiteUsageController = new \MNBT\Modules\User\Http\SiteUsageController();
 $mnbtUserAppDeployController = new \MNBT\Modules\User\Http\AppDeployController();
+$mnbtUserPanelController = new \MNBT\Modules\User\Http\PanelController();
+$mnbtUserPanelInitController = new \MNBT\Modules\User\Http\PanelInitController();
+$mnbtUserAppCatalogController = new \MNBT\Modules\User\Http\AppCatalogController();
 
 // 登录/注销不要求登录态（注销本身要能清掉过期 Cookie）
 \MNBT\Http\Router::add('POST', '/v1/user/session', [$mnbtUserSessionController, 'login'], ['scope' => 'user', 'auth' => 'none']);
@@ -89,3 +92,12 @@ $mnbtUserAppDeployController = new \MNBT\Modules\User\Http\AppDeployController()
 // 一键部署
 \MNBT\Http\Router::add('GET', '/v1/user/apps/deploy/form', [$mnbtUserAppDeployController, 'form'], ['scope' => 'user', 'auth' => 'user']);
 \MNBT\Http\Router::add('POST', '/v1/user/apps/deploy', [$mnbtUserAppDeployController, 'deploy'], ['scope' => 'user', 'auth' => 'user']);
+
+// 面板列表与初始化数据
+\MNBT\Http\Router::add('GET', '/v1/user/monitor/tasks', [$mnbtUserPanelController, 'monitorTasks'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/monitor/logs', [$mnbtUserPanelController, 'monitorLogs'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/notices', [$mnbtUserPanelController, 'notices'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/site/database/backups', [$mnbtUserPanelController, 'backups'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/apps', [$mnbtUserAppCatalogController, 'deployable'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/site/password-dirs', [$mnbtUserAppCatalogController, 'passwordDirs'], ['scope' => 'user', 'auth' => 'user']);
+\MNBT\Http\Router::add('GET', '/v1/user/panel/init', [$mnbtUserPanelInitController, 'init'], ['scope' => 'user', 'auth' => 'user']);

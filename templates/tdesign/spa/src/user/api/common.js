@@ -1,4 +1,4 @@
-import { apiGn, apiRequest } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
 /**
  * 获取用户端首页配置（公告、空间、PHP版本、FTP/SQL信息等）
