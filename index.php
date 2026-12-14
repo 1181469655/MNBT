@@ -1,25 +1,43 @@
 <?php
+/**
+ * 唯一 Web 入口（R5）：bootstrap + dispatch
+ *
+ * 分发顺序：
+ *   1) 核心 /v1 路由（src/Http/routes.php 注册）
+ *   2) 插件通用路由（A9，保持原执行语义）
+ *   3) 未命中的 /v1 请求返回统一 JSON 404
+ *   4) 首页接管（插件可渲染自定义首页）
+ *   5) 默认跳转用户面板
+ */
 include("./MPHX/common.php");
 require_once __DIR__ . '/src/Http/routes.php';
 
-// 0) 核心 /v1 路由（P1-3 起）：命中即输出统一响应并终止
-if (\MNBT\Http\Router::dispatch()) {
+$mnbtRequest = \MNBT\Http\Request::current();
+$mnbtPath = $mnbtRequest->path();
+
+// 1) 核心路由：命中即输出（JSON 包络或视图）并终止
+if (\MNBT\Http\Router::dispatch($mnbtRequest)) {
 	exit;
 }
-@header('Content-Type: text/html; charset=UTF-8');
 
-// 1) 通用路由分发：让插件可接管任意路径（如 /landing、/promo/{id}）
+// 2) 插件通用路由：保持 404 前先给插件接管机会
 if (function_exists('mnbt_plugin_dispatch_route') && mnbt_plugin_dispatch_route()) {
 	exit;
 }
 
-// 2) 首页接管：当请求路径为 / 时，让插件有机会渲染自定义首页或重定向
-//    （V1.88 起默认主页由 official_site 插件承接，无插件接管时跳转用户面板）
+// 3) 版本化通道未命中统一返回 JSON 404，不再落到页面跳转
+if (\MNBT\Http\Router::isApiPath($mnbtPath)) {
+	\MNBT\Http\Response::fail(\MNBT\Http\ErrorCode::NOT_FOUND)->send();
+	exit;
+}
+
+@header('Content-Type: text/html; charset=UTF-8');
+
+// 4) 首页接管：请求路径为 / 时允许插件渲染自定义首页或重定向
 if (function_exists('mnbt_plugin_dispatch_home') && mnbt_plugin_dispatch_home()) {
 	exit;
 }
 
-// 3) 默认行为：跳转到用户面板
+// 5) 默认行为：跳转到用户面板
 header("Location:user");
 exit;
-?>

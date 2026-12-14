@@ -128,6 +128,7 @@ $captchaReq = new Request(
 );
 check('验证码 _r 形态路径不被参数污染', $captchaReq->path() === '/v1/public/captcha', $captchaReq->path());
 check('验证码 action 从查询串读取', $captchaReq->input('action') === 'get');
+check('API 路径识别', Router::isApiPath('/v1') && Router::isApiPath('/v1/admin/hosts') && !Router::isApiPath('/v2') && !Router::isApiPath('/user'));
 
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(

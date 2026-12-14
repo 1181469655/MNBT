@@ -164,6 +164,12 @@ final class Router
 		self::$authResolver = $resolver;
 	}
 
+	/** 是否版本化 API 路径（/v1 或 /v1/...），用于未命中时返回 JSON 404 而不是页面跳转 */
+	public static function isApiPath(string $path): bool
+	{
+		return $path === '/v1' || str_starts_with($path, '/v1/');
+	}
+
 	private static function authorize($auth, Request $request): void
 	{
 		if ($auth === null || $auth === '' || $auth === 'none') {
