@@ -134,7 +134,6 @@ async function submit() {
   if (!form.filecx) return MessagePlugin.warning('请选择程序源码包')
 
   const fd = new FormData()
-  fd.append('gn', 'cxtj')
   fd.append('cxname', form.cxname)
   fd.append('cxjs', form.cxjs)
   fd.append('cxrmb', String(form.cxrmb))

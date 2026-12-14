@@ -3,7 +3,6 @@
     "stats": {
         "pinyin_files": [
             "admin/add.php",
-            "admin/api/cx.php",
             "admin/list.php",
             "admin/set.php",
             "admin/sy.php",
@@ -34,7 +33,6 @@
             "user/webgl.php"
         ],
         "physical_api_files": [
-            "admin/api/cx.php",
             "admin/api/node.php",
             "api/api.class.php",
             "api/api.php",
@@ -83,9 +81,9 @@
         ],
         "legacy_files": [],
         "global_count": 341,
-        "daddslashes_count": 78,
-        "gn_action_count": 139,
-        "concat_sql_count": 50,
+        "daddslashes_count": 58,
+        "gn_action_count": 132,
+        "concat_sql_count": 49,
         "view_violations": {
             "app_plugins/qmzl_domain/views/index.php": 2,
             "app_plugins/qmzl_domain/views/templates.php": 2,
@@ -121,7 +119,6 @@
         "_router.php",
         "admin/add.php",
         "admin/ajax.php",
-        "admin/api/cx.php",
         "admin/api/node.php",
         "admin/class.php",
         "admin/docker.php",
@@ -360,6 +357,11 @@
         "src/Modules/Order/routes.php",
         "src/Modules/Plugin/Http/PluginController.php",
         "src/Modules/Plugin/routes.php",
+        "src/Modules/Program/Http/ProgramController.php",
+        "src/Modules/Program/Http/ProgramImportController.php",
+        "src/Modules/Program/Http/ProgramPackageController.php",
+        "src/Modules/Program/ProgramPackage.php",
+        "src/Modules/Program/routes.php",
         "src/Modules/Settings/Http/SettingsController.php",
         "src/Modules/Settings/PanelLogo.php",
         "src/Modules/Settings/PaymentMethods.php",

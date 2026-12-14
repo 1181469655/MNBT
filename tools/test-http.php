@@ -230,6 +230,17 @@ check('Docker 套餐列表路由', Router::match('GET', '/v1/admin/docker/plans'
 check('Docker 套餐修改路由', Router::match('PUT', '/v1/admin/docker/plans/2') !== null);
 check('Docker 选项路由', Router::match('GET', '/v1/admin/docker/options') !== null);
 
+// ---- 模块路由：一键部署程序（P1-5）----
+check('程序列表路由', Router::match('GET', '/v1/admin/programs') !== null);
+check('程序新增路由', Router::match('POST', '/v1/admin/programs') !== null);
+$programUpdate = Router::match('PUT', '/v1/admin/programs/7');
+check('程序修改路由', $programUpdate !== null && $programUpdate['params']['id'] === '7');
+check('程序删除路由', Router::match('DELETE', '/v1/admin/programs/7') !== null);
+check('程序批量删除路由', Router::match('DELETE', '/v1/admin/programs') !== null);
+$programExport = Router::match('POST', '/v1/admin/programs/export');
+check('程序导出路由优先于新增', $programExport !== null && $programExport['route']['path'] === '/v1/admin/programs/export');
+check('程序导入路由', Router::match('POST', '/v1/admin/programs/import') !== null);
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

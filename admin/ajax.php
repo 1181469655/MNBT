@@ -9,7 +9,6 @@ if (function_exists('mnbt_plugin_dispatch_ajax') && mnbt_plugin_dispatch_ajax('a
 	return;
 }
 require_once './api/node.php';
-require_once './api/cx.php';
 // ym.php 已删除：域名管理 AJAX 已迁移至 domain_shop 插件（p_domain_*）
 json_exit('系统指令不存在！');
 ?>

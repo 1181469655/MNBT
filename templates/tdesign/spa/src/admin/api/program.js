@@ -1,39 +1,39 @@
-import { apiGn, postGn, parseResult } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
 const S = { silent: true }
+const BASE = '/programs'
 
 /** 程序列表 */
 export function listProgram(params) {
-  return apiGn('listbs', params, S)
+  return apiRequest('get', BASE, params, S)
 }
 
-/** 添加程序(含文件上传,需用 FormData) */
-export async function addProgram(formData) {
-  const res = await postGn('cxtj', formData)
-  return parseResult(res)
+/** 添加程序(含文件上传,传 FormData) */
+export function addProgram(formData) {
+  return apiRequest('post', BASE, formData)
 }
 
 /** 修改程序 */
 export function updateProgram(data) {
-  return apiGn('cxxgjl', data)
+  return apiRequest('put', `${BASE}/${encodeURIComponent(data.id)}`, data)
 }
 
 /** 删除程序 */
 export function deleteProgram(id) {
-  return apiGn('cxsc', { id })
+  return apiRequest('delete', `${BASE}/${encodeURIComponent(id)}`, {})
 }
 
 /** 批量删除程序 */
 export function deleteProgramBatch(idsz) {
-  return apiGn('cxscxz', { idsz })
+  return apiRequest('delete', BASE, { idsz })
 }
 
 /** 导出程序 */
 export function exportProgram(ids) {
-  return apiGn('cxdc', { id: ids })
+  return apiRequest('post', `${BASE}/export`, { id: ids })
 }
 
-/** 导入程序(分片上传) */
+/** 导入程序(分片上传,传 FormData) */
 export function importProgramFile(data) {
-  return apiGn('cxfiledru', data, S)
+  return apiRequest('post', `${BASE}/import`, data, S)
 }
