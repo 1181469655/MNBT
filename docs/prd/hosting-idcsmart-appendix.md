@@ -56,7 +56,7 @@ description: 虚拟主机×魔方财务 PRD 的附录：里程碑与验收、决
 
 ## 11. 部署配置速览
 
-> 摘要自魔方模块自带文档 `mf_modules/servers/mnbthost/README.md`，完整部署说明见该文件。
+> 摘要自魔方模块自带文档 `integrations/servers/mnbthost/README.md`，完整部署说明见该文件。
 
 ### 前置条件
 
@@ -66,7 +66,7 @@ description: 虚拟主机×魔方财务 PRD 的附录：里程碑与验收、决
 
 ### 安装模块
 
-1. 将 `mf_modules/servers/mnbthost/` 复制到魔方财务的 `/modules/servers/mnbthost/`
+1. 将 `integrations/servers/mnbthost/` 复制到魔方财务的 `/modules/servers/mnbthost/`
 2. 清魔方缓存
 3. 后台「产品 → 服务器」确认模块出现「梦奈宝塔虚拟主机」
 
@@ -95,4 +95,4 @@ description: 虚拟主机×魔方财务 PRD 的附录：里程碑与验收、决
 | 域名绑定数 | 个（开通 ymbds） |
 | 控制台地址 | 用户控制台 URL |
 
-> 完整部署说明见魔方模块自带文档 `mf_modules/servers/mnbthost/README.md`（保持纯文本路径）。
+> 完整部署说明见魔方模块自带文档 `integrations/servers/mnbthost/README.md`（保持纯文本路径）。

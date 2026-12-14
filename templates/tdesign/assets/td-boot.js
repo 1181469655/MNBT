@@ -212,7 +212,7 @@
     // ------------------------------------------------------------------
     var loadModule = window['vue3-sfc-loader'] && window['vue3-sfc-loader'].loadModule;
     if (!loadModule) {
-        bootFail('加载器缺失', '未找到 vue3-sfc-loader，请检查 imsetes/vendor/vue3-sfc-loader/ 目录是否完整。');
+        bootFail('加载器缺失', '未找到 vue3-sfc-loader，请检查 assets/vendor/vue3-sfc-loader/ 目录是否完整。');
         return;
     }
 

@@ -148,6 +148,52 @@ final class ProgramImportController
 					$columns = [];
 					break;
 				}
+				// 导入包的配置行可能携带旧站点路径（../filecx/... 或旧绝对路径），
+				// 统一归一为新站点的根相对规范路径 runtime/upload/<dirName>/...
+				$prefix = 'runtime/upload/' . $dirName . '/';
+				if ($key === 'cxwz' && is_scalar($value)) {
+					$base = basename(str_replace('\\', '/', (string)$value));
+					$value = $base !== '' ? $prefix . $base : $value;
+				} elseif ($key === 'src') {
+					$items = is_array($value) ? $value : json_decode((string)$value, true);
+					if (!is_array($items)) {
+						$items = [];
+					}
+					$mapped = [];
+					foreach ($items as $item) {
+						if (!is_scalar($item)) {
+							continue;
+						}
+						$item = str_replace('\\', '/', (string)$item);
+						if (preg_match('#^https?://#i', $item)) {
+							$mapped[] = $item;
+							continue;
+						}
+						$file = basename($item);
+						if ($file !== '') {
+							$mapped[] = $prefix . 'tp/' . $file;
+						}
+					}
+					$value = json_encode($mapped, 256);
+				} elseif ($key === 'pz') {
+					$pz = is_array($value) ? $value : json_decode((string)$value, true);
+					if (is_array($pz)) {
+						foreach ($pz as $pk => $step) {
+							if (!is_array($step)) {
+								continue;
+							}
+							$cz = (string)($step['cz'] ?? '');
+							if (($cz !== 'setwj' && $cz !== 'setwjt') || !isset($step['nr']) || !is_scalar($step['nr'])) {
+								continue;
+							}
+							$file = basename(str_replace('\\', '/', (string)$step['nr']));
+							if ($file !== '') {
+								$pz[$pk]['nr'] = $prefix . 'setwj/' . $file;
+							}
+						}
+						$value = json_encode($pz, 256);
+					}
+				}
 				$columns[] = '`' . $key . '`';
 				$params[] = $value;
 			}

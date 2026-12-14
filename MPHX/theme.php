@@ -151,7 +151,7 @@ function mnbt_theme_asset($path = '', $scope = 'user')
 }
 
 /**
- * 公共静态资源（imsetes）URL — 全站共享，不随主题切换
+ * 公共静态资源（assets）URL — 全站共享，不随主题切换
  * Bootstrap / jQuery / CodeMirror / 上传 logo 等放这里
  */
 function mnbt_asset_url($path = '')
@@ -160,7 +160,7 @@ function mnbt_asset_url($path = '')
 	if ($path !== '' && strpos($path, '..') !== false) {
 		$path = '';
 	}
-	return $path === '' ? '../imsetes/' : '../imsetes/' . $path;
+	return $path === '' ? '../assets/' : '../assets/' . $path;
 }
 
 /**

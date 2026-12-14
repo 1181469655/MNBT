@@ -14,7 +14,7 @@ if (!defined('IN_CRONLITE')) exit;
 
 global $yhc;
 // 页面从 /user/plugin.php 输出，相对路径需回退两级取内置资源
-$vendor = '../../imsetes/vendor';
+$vendor = '../../assets/vendor';
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -22,7 +22,7 @@ $vendor = '../../imsetes/vendor';
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>APP 配对</title>
-<link rel="stylesheet" href="../../imsetes/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="../../assets/css/materialdesignicons.min.css">
 <link rel="stylesheet" href="<?= $vendor ?>/tdesign/tdesign.min.css">
 <style>
 :root { --brand:#0052d9; --text:#1a2e28; --text-2:#5a6672; --bg:#f2f3f5; --card:#fff; --border:#e4e7ed; --danger:#d54941; }

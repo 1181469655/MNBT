@@ -110,8 +110,6 @@ CREATE TABLE `MN_bs` (
   `hxd` varchar(50) NOT NULL,						-- 后续...
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-INSERT INTO `MN_bs` (`id`, `name`, `jc`, `src`, `date`, `cxwz`, `sxpz`, `tj`, `jg`, `inp`, `pz`, `qk`, `hxa`, `hxb`, `hxc`, `hxd`) VALUES
-(1, '彩虹外链网盘', '彩虹外链网盘也称彩虹个人网盘，可以用来保存各种文件<br/>部署完成后默认账号为admin默认密码为123456<br/>默认后台为：域名/admin', '["../filecx/b7b04562/tp/0.png","../filecx/b7b04562/tp/1.png","../filecx/b7b04562/tp/2.png","../filecx/b7b04562/tp/3.png"]', '2022-01-29 21:27:06', '../filecx/b7b04562/cxym.zip', '["10","5"]', '[]', '0.01', '[]', '{"1":{"cz":"xjwj","name":"install.lock","ml":"/install/"},"2":{"cz":"setwj","name":"config.php","ml":"/","nr":"../filecx/b7b04562/setwj/2.setwj"},"3":{"cz":"drsql","name":"install.sql","ml":"/install"},"4":{"cz":"drsql","name":"update.sql","ml":"/install"}}', 'true', '', '', '', '');
 
 DROP TABLE IF EXISTS `MN_ym`;
 CREATE TABLE `MN_ym` (

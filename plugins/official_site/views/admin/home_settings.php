@@ -60,15 +60,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				$msg = '仅支持 ' . implode(' / ', $allow) . ' 格式';
 				$msg_type = 'danger';
 			} else {
-				$dir = ROOT . 'imsetes/upload_logo/';
+				$dir = ROOT . 'assets/upload_logo/';
 				if (!is_dir($dir) && !@mkdir($dir, 0755, true)) {
 					$msg = '上传目录不可写';
 					$msg_type = 'danger';
 				} elseif (!move_uploaded_file($_FILES['file']['tmp_name'], $dir . 'home_' . $field . '.png')) {
-					$msg = '保存文件失败，请检查 imsetes/upload_logo 目录权限';
+					$msg = '保存文件失败，请检查 assets/upload_logo 目录权限';
 					$msg_type = 'danger';
 				} else {
-					$url = 'imsetes/upload_logo/home_' . $field . '.png';
+					$url = 'assets/upload_logo/home_' . $field . '.png';
 					if ($isIcon) {
 						mnbt_plugin_option_set('official_site', 'home_' . $target, $url);
 					} else {

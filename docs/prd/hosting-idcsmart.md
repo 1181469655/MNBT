@@ -305,7 +305,7 @@ POST api/api.php?gn=stop    # 停止站点（SiteStop）
 
 ### 7.1 安装模块
 
-1. 将 `mf_modules/servers/mnbthost/` 复制到魔方财务 `/modules/servers/mnbthost/`。
+1. 将 `integrations/servers/mnbthost/` 复制到魔方财务 `/modules/servers/mnbthost/`。
 2. 清魔方缓存，后台「产品 → 服务器」确认模块出现。
 
 ### 7.2 服务器接口设置

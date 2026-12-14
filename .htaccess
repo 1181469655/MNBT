@@ -1,0 +1,6 @@
+# 旧静态资源目录 imsetes/ 已并入 assets/（P4-2），Apache 下保留永久重定向
+# nginx 请在站点配置追加：location ^~ /imsetes/ { rewrite ^/imsetes/(.*)$ /assets/$1 permanent; }
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^imsetes/(.*)$ /assets/$1 [R=301,L]
+</IfModule>

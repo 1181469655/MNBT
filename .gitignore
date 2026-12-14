@@ -35,7 +35,6 @@ backup/
 *.zip
 
 # 上传文件
-filecx/uploads/
 runtime/upload/
 
 # 依赖目录（installed.json 必须入库：缺失时 composer dump-autoload 会丢弃已装包的 PSR-4 映射）

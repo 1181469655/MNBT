@@ -152,7 +152,7 @@ my_theme.zip
 - 主题系统自 MNBT 主题化改造版本起提供(见主仓库 `dev/v1.80` 及后续正式版)
 - 升级程序时:自定义主题目录一般可保留;若官方 `default` 新增页面,旧主题未覆盖则自动用新 default
 - 若官方修改某页 DOM 结构,依赖旧 DOM 的自定义主题可能需跟进调整
-- 资源 API:`mnbt_theme_url` 会对主题私有文件做 default 回退;`mnbt_asset_url` 始终指向 `imsetes/`
+- 资源 API:`mnbt_theme_url` 会对主题私有文件做 default 回退;`mnbt_asset_url` 始终指向 `assets/`
 - `layui` 主题自 v1.81 起提供,作为混合栈示例
 - `docker` scope 自 v1.83 起支持,提供独立的 Docker 控制台视图体系
 - `home` scope 自 v1.84 起支持,提供独立的站点主页视图体系(内置默认主页 + 主题化切换 + 自定义设置字段声明)

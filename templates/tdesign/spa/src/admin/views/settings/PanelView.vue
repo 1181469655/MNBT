@@ -79,7 +79,7 @@
             </div>
 
             <div class="td-form-note">
-              <b>说明:</b> 三张图统一存到 <code>imsetes/upload_logo/</code>,由用户端与官网首页按位置读取——浏览器图标用于用户端页头的标签页图标,侧栏图在官网未设置 Logo 时充当首页 Logo。管理端品牌图另有目录,不受这里影响。在线文件管理由系统内置(基于宝塔节点 API)。
+              <b>说明:</b> 三张图统一存到 <code>assets/upload_logo/</code>,由用户端与官网首页按位置读取——浏览器图标用于用户端页头的标签页图标,侧栏图在官网未设置 Logo 时充当首页 Logo。管理端品牌图另有目录,不受这里影响。在线文件管理由系统内置(基于宝塔节点 API)。
             </div>
 
             <div class="td-form-actions">

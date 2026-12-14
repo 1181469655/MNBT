@@ -1,5 +1,5 @@
 /**
- * 分片上传器（SPA 版，对齐 imsetes/js/mnbt-uploader.js 行为）
+ * 分片上传器（SPA 版，对齐 assets/js/mnbt-uploader.js 行为）
  * 自适应分片 1MB → 8MB，断点续传，进度/速度/剩余时间回调
  *
  * 用法：

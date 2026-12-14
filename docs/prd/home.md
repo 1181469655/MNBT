@@ -167,8 +167,8 @@ function mnbt_home_render(): void;
 | `home_title` | text | 空 | 站点标题，空则回退 `MN_config.name` |
 | `home_hero` | text | `高性能虚拟主机，即买即用` | Hero 标语 |
 | `home_primary` | varchar(10) | `#4f46e5` | 主色调 |
-| `home_logo` | text | 空 | Logo URL（支持上传到 `imsetes/upload_logo/` 或手动填写） |
-| `home_favicon` | text | 空 | Favicon URL，空则回退 `imsetes/images/logo-ico.png` |
+| `home_logo` | text | 空 | Logo URL（支持上传到 `assets/upload_logo/` 或手动填写） |
+| `home_favicon` | text | 空 | Favicon URL，空则回退 `assets/images/logo-ico.png` |
 | `home_footer` | text | 空 | 底部版权，空则回退 `MN_config.hxp` |
 | `home_show_notice` | varchar(10) | `true` | 显示公告区（数据源 `MN_config.gg`） |
 | `home_show_plans` | varchar(10) | `true` | 显示套餐区（hosting_shop 启用且存在有效套餐时） |
@@ -251,7 +251,7 @@ mnbt_add_filter('home.blocks', function ($blocks) {
 | 站点标题 | 输入框 | `home_title`，留空回退系统名称 |
 | Hero 标语 | 输入框 | `home_hero` |
 | 主色调 | 色盘 + 十六进制输入 | `home_primary`，同步应用到内置主页 CSS 变量 |
-| 站点 Logo | 上传（支持 png/jpg/ico）+ URL 输入 | `home_logo`，复用 `imsetes/upload_logo/` 目录 |
+| 站点 Logo | 上传（支持 png/jpg/ico）+ URL 输入 | `home_logo`，复用 `assets/upload_logo/` 目录 |
 | Favicon | 上传 + URL 输入 | `home_favicon` |
 | 底部版权 | 输入框 | `home_footer`，留空回退系统版权 |
 | 显示公告区 | 开关 | `home_show_notice` |

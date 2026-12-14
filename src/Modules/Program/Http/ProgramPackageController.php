@@ -18,7 +18,7 @@ final class ProgramPackageController
 	/** 允许的源码包扩展名（与旧实现一致） */
 	private const ALLOWED_EXT = ['zip', '7z', 'rar', 'gzip', 'jar'];
 
-	/** POST /v1/admin/programs 新增程序（multipart：filecx 源码包 + imgfile[] 截图） */
+	/** POST /v1/admin/programs 新增程序（multipart：filecx 源码包字段名保持历史契约 + imgfile[] 截图） */
 	public function store(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
@@ -42,16 +42,15 @@ final class ProgramPackageController
 		if (!in_array($ext, self::ALLOWED_EXT, true)) {
 			return Response::fail(ErrorCode::VALIDATION_FAILED, '源码类型错误：目前仅支持zip,7z,rar,gzip,jar类型的压缩包');
 		}
-		if (!is_dir(ProgramPackage::baseDir())) {
-			@mkdir(ProgramPackage::baseDir());
-		}
+		// baseDir() 内部会递归创建 runtime/upload/
+		$baseDir = ProgramPackage::baseDir();
 
 		// 目录名取随机 8 位，重复则重试（最多 200 次）
 		$date = (string)($GLOBALS['date'] ?? '');
 		$dirName = '';
 		for ($i = 0; $i < 200; $i++) {
 			$candidate = substr(md5($date . mt_rand(16, 999) . $name . $intro . $price), mt_rand(0, 5), 8);
-			if (!is_dir(ProgramPackage::baseDir() . $candidate)) {
+			if (!is_dir($baseDir . $candidate)) {
 				$dirName = $candidate;
 				break;
 			}
@@ -60,7 +59,8 @@ final class ProgramPackageController
 			return Response::fail(ErrorCode::SERVER_ERROR, '添加失败：无法分配程序目录');
 		}
 
-		$packageDir = ProgramPackage::baseDir() . $dirName;
+		$storagePrefix = 'runtime/upload/' . $dirName . '/';
+		$packageDir = $baseDir . $dirName;
 		@mkdir($packageDir);
 		$srcFile = $packageDir . '/cxym.' . $ext;
 		copy((string)$file['tmp_name'], $srcFile);
@@ -75,11 +75,12 @@ final class ProgramPackageController
 			$index = 0;
 			foreach ($tmpNames as $key => $tmp) {
 				$extName = (string)substr((string)strrchr((string)($fileNames[$key] ?? ''), '.'), 1);
-				$target = $packageDir . '/tp/' . $index . '.' . $extName;
+				$fileName = $index . '.' . $extName;
+				$target = $packageDir . '/tp/' . $fileName;
 				copy((string)$tmp, $target);
 				@unlink((string)$tmp);
 				$index++;
-				$images[] = $target;
+				$images[] = $storagePrefix . 'tp/' . $fileName;
 			}
 		}
 
@@ -104,7 +105,7 @@ final class ProgramPackageController
 			}
 			$target = $configDir . '/' . $key . '.setwj';
 			file_put_contents($target, (string)($item['nr'] ?? ''));
-			$fn_cz[$key]['nr'] = $target;
+			$fn_cz[$key]['nr'] = $storagePrefix . 'setwj/' . $key . '.setwj';
 		}
 
 		$last = Db::row('SELECT * FROM MN_bs WHERE 1 order by id desc limit 1');
@@ -118,7 +119,7 @@ final class ProgramPackageController
 				$intro,
 				json_encode($images, 256),
 				(string)($GLOBALS['date'] ?? ''),
-				$srcFile,
+				$storagePrefix . 'cxym.' . $ext,
 				json_encode([$webSpace, $sqlSpace]),
 				json_encode([]),
 				$price,

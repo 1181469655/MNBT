@@ -10,7 +10,7 @@
 
 ## 安装
 
-1. 将 `mf_modules/servers/mnbthost/` 复制到魔方财务的 `/modules/servers/mnbthost/`
+1. 将 `integrations/servers/mnbthost/` 复制到魔方财务的 `/modules/servers/mnbthost/`
 2. 清魔方缓存
 3. 后台「产品 → 服务器」确认模块出现 **梦奈宝塔虚拟主机**
 

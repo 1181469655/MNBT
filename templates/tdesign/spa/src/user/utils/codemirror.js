@@ -1,7 +1,7 @@
 /**
  * CodeMirror 动态加载（文件在线编辑）
- * 资源在 imsetes/codemirror/（全站共用同一份），首次打开编辑器时按需载入。
- * window.__TD_BOOT__.assetBase 为 imsetes/ 的 URL 前缀。
+ * 资源在 assets/codemirror/（全站共用同一份），首次打开编辑器时按需载入。
+ * window.__TD_BOOT__.assetBase 为 assets/ 的 URL 前缀。
  */
 
 let cmPromise = null
@@ -39,7 +39,7 @@ export function assetBase() {
   const boot = window.__TD_BOOT__ || {}
   if (boot.assetBase) return String(boot.assetBase)
   if (boot.vendorBase) return String(boot.vendorBase).replace(/vendor\/?$/, '')
-  return '../imsetes/'
+  return '../assets/'
 }
 
 export function loadCodeMirror() {

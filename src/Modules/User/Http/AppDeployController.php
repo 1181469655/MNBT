@@ -6,6 +6,7 @@ use MNBT\Database\Db;
 use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
 use MNBT\Http\Response;
+use MNBT\Modules\Program\ProgramPackage;
 use MNBT\Modules\Provisioning\Support\DeployStepResolver;
 use MNBT\Modules\Provisioning\Support\FormBuilder;
 use MNBT\Modules\User\NodeContext;
@@ -64,7 +65,7 @@ final class AppDeployController
 		}
 
 		// 清空站点目录（保留 .user.ini，防跨站配置不能删）
-		$source = (string)($program['cxwz'] ?? '');
+		$source = ProgramPackage::resolvePath((string)($program['cxwz'] ?? ''));
 		$listing = $api->GetLogshqwjlo($sitePath);
 		$names = [];
 		foreach (($listing['DIR'] ?? []) as $line) {
@@ -95,6 +96,10 @@ final class AppDeployController
 			$func = (string)($step['cz'] ?? '');
 			if ($func === '') {
 				continue;
+			}
+			// 配置模板文件路径：兼容旧 DB 行（../filecx/... 或旧绝对路径）与新根相对路径
+			if (isset($step['nr']) && is_string($step['nr']) && $step['nr'] !== '') {
+				$step['nr'] = ProgramPackage::resolvePath($step['nr']);
 			}
 			$handler = DeployStepResolver::resolve($func);
 			if ($handler === null) {

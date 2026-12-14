@@ -99,4 +99,4 @@ MN_docker_node（节点）/ MN_docker_user（账号）/ MN_docker_plan（套餐�
 - 用户名使用魔方 `username`
 - 节点编号 `MN_docker_node.id` 与虚拟主机的 `MN_bt.btdh` 不同
 
-> 完整部署说明见 `mf_modules/servers/mnbtdocker/README.md`
+> 完整部署说明见 `integrations/servers/mnbtdocker/README.md`

@@ -24,7 +24,7 @@ require_once __DIR__ . '/lib/StructureRules.php';
 
 const ROOT = __DIR__ . '/..';
 const BASELINE = __DIR__ . '/structure-baseline.json';
-const EXCLUDE_DIR_PATTERNS = '#/(vendor|mail\\vendor|node_modules|docs|runtime|filecx|\\.git|\\.screenshots|imsetes)/#';
+const EXCLUDE_DIR_PATTERNS = '#/(vendor|mail\\vendor|node_modules|docs|runtime|\\.git|\\.screenshots|assets)/#';
 const PINYIN_PATTERN = '#(^|[/\\\\])(sy|wjxz|idcdl|fn|cx|zj|dd|gg|sqlgl|webgl|cjgl|yhgl|glyh|list|add|set|test|tmp)[0-9A-Za-z]*\\.php$#i';
 const DEPRECATED_PATTERN = '#\\b(utf8_encode|utf8_decode|strftime|gmstrftime)\\s*\\(#';
 

@@ -100,13 +100,13 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 ├── config.php                # 数据库与站点配置文件（$dbconfig、$mnbt_secret_key、$mn_conf；仅安装生成，不入库）
 ├── composer.json             # Composer（vendor-dir: mail/vendor）
 ├── mail/                     # PHPMailer 6.x 邮件库
-├── assets/                   # 静态页面资源（xy.html 用户协议页）
+├── assets/                   # 公共静态资源（CSS/JS/字体/图标/CodeMirror/FullCalendar/上传 logo/xy.html 用户协议页）
+├── integrations/             # 第三方对接模块（魔方财务 servers/mnbthost、mnbtdocker）
 ├── tools/                    # 开发与门禁脚本（router.php 为 PHP 内置服务器开发路由）
-├── filecx/                   # 一键部署程序包
 ├── plugins/                  # MNBT 节点插件（宝塔侧 Python）
 ├── runtime/                  # 运行时文件
-│   └── logs/                 # PHP 错误日志
-└── imsetes/                  # 静态资源（CSS/JS/字体/图标/CodeMirror/FullCalendar）
+│   ├── logs/                 # PHP 错误日志
+│   └── upload/               # 一键部署程序包与临时上传（不入库，Web 禁止直连）
 ```
 
 > 说明：上图为源码目录结构描述，其中提到的 `README.md`、`THEME_DEV.md`、`PLUGIN_DEV.md` 等文件位于对应源码目录内，主题开发与插件开发文档已迁移至本文档站，可分别在「主题开发」与「插件开发」章节查阅。

@@ -103,4 +103,4 @@ MNBT 后台「宝塔列表」→ 找到节点 → **ktmy 列**点击图标，显
 - 虚拟主机开通为**同步建站**，无 `creating/waiting` 中间态（与 Docker 不同）
 - 配额单位为 MB
 
-> 完整部署说明见 `mf_modules/servers/mnbthost/README.md`
+> 完整部署说明见 `integrations/servers/mnbthost/README.md`

@@ -4,6 +4,7 @@ namespace MNBT\Modules\User\Http;
 
 use MNBT\Database\Db;
 use MNBT\Http\Response;
+use MNBT\Modules\Program\ProgramPackage;
 use MNBT\Modules\User\NodeContext;
 
 /**
@@ -23,12 +24,18 @@ final class AppCatalogController
 		}
 		$list = [];
 		foreach ($rows as $row) {
+			$srcList = [];
+			foreach ($this->jsonField($row['src'] ?? '[]') as $item) {
+				if (is_scalar($item)) {
+					$srcList[] = ProgramPackage::srcUrl((string)$item);
+				}
+			}
 			$list[] = [
 				'id' => $row['id'] ?? 0,
 				'name' => $row['name'] ?? '',
 				'jc' => $row['jc'] ?? '',
 				'jg' => $row['jg'] ?? 0,
-				'src' => $this->jsonField($row['src'] ?? '[]'),
+				'src' => $srcList,
 				'sxpz' => $this->jsonField($row['sxpz'] ?? '{}'),
 				'tj' => $this->jsonField($row['tj'] ?? '[]'),
 				'alet' => $row['alet'] ?? '',

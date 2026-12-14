@@ -563,13 +563,18 @@ if (!function_exists('mnbt_app_action_deploy_list')) {
 					}
 					$src = $first;
 				}
+				$src = (string)$src;
+				// runtime/upload 不可直连：程序截图转成公开只读路由 URL（外部 URL 原样返回）
+				if ($src !== '' && class_exists(\MNBT\Modules\Program\ProgramPackage::class)) {
+					$src = \MNBT\Modules\Program\ProgramPackage::srcUrl($src);
+				}
 				$tj = $r['tj'] ?? [];
 				$rows[] = [
 					'id' => (int)($r['id'] ?? 0),
 					'name' => (string)($r['name'] ?? ''),
 					// MN_bs 没有版本列，APP 的 ver 只能回空串（契约缺口，已记交接文档）
 					'ver' => '',
-					'src' => (string)$src,
+					'src' => $src,
 					// 核心部署完把运行目录固定设为根目录（deploy.php:64 setyxml）
 					'dir' => '/',
 					'intro' => (string)($r['jc'] ?? ''),

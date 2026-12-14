@@ -10,7 +10,7 @@
 
 ## 安装
 
-1. 将 `mf_modules/servers/mnbtdocker/` 整个目录复制到魔方财务的 `/modules/servers/mnbtdocker/`
+1. 将 `integrations/servers/mnbtdocker/` 整个目录复制到魔方财务的 `/modules/servers/mnbtdocker/`
 2. 清魔方缓存（后台清或删除 `runtime/cache/`）
 3. 后台「产品 → 服务器」→ 模块下拉应出现 **梦奈宝塔Docker对接插件**
 

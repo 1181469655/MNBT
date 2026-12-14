@@ -145,11 +145,11 @@ function official_site_home_data(): array
 
 	$data = [
 		'site_title'    => $siteTitle,
-		'site_logo'     => mnbt_home_asset(official_site_home_option('home_logo', '') ?: 'imsetes/upload_logo/logo.index.png'),
+		'site_logo'     => mnbt_home_asset(official_site_home_option('home_logo', '') ?: 'assets/upload_logo/logo.index.png'),
 		'site_primary'  => official_site_home_option('home_primary', '#4f46e5'),
 		'site_hero'     => official_site_home_option('home_hero', '高性能虚拟主机，即买即用'),
 		'site_footer'   => official_site_home_option('home_footer', '') ?: ($conf['hxp'] ?? ''),
-		'favicon'       => mnbt_home_asset(official_site_home_option('home_favicon', '') ?: 'imsetes/images/logo-ico.png'),
+		'favicon'       => mnbt_home_asset(official_site_home_option('home_favicon', '') ?: 'assets/images/logo-ico.png'),
 		// 公告（系统公告 MN_config.gg）与区块开关
 		'notice'        => $conf['gg'] ?? '',
 		'show_notice'   => official_site_home_option('home_show_notice', 'true') === 'true',

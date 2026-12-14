@@ -36,6 +36,8 @@ description: 环境要求、安装部署步骤与快速开始
 # 将安装包上传至网站目录并解压
 # 设置网站运行目录为 /
 # 配置伪静态规则（如使用 ThinkPHP 风格 URL）
+# 旧静态资源 /imsetes/* 会 301 重定向到 /assets/*：Apache 已内置根目录 .htaccess；
+# nginx 请在站点配置加入 install/nginx_deny.conf 片段（含 /imsetes/ 重定向与敏感目录拒绝直连）
 ```
 
 ### 3. 运行安装向导

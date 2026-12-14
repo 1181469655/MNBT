@@ -10,14 +10,14 @@ description: MNBT 核心路由统一响应包络、错误码命名空间、非 J
 
 ## 覆盖统计
 
-共 190 条核心路由，按 scope 分布（按 scope 字母序）：
+共 191 条核心路由，按 scope 分布（按 scope 字母序）：
 
 | Scope | 路由数 |
 | --- | --- |
 | `admin` | 94 |
 | `docker` | 18 |
 | `open` | 1 |
-| `public` | 2 |
+| `public` | 3 |
 | `user` | 75 |
 
 完整路由清单见 [API 路由参考（routes.md）](./routes.md)。
@@ -71,13 +71,14 @@ description: MNBT 核心路由统一响应包络、错误码命名空间、非 J
 | `stream` | 由 handler 自行输出响应头与流内容 |
 | `file` | 由 handler 自行输出下载头与文件内容 |
 
-当前非 JSON 核心路由（共 8 条）：
+当前非 JSON 核心路由（共 9 条）：
 
 | Method | Path | Response | Summary |
 | --- | --- | --- | --- |
 | GET | `/v1/admin/files/download/addon` | file | 下载魔方对接插件包 |
 | GET | `/v1/admin/files/download/export` | file | 下载文件导出包 |
 | GET | `/v1/admin/files/download/program` | file | 下载一键部署程序包 |
+| GET | `/v1/public/program-images/{dir}/{file}` | file | 读取程序截图（公开只读） |
 | POST | `/v1/user/pay` | html | 发起订单支付（HTML 输出） |
 | GET | `/v1/user/site/rewrite` | text | 读取伪静态规则（纯文本） |
 | GET | `/v1/user/sso/login` | html | 用户端一键登录（浏览器表单入口） |

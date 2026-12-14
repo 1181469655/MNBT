@@ -143,7 +143,7 @@ templates/tdesign/
 SPA 不再有 Node 构建链(vite/package.json 已移除)。`_spa_boot.php` 按顺序输出:
 
 1. `window.__TD_BOOT__`(含 `scope` / `themeBase` / `vendorBase` / `assetBase`)
-2. vendor UMD(`imsetes/vendor/`):`vue.global.prod.js` → `vue-router.global.prod.js` → `axios.min.js` → `tdesign.min.js`(+`tdesign.min.css`) → `echarts.min.js`(仅 user/admin) → `vue3-sfc-loader.js`
+2. vendor UMD(`assets/vendor/`):`vue.global.prod.js` → `vue-router.global.prod.js` → `axios.min.js` → `tdesign.min.js`(+`tdesign.min.css`) → `echarts.min.js`(仅 user/admin) → `vue3-sfc-loader.js`
 3. `templates/tdesign/assets/td-boot.js` —— 共用引导
 
 `td-boot.js` 职责:
@@ -156,7 +156,7 @@ SPA 不再有 Node 构建链(vite/package.json 已移除)。`_spa_boot.php` 按�
 
 ### 版本与升级
 
-vendor 依赖版本记录在 `imsetes/vendor/VERSIONS.txt`;升级时用同版本 UMD 文件覆盖即可(vue3-sfc-loader 当前 **0.9.5**)。
+vendor 依赖版本记录在 `assets/vendor/VERSIONS.txt`;升级时用同版本 UMD 文件覆盖即可(vue3-sfc-loader 当前 **0.9.5**)。
 
 ### 已知取舍
 
@@ -169,7 +169,7 @@ vendor 依赖版本记录在 `imsetes/vendor/VERSIONS.txt`;升级时用同版本
 
 ## 启用主题
 
-1. 确认 `imsetes/vendor/` 目录完整(UMD 依赖随分发包内置)
+1. 确认 `assets/vendor/` 目录完整(UMD 依赖随分发包内置)
 2. tdesign 已是系统默认主题;如需手动切换:管理后台 → **系统管理** → **前端模板** 选择 **TDesign 三端主题** → 保存  
    或写入文件:`templates/active_admin_theme` / `templates/active_user_theme` / `templates/active_docker_theme` 内容均为 `tdesign`
 

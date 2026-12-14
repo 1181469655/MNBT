@@ -111,7 +111,7 @@ description: Docker×魔方财务 PRD 的附录：安全设计、安装部署与
 
 ## 11. 部署配置速览
 
-> 摘要自魔方模块自带文档 `mf_modules/servers/mnbtdocker/README.md`，完整部署说明见该文件。
+> 摘要自魔方模块自带文档 `integrations/servers/mnbtdocker/README.md`，完整部署说明见该文件。
 
 ### 前置条件
 
@@ -121,7 +121,7 @@ description: Docker×魔方财务 PRD 的附录：安全设计、安装部署与
 
 ### 安装模块
 
-1. 将 `mf_modules/servers/mnbtdocker/` 整个目录复制到魔方财务的 `/modules/servers/mnbtdocker/`
+1. 将 `integrations/servers/mnbtdocker/` 整个目录复制到魔方财务的 `/modules/servers/mnbtdocker/`
 2. 清魔方缓存（后台清或删除 `runtime/cache/`）
 3. 后台「产品 → 服务器」→ 模块下拉应出现「梦奈宝塔Docker对接插件」
 
@@ -144,4 +144,4 @@ description: Docker×魔方财务 PRD 的附录：安全设计、安装部署与
 2. 可配置选项添加「套餐 ID」字段，映射 key 为 `plan_id`（可选，用于升降级）
 3. 上架后即可前台购买
 
-> 完整部署说明见魔方模块自带文档 `mf_modules/servers/mnbtdocker/README.md`（保持纯文本路径）。
+> 完整部署说明见魔方模块自带文档 `integrations/servers/mnbtdocker/README.md`（保持纯文本路径）。

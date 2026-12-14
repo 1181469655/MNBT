@@ -1,12 +1,12 @@
 {
     "generated_by": "tools/route-inventory.php",
     "version": 1,
-    "count": 190,
+    "count": 191,
     "counts_by_scope": {
         "admin": 94,
         "docker": 18,
         "open": 1,
-        "public": 2,
+        "public": 3,
         "user": 75
     },
     "routes": [
@@ -497,6 +497,30 @@
                 2000,
                 2100,
                 5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/public/program-images/{dir}/{file}",
+            "priority": 5,
+            "channel": "core",
+            "scope": "public",
+            "plugin": "",
+            "auth": "none",
+            "csrf_exempt": true,
+            "params": [
+                "dir",
+                "file"
+            ],
+            "summary": "读取程序截图（公开只读）",
+            "response": "file",
+            "tags": [
+                "public",
+                "programs"
+            ],
+            "errors": [
+                3000
             ],
             "idempotent": true
         },

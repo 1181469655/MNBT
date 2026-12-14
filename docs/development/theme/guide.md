@@ -150,7 +150,7 @@ mnbt_admin_render('index');
 
 | 类型 | 目录 | API | 是否随主题切换 |
 |------|------|-----|----------------|
-| **公共资源** | `imsetes/` | `mnbt_asset_url()` | 否 |
+| **公共资源** | `assets/` | `mnbt_asset_url()` | 否 |
 | **主题私有** | `templates/{theme}/{scope}/assets/` | `mnbt_theme_asset()` / `mnbt_theme_url()` | 是(缺文件回退 default) |
 
 **公共资源**(不要复制进主题):Bootstrap、jQuery、CodeMirror、图表库、上传 logo(`upload_logo/` / `admin_logo/`)、业务脚本(`fn-hs.js`、`xtset.js` 等)。
@@ -165,7 +165,7 @@ mnbt_admin_render('index');
 <img src="<?= mnbt_asset_url('upload_logo/logo.login.png') ?>?<?= $conf['auther'] ?>">
 ```
 
-等价于 `../imsetes/...`。**模板中禁止再写死 `../imsetes/`**,便于以后改公共资源根路径。
+等价于 `../assets/...`。**模板中禁止再写死 `../assets/`**,便于以后改公共资源根路径（旧 `/imsetes/*` 地址会 301 重定向到 `/assets/*`）。
 
 ### 5.3 主题私有资源
 
@@ -215,7 +215,7 @@ Logo 等已使用 `$conf['auther']` 作为缓存戳。
 
 现有大量页面 JS 依赖固定元素 `id`、class 与全局函数。改外观时**必须保留**以下契约。
 
-### 6.1 全局函数(来自 `imsetes/js/fn-hs.js`)
+### 6.1 全局函数(来自 `assets/js/fn-hs.js`)
 
 | 函数 | 用途 |
 |------|------|

@@ -123,7 +123,7 @@ templates/{theme}/user/index.php(视图)
 | `mnbt_admin_include($view, ...)` | 管理端局部模板 |
 | `mnbt_theme_url($path, $scope)` | 主题内静态资源 URL(缺文件回退 default) |
 | `mnbt_theme_asset($path, $scope)` | 主题 `assets/` 快捷 URL |
-| `mnbt_asset_url($path)` | 公共资源 `imsetes/` URL(不随主题切换) |
+| `mnbt_asset_url($path)` | 公共资源 `assets/` URL(不随主题切换) |
 | `mnbt_theme_list($scope)` | 扫描已安装主题 |
 | `mnbt_theme_set_active($scope, $name)` | 切换当前主题 |
 | `mnbt_theme_name($scope)` | 当前主题名 |
@@ -149,4 +149,4 @@ templates/{theme}/user/index.php(视图)
 | `MPHX/common.php` | 自动加载 theme.php |
 | `user/*.php` / `admin/*.php` | 控制器入口 |
 | `admin/api/setting.php` | `settheme` 保存接口 |
-| `imsetes/` | 公共前端静态资源(Bootstrap 等) |
+| `assets/` | 公共前端静态资源(Bootstrap 等) |

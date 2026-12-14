@@ -709,7 +709,7 @@ function mnbt_home_core_url(string $path = ''): string
 	return mnbt_home_base() . '/' . ltrim($path, '/');
 }
 
-/** 资源 URL：绝对地址（http(s):// 或 / 开头）原样返回，相对路径加 base 前缀 */
+/** 资源 URL：绝对地址（http(s):// 或 / 开头）原样返回，相对路径加 base 前缀；兼容旧 imsetes/ 存储前缀 */
 function mnbt_home_asset($path): string
 {
 	$path = (string)$path;
@@ -718,6 +718,11 @@ function mnbt_home_asset($path): string
 	}
 	if (preg_match('#^https?://#i', $path) || strpos($path, '/') === 0) {
 		return $path;
+	}
+	if (strpos($path, 'imsetes/') === 0) {
+		$path = 'assets/' . substr($path, strlen('imsetes/'));
+	} elseif (strpos($path, '../imsetes/') === 0) {
+		$path = 'assets/' . substr($path, strlen('../imsetes/'));
 	}
 	return mnbt_home_base() . '/' . ltrim($path, '/');
 }

@@ -21,7 +21,7 @@ include_once __DIR__ . '/../MPHX/BL.php';
     <!-- 顶部品牌栏 -->
     <header class="install-header">
         <div class="brand">
-            <div class="brand-logo"><img src="/imsetes/images/logo-ico.png" alt="MNBT" /></div>
+            <div class="brand-logo"><img src="/assets/images/logo-ico.png" alt="MNBT" /></div>
             <div>
                 <h1>MNBT 梦奈宝塔主机系统</h1>
                 <p>安装向导 · 欢迎使用</p>
@@ -345,7 +345,7 @@ include_once __DIR__ . '/../MPHX/BL.php';
 
 </div>
 
-<script src="/imsetes/js/jquery.min.js"></script>
+<script src="/assets/js/jquery.min.js"></script>
 <script src="./assets/installer.js"></script>
 
 </body>

@@ -967,13 +967,14 @@ function mnbt_updater_extract($file, $root, $strip, &$err)
 /**
  * 永不被更新包写入的本地路径（安装时就生成、只属于这台站点的东西）。
  * config.php 含数据库配置、$mnbt_secret_key 与站点配置 $mn_conf（原 cf_up.php 已并入）。
+ * runtime/upload 存放一键部署程序包与临时上传（P4-2 由 filecx/ 迁入），更新包不写也不删。
  * 解压阶段直接跳过这些条目——早先是"先覆盖再还原"，一旦被 FPM 硬杀/502/磁盘满打断在中途，
  * 站点上留下的就是打包人自己的 config.php：数据库配置错还是小事，$mnbt_secret_key 换成别人的
  * 等于把库里全部 enc1: 密文判死刑，且现场无法恢复。
  */
 function mnbt_updater_local_keep()
 {
-	return ['config.php', 'runtime/bt_cookie',
+	return ['config.php', 'runtime/bt_cookie', 'runtime/upload',
 		'templates/active_user_theme', 'templates/active_admin_theme', 'templates/active_docker_theme'];
 }
 
@@ -1051,6 +1052,16 @@ function mnbt_updater_backup_local($root, $bak_dir, &$err)
 	}
 	foreach (mnbt_updater_local_files() as $rel) {
 		$src = $root . $rel;
+		if (is_dir($src)) {
+			// 本地目录条目只登记原本存在，不整目录复制（runtime/bt_cookie 仍由 local_dirs 完整备份）
+			$st['present'][$rel] = true;
+			continue;
+		}
+		if ($rel === 'runtime/upload') {
+			// runtime/upload 不在 local_dirs：原本不存在时也不登记 present=false，
+			// 否则升级钩子刚把 filecx/ 迁入 runtime/upload/ 后会被还原阶段当残留整目录删掉
+			continue;
+		}
 		$st['present'][$rel] = is_file($src);
 		if (!is_file($src)) continue;
 		$dst = $bak_dir . '/' . $rel;

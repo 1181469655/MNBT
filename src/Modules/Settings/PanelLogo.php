@@ -43,11 +43,11 @@ final class PanelLogo
 			$ready[$key] = $file['tmp_name'];
 		}
 
-		$dir = dirname(__DIR__, 3) . '/imsetes/upload_logo/';
+		$dir = dirname(__DIR__, 3) . '/assets/upload_logo/';
 		$saved = [];
 		foreach ($ready as $key => $tmp) {
 			if (!move_uploaded_file($tmp, $dir . self::MAP[$key])) {
-				return ['error' => self::MAP[$key] . ' 保存失败，请检查 imsetes/upload_logo 目录写入权限'];
+				return ['error' => self::MAP[$key] . ' 保存失败，请检查 assets/upload_logo 目录写入权限'];
 			}
 			$saved[] = self::MAP[$key];
 		}

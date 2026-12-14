@@ -76,7 +76,7 @@ $boot = [
 	// @/shared/ 仍指向 tdesign 主题共享源码（登录背景图、共享样式等）
 	'srcAliases'   => ['@/shared/' => $td_theme_base . 'spa/src/shared/'],
 	'themeBase'    => $td_theme_base,
-	'vendorBase'   => $td_base . '/imsetes/vendor/',
+	'vendorBase'   => $td_base . '/assets/vendor/',
 	'entry'        => 'landing',
 ];
 
@@ -93,7 +93,7 @@ $boot['coreBase']  = mnbt_home_core_url('');
 <title><?= htmlspecialchars($site_title ?? 'MNBT', ENT_QUOTES, 'UTF-8') ?></title>
 <?php if (!empty($favicon)): ?><link rel="icon" href="<?= htmlspecialchars($favicon, ENT_QUOTES, 'UTF-8') ?>" /><?php endif; ?>
 <link rel="stylesheet" href="<?= htmlspecialchars(mnbt_asset_url('css/materialdesignicons.min.css'), ENT_QUOTES, 'UTF-8') ?>" />
-<link rel="stylesheet" href="<?= htmlspecialchars($td_base . '/imsetes/vendor/tdesign/tdesign.min.css', ENT_QUOTES, 'UTF-8') ?>" />
+<link rel="stylesheet" href="<?= htmlspecialchars($td_base . '/assets/vendor/tdesign/tdesign.min.css', ENT_QUOTES, 'UTF-8') ?>" />
 <style>
   html, body, #app { margin: 0; padding: 0; min-height: 100%; }
   .td-boot-msg { max-width: 540px; margin: 12vh auto; padding: 32px; border-radius: 12px; background: #fff; border: 1px solid #e7e7e7; font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: #1a2e28; text-align: center; }
@@ -114,11 +114,11 @@ $boot['coreBase']  = mnbt_home_core_url('');
 <script>
 window.__TD_BOOT__ = <?= json_encode($boot, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 </script>
-<script src="<?= htmlspecialchars($td_base . '/imsetes/vendor/vue/vue.global.prod.js', ENT_QUOTES, 'UTF-8') ?>"></script>
-<script src="<?= htmlspecialchars($td_base . '/imsetes/vendor/vue-router/vue-router.global.prod.js', ENT_QUOTES, 'UTF-8') ?>"></script>
-<script src="<?= htmlspecialchars($td_base . '/imsetes/vendor/axios/axios.min.js', ENT_QUOTES, 'UTF-8') ?>"></script>
-<script src="<?= htmlspecialchars($td_base . '/imsetes/vendor/tdesign/tdesign.min.js', ENT_QUOTES, 'UTF-8') ?>"></script>
-<script src="<?= htmlspecialchars($td_base . '/imsetes/vendor/vue3-sfc-loader/vue3-sfc-loader.js', ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= htmlspecialchars($td_base . '/assets/vendor/vue/vue.global.prod.js', ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= htmlspecialchars($td_base . '/assets/vendor/vue-router/vue-router.global.prod.js', ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= htmlspecialchars($td_base . '/assets/vendor/axios/axios.min.js', ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= htmlspecialchars($td_base . '/assets/vendor/tdesign/tdesign.min.js', ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="<?= htmlspecialchars($td_base . '/assets/vendor/vue3-sfc-loader/vue3-sfc-loader.js', ENT_QUOTES, 'UTF-8') ?>"></script>
 <script src="<?= htmlspecialchars($td_theme_base . 'assets/td-boot.js', ENT_QUOTES, 'UTF-8') ?>?v=<?= $td_ver ?>"></script>
 </body>
 </html>

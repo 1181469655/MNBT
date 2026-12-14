@@ -11,6 +11,9 @@
         "xy.html",
         "config.bak.php",
         "update_forbidden_scan.sql",
-        "cf_up.php"
+        "cf_up.php",
+        "imsetes/",
+        "mf_modules/",
+        "filecx/"
     ]
 }

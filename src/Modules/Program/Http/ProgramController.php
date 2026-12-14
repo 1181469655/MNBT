@@ -31,14 +31,25 @@ final class ProgramController
 		$total = (int)Db::column('SELECT count(*) from MN_bs WHERE 1');
 		$rows = Db::all('SELECT * FROM MN_bs order by ' . $paixu . ' ' . $sorting . ' LIMIT ' . $offset . ',' . $limit);
 		foreach ($rows as &$row) {
-			$path = (string)($row['cxwz'] ?? '');
+			$path = ProgramPackage::resolvePath((string)($row['cxwz'] ?? ''));
 			$row['cxdx'] = sprintf('%.2f ', (is_file($path) ? (int)filesize($path) : 0) / 1048576);
+			$src = json_decode((string)($row['src'] ?? '[]'), true);
+			$mapped = [];
+			if (is_array($src)) {
+				foreach ($src as $item) {
+					if (is_scalar($item)) {
+						$mapped[] = ProgramPackage::srcUrl((string)$item);
+					}
+				}
+			}
+			$row['src'] = json_encode($mapped, 256);
 			$fn_cz = json_decode((string)($row['pz'] ?? ''), true);
 			if (is_array($fn_cz)) {
 				foreach ($fn_cz as $key => $item) {
 					$cz = (string)($item['cz'] ?? '');
 					if ($cz === 'setwj' || $cz === 'setwjt') {
-						$fn_cz[$key]['nr'] = (string)@file_get_contents((string)($item['nr'] ?? ''));
+						$tpl = ProgramPackage::resolvePath((string)($item['nr'] ?? ''));
+						$fn_cz[$key]['nr'] = (string)@file_get_contents($tpl);
 					}
 				}
 				$row['pz'] = json_encode($fn_cz, 256);
@@ -67,6 +78,7 @@ final class ProgramController
 			return Response::fail(ErrorCode::BUSINESS_REJECTED, '程序目录异常，无法写入配置文件');
 		}
 		$configDir = ProgramPackage::baseDir() . $dirName . '/setwj';
+		$storagePrefix = 'runtime/upload/' . $dirName . '/';
 		foreach ($fn_cz as $key => $item) {
 			$cz = (string)($item['cz'] ?? '');
 			if ($cz !== 'setwj' && $cz !== 'setwjt') {
@@ -83,7 +95,7 @@ final class ProgramController
 				@mkdir($configDir);
 			}
 			file_put_contents($file, (string)($item['nr'] ?? ''));
-			$fn_cz[$key]['nr'] = $file;
+			$fn_cz[$key]['nr'] = $storagePrefix . 'setwj/' . $key . '.setwj';
 		}
 
 		$ok = Db::execute(

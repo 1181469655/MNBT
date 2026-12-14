@@ -14,6 +14,17 @@ $phpFile = $root . $safePath;
 // 2. 核心防御：使用 realpath 解析真实路径，并检查是否在允许的 $root 目录下
 $realFile = realpath($phpFile);
 
+// P4-2：旧静态资源目录 imsetes/ 已并入 assets/，开发服务器保持永久重定向
+if (preg_match('#^/imsetes/(.*)$#', $safePath, $m)) {
+    $target = '/assets/' . $m[1];
+    $qs = parse_url($_SERVER['REQUEST_URI'], PHP_URL_QUERY);
+    if (is_string($qs) && $qs !== '') {
+        $target .= '?' . $qs;
+    }
+    header('Location: ' . $target, true, 301);
+    return true;
+}
+
 // S14/R22：敏感目录直连一律 403（与 .htaccess / nginx_deny.conf 同源）
 if (preg_match('#^/(src|database|runtime)(/|$)#', $safePath)) {
     http_response_code(403);
