@@ -32,7 +32,7 @@ description: Docker 容器托管模块的架构、数据表、入口与到期软
 | `docker/console.php` | 我的容器（状态/启停/安装日志轮询） |
 | `docker/appstore.php` | 应用商店（get_apps + create_app 异步安装） |
 | `docker/image.php` `docker/volume.php` `docker/compose.php` | 镜像/存储卷/Compose |
-| `docker/ajax.php` | 控制台 AJAX（gn=login/logout/my_container/container_*/app_*/install_log） |
+| `/v1/docker/*`（`index.php?_r=/v1/docker/...`） | 控制台 AJAX（`src/Modules/Docker` 的 Console 控制器：会话/容器/应用/镜像/反代） |
 | `admin/docker.php` | 后台管理（用户/套餐/节点容器三 Tab） |
 | `admin/api/docker.php` | 后台 AJAX（docker_user_* / docker_plan_* / docker_node_*） |
 | `api/docker.php` | 对外开通 API（gn=kt，鉴权同 api/api.php） |

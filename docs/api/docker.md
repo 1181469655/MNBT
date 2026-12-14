@@ -24,7 +24,7 @@ description: Docker 容器服务 API（外部开通、用户控制台、后台�
 │  ┌──────────────┐  ┌──────────────────────────────┐│
 │  │ api/docker.php│  │     docker/ (用户控制台)      ││
 │  │ (外部 API)    │  │                              ││
-│  │              │  │  ├─ docker/ajax.php (AJAX)    ││
+│  │              │  │  ├─ /v1/docker/* (AJAX 路由)  ││
 │  │ 开通/续费/删除│  │  ├─ console.php (我的容器)     ││
 │  │              │  │  ├─ appstore.php (应用商店)    ││
 │  └──────┬───────┘  │  ├─ image.php (镜像管理)      ││
@@ -164,16 +164,41 @@ curl -X POST "http://your-domain/api/docker.php?gn=kt" \
 
 ## 3. 内部 API（用户控制台）
 
-**入口**：`POST docker/ajax.php?gn=<操作>`  
-**认证**：`docker_token` cookie（login/logout 除外）  
-**CSRF**：所有请求（login/logout 除外）需携带 CSRF Token（`MNBT_CSRF_TOKEN` 字段，或 `_csrf` 字段 / `X-CSRF-TOKEN` 头），由 `mnbt_csrf_validate_request()` 验证
+**入口**：`/v1/docker/*`（`index.php?_r=/v1/docker/...`，P1 起由 `src/Modules/Docker` 的 Console 控制器承载）  
+**认证**：`docker_token` cookie（`POST /session` 除外）  
+**CSRF**：除 `GET/HEAD/OPTIONS` 外的请求需携带 CSRF Token（`X-CSRF-Token` 头或 `_csrf` 字段），由 `mnbt_csrf_validate_request()` 验证
+
+### 3.0 路由对照
+
+| 方法 | 路径 | 原 `gn` |
+|------|------|---------|
+| POST | `/v1/docker/session` | `login` |
+| DELETE | `/v1/docker/session` | `logout` |
+| GET | `/v1/docker/container` | `my_container` |
+| POST | `/v1/docker/container/start` | `container_start` |
+| POST | `/v1/docker/container/stop` | `container_stop` |
+| POST | `/v1/docker/container/restart` | `container_restart` |
+| DELETE | `/v1/docker/container` | `container_remove` |
+| GET | `/v1/docker/container/ports` | `container_ports` |
+| GET | `/v1/docker/apps` | `app_list` |
+| POST | `/v1/docker/apps` | `app_create` |
+| GET | `/v1/docker/apps/{appname}` | `app_detail` |
+| GET | `/v1/docker/apps/{appname}/dependence` | `app_dependence` |
+| GET | `/v1/docker/images` | `image_list` |
+| GET | `/v1/docker/volumes` | `volume_list` |
+| GET | `/v1/docker/compose` | `compose_list` |
+| GET | `/v1/docker/proxies` | `proxy_list` |
+| POST | `/v1/docker/proxies` | `proxy_create` |
+| DELETE | `/v1/docker/proxies/{id}` | `proxy_delete` |
+
+响应形状沿用旧接口：`{success, code, msg, ...extra}`（下文示例省略 `success` 字段）。
 
 ### 3.1 登录 / 登出
 
 #### 登录
 
 ```
-POST docker/ajax.php?gn=login
+POST index.php?_r=/v1/docker/session
 ```
 
 | 参数 | 说明 |
@@ -191,13 +216,13 @@ POST docker/ajax.php?gn=login
 #### 登出
 
 ```
-POST docker/ajax.php?gn=logout
+DELETE index.php?_r=/v1/docker/session
 ```
 
 ### 3.2 我的容器
 
 ```
-POST docker/ajax.php?gn=my_container
+GET index.php?_r=/v1/docker/container
 ```
 
 **无需额外参数**（自动读取当前用户信息）。
@@ -276,9 +301,9 @@ POST docker/ajax.php?gn=my_container
 ### 3.3 容器启停
 
 ```
-POST docker/ajax.php?gn=container_start
-POST docker/ajax.php?gn=container_stop
-POST docker/ajax.php?gn=container_restart
+POST index.php?_r=/v1/docker/container/start
+POST index.php?_r=/v1/docker/container/stop
+POST index.php?_r=/v1/docker/container/restart
 ```
 
 **无需参数**（自动操作当前用户的容器）。
@@ -294,7 +319,7 @@ POST docker/ajax.php?gn=container_restart
 #### 应用列表
 
 ```
-POST docker/ajax.php?gn=app_list
+GET index.php?_r=/v1/docker/apps
 ```
 
 返回宝塔应用市场全部应用（约 291 个），每项含 `appname`/`apptitle`/`apptype`/`appversion`/`depend`/`env`/`field`。
@@ -302,27 +327,27 @@ POST docker/ajax.php?gn=app_list
 #### 应用详情
 
 ```
-POST docker/ajax.php?gn=app_detail
+GET index.php?_r=/v1/docker/apps/{appname}
 ```
 
 | 参数 | 说明 |
 |------|------|
-| `appname` | 应用英文名 |
+| `appname` | 应用英文名（路径参数） |
 
 #### 依赖查询
 
 ```
-POST docker/ajax.php?gn=app_dependence
+GET index.php?_r=/v1/docker/apps/{appname}/dependence
 ```
 
 | 参数 | 说明 |
 |------|------|
-| `appname` | 应用英文名 |
+| `appname` | 应用英文名（路径参数） |
 
 ### 3.5 创建应用（开通容器）
 
 ```
-POST docker/ajax.php?gn=app_create
+POST index.php?_r=/v1/docker/apps
 ```
 
 **单容器限制**：已有容器的用户调用此接口会返回错误。
@@ -351,20 +376,17 @@ POST docker/ajax.php?gn=app_create
 }
 ```
 
-创建后系统自动设置 `container_status='creating'`，前端每 8 秒轮询 `my_container` 接口检查状态。
+创建后系统自动设置 `container_status='creating'`，前端每 8 秒轮询 `GET /v1/docker/container` 检查状态。
 
-### 3.6 镜像 / 存储卷 / Compose / 安装日志
+### 3.6 镜像 / 存储卷 / Compose
 
 ```
-POST docker/ajax.php?gn=image_list     → 镜像列表
-POST docker/ajax.php?gn=volume_list    → 存储卷列表
-POST docker/ajax.php?gn=compose_list   → Compose 模板 + 项目列表
-POST docker/ajax.php?gn=install_log    → 安装进度日志（get_cmd_log）
+GET index.php?_r=/v1/docker/images     → 镜像列表
+GET index.php?_r=/v1/docker/volumes    → 存储卷列表
+GET index.php?_r=/v1/docker/compose    → Compose 模板 + 项目列表
 ```
 
-**无需额外参数**。
-
-> `install_log` 用于应用异步安装期间跟进进度（宝塔 `get_cmd_log`，注意仅返回布尔值 `true`，不返回日志内容），与 `console.php` 每 8 秒刷新容器状态配合。
+**无需额外参数。**
 
 ---
 

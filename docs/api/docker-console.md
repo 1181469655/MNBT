@@ -118,7 +118,7 @@ request_token = md5(request_time . md5(BT_KEY))
 
 ### 2.3 CSRF 保护
 
-`docker/ajax.php` 所有请求（login/logout 除外）均需携带 CSRF Token（`MNBT_CSRF_TOKEN` 字段，或 `_csrf` 字段 / `X-CSRF-TOKEN` 头），由 `mnbt_csrf_validate_request()` 验证。
+`/v1/docker/*` 所有非安全方法请求（`POST`/`DELETE`，登录 `POST /v1/docker/session` 除外）均需携带 CSRF Token（`_csrf` 字段或 `X-CSRF-Token` 头，页面由 `mnbt_csrf_head()` 注入），由 `mnbt_csrf_validate_request()` 验证。
 
 ---
 

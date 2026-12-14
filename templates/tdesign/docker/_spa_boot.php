@@ -23,7 +23,7 @@ if ($dkUser) {
 $boot = [
 	'siteName'  => $conf['name'] ?? 'MNBT',
 	'footer'    => $conf['hxp'] ?? '',
-	'ajaxBase'  => rtrim(base_url(), '/') . '/docker/ajax.php',
+	'apiBase'   => base_url('docker'),
 	'theme'     => 'tdesign',
 	'version'      => '0.4.0',
 	'scope'     => 'docker',
