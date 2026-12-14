@@ -16,6 +16,7 @@
         "imsetes/",
         "mf_modules/",
         "filecx/",
-        "MPHX/"
+        "MPHX/",
+        "update/"
     ]
 }
