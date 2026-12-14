@@ -177,7 +177,7 @@ function balance_logs($user_id, $page = 1, $per_page = 20)
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 
 	$list = $DB->get_all_prepare(
-		"SELECT * FROM MN_plugin_balance_log WHERE user_id=? ORDER BY id DESC LIMIT {$offset},{$per_page}",
+		"SELECT * FROM MN_plugin_balance_log WHERE user_id=? ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		[$user_id]
 	) ?: [];
 
@@ -249,16 +249,15 @@ function balance_admin_list($page = 1, $per_page = 30, $kw = '')
 	}
 
 	// 以 MN_plugin_user 为主表，LEFT JOIN 余额表，保证余额为 0 或未产生余额记录的用户也显示
-	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_user u{$where}", $params);
+	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_user u" . $where, $params);
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 
 	$list = $DB->get_all_prepare(
 		"SELECT u.id AS user_id, u.username, u.email, u.status, b.id, COALESCE(b.balance, 0) AS balance, b.updated_at
 		 FROM MN_plugin_user u
-		 LEFT JOIN MN_plugin_balance b ON b.user_id = u.id
-		 {$where}
+		 LEFT JOIN MN_plugin_balance b ON b.user_id = u.id" . $where . "
 		 ORDER BY u.id DESC
-		 LIMIT {$offset},{$per_page}",
+		 LIMIT " . (int)$offset . "," . (int)$per_page,
 		$params
 	) ?: [];
 
@@ -295,16 +294,15 @@ function balance_admin_logs($page = 1, $per_page = 30, $filters = [])
 		$params[] = '%' . $filters['order_no'] . '%';
 	}
 
-	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_balance_log l{$where}", $params);
+	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_balance_log l" . $where, $params);
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 
 	$list = $DB->get_all_prepare(
 		"SELECT l.*, u.username
 		 FROM MN_plugin_balance_log l
-		 LEFT JOIN MN_plugin_user u ON l.user_id=u.id
-		 {$where}
+		 LEFT JOIN MN_plugin_user u ON l.user_id=u.id" . $where . "
 		 ORDER BY l.id DESC
-		 LIMIT {$offset},{$per_page}",
+		 LIMIT " . (int)$offset . "," . (int)$per_page,
 		$params
 	) ?: [];
 

@@ -26,6 +26,16 @@ $secret_cols = [
 	'MN_plugin_respool' => ['password'],//资源池（RP_TABLE）；插件停用时表可能仍在，残留明文也一并迁移
 ];
 
+/** 校验并引用 SQL 标识符（仅允许字母数字下划线，表/列名来自内部迁移清单） */
+function msc_ident($name)
+{
+	$name = (string)$name;
+	if (!preg_match('/^[A-Za-z0-9_]+$/', $name)) {
+		throw new InvalidArgumentException('非法 SQL 标识符');
+	}
+	return '`' . $name . '`';
+}
+
 function msc_table_exists($DB, $table)
 {
 	$table = str_replace('`', '', $table);
@@ -61,7 +71,7 @@ try {
 				if (!$meta) { $errors[] = "{$table}.{$col} 列不存在，请确认表结构"; continue; }
 				if (!preg_match('/^varchar\((\d+)\)$/i', (string)$meta['COLUMN_TYPE'], $m)) continue;
 				if ((int)$m[1] >= 500) continue;
-				$alter = "ALTER TABLE `{$table}` MODIFY `{$col}` VARCHAR(500)";
+				$alter = "ALTER TABLE " . msc_ident($table) . " MODIFY " . msc_ident($col) . " VARCHAR(500)";
 				if (!empty($meta['CHARACTER_SET_NAME'])) $alter .= " CHARACTER SET {$meta['CHARACTER_SET_NAME']} COLLATE {$meta['COLLATION_NAME']}";
 				$alter .= ($meta['IS_NULLABLE'] === 'NO') ? ' NOT NULL' : ' NULL';
 				if ($meta['COLUMN_DEFAULT'] !== null) $alter .= " DEFAULT '" . str_replace(["\\", "'"], ["\\\\", "\\'"], (string)$meta['COLUMN_DEFAULT']) . "'";
@@ -78,14 +88,16 @@ try {
 	foreach ($secret_cols as $table => $cols) {
 		if (!msc_missing_table($DB, $table, $results, $errors)) continue;
 		foreach ($cols as $col) {
-			$rows = $DB->get_all_prepare("SELECT `id`, `{$col}` AS v FROM `{$table}`");
+			$tbl = msc_ident($table);
+			$colSql = msc_ident($col);
+			$rows = $DB->get_all_prepare("SELECT `id`, " . $colSql . " AS v FROM " . $tbl);
 			$done = 0; $skip = 0; $fail = 0;
 			foreach ((array)$rows as $r) {
 				$v = (string)$r['v'];
 				if ($v === '' || strpos($v, 'enc1:') === 0) { $skip++; continue; }
 				$enc = mnbt_secret_encrypt($v);
 				if ($enc === $v) { $skip++; continue; }
-				if ($DB->query_prepare("UPDATE `{$table}` SET `{$col}`=? WHERE id=?", [$enc, $r['id']])) $done++; else $fail++;
+				if ($DB->query_prepare("UPDATE " . $tbl . " SET " . $colSql . "=? WHERE id=?", [$enc, $r['id']])) $done++; else $fail++;
 			}
 			$results[] = "{$table}.{$col}：新加密 {$done} 条，跳过 {$skip} 条" . ($fail > 0 ? "，失败 {$fail} 条" : "");
 			if ($fail > 0) $errors[] = "{$table}.{$col} 有 {$fail} 条写入失败";

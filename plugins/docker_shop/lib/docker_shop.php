@@ -374,7 +374,7 @@ function docker_shop_order_list_by_user($user_id, $page = 1, $per_page = 20)
 	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_docker_order WHERE user_id=?", [$user_id]);
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 	$list = $DB->get_all_prepare(
-		"SELECT * FROM MN_plugin_docker_order WHERE user_id=? ORDER BY id DESC LIMIT {$offset},{$per_page}",
+		"SELECT * FROM MN_plugin_docker_order WHERE user_id=? ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		[$user_id]
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
@@ -403,10 +403,10 @@ function docker_shop_order_list_all($page = 1, $per_page = 30, $filters = [])
 		$params[] = $filters['order_no'];
 	}
 
-	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_docker_order WHERE {$where}", $params);
+	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_docker_order WHERE " . $where, $params);
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 	$list = $DB->get_all_prepare(
-		"SELECT * FROM MN_plugin_docker_order WHERE {$where} ORDER BY id DESC LIMIT {$offset},{$per_page}",
+		"SELECT * FROM MN_plugin_docker_order WHERE " . $where . " ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		$params
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
@@ -481,7 +481,7 @@ function docker_shop_order_set_status($order_id, $status, $remark = '')
 	}
 	$params[] = (int)$order_id;
 	return (bool)$DB->query_prepare(
-		"UPDATE MN_plugin_docker_order SET status=?{$extra} WHERE id=?",
+		"UPDATE MN_plugin_docker_order SET status=?" . $extra . " WHERE id=?",
 		$params
 	);
 }
@@ -524,7 +524,7 @@ function docker_shop_asset_list_all($page = 1, $per_page = 30)
 		 FROM MN_plugin_docker_asset a
 		 LEFT JOIN MN_docker_user d ON d.id = a.docker_user_id
 		 LEFT JOIN MN_docker_node n ON n.id = d.ssbt
-		 ORDER BY a.id DESC LIMIT {$offset},{$per_page}"
+		 ORDER BY a.id DESC LIMIT " . (int)$offset . "," . (int)$per_page
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
 }
@@ -914,7 +914,7 @@ function docker_shop_renew_apply($order_id)
 		// paused：仅延长到期时间，不解除暂停（解停走 api/docker.php jc 恢复接口，交由管理员处理）
 	}
 	$bind[] = (int)$duser['id'];
-	if (!$DB->query_prepare("UPDATE MN_docker_user SET {$updates} WHERE id=?", $bind)) {
+	if (!$DB->query_prepare("UPDATE MN_docker_user SET " . $updates . " WHERE id=?", $bind)) {
 		docker_shop_order_set_status($order_id, 'failed', '续费失败：数据库写入失败');
 		return ['ok' => false, 'msg' => '续费失败，数据库写入失败，请联系管理员'];
 	}

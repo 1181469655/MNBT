@@ -154,19 +154,6 @@ $content=curl_exec($ch);
 curl_close($ch);
 return($content);
 }
-function daddslashes($string, $force = 0, $strip = FALSE) {
-	!defined('MAGIC_QUOTES_GPC') && define('MAGIC_QUOTES_GPC', false);
-	if(!MAGIC_QUOTES_GPC || $force) {
-		if(is_array($string)) {
-			foreach($string as $key => $val) {
-				$string[$key] = daddslashes($val, $force, $strip);
-			}
-		} else {
-			$string = addslashes($strip ? stripslashes($string) : $string);
-		}
-	}
-	return $string;
-}
 function authcode($string, $operation = 'DECODE', $key = '', $expiry = 0) {
 	$ckey_length = 4;
 	$key = md5($key ? $key : ENCRYPT_KEY);
@@ -462,14 +449,14 @@ function mnbt_admin_password_hash($plain)
 	return password_hash((string)$plain, PASSWORD_DEFAULT);
 }
 
-/** 校验管理员密码：哈希存储走 password_verify；明文历史数据兼容原始输入与 daddslashes 转义形态 */
+/** 校验管理员密码：哈希存储走 password_verify；明文历史数据兼容原始输入与 addslashes 转义形态 */
 function mnbt_admin_password_verify($plain, $stored)
 {
 	$plain = (string)$plain;
 	$stored = (string)$stored;
 	if ($stored === '') return false;
 	if (mnbt_admin_password_is_hash($stored)) return password_verify($plain, $stored);
-	return hash_equals($stored, $plain) || hash_equals($stored, daddslashes($plain));
+	return hash_equals($stored, $plain) || hash_equals($stored, addslashes($plain));
 }
 
 /** BT 面板 cookie jar 路径：runtime/bt_cookie（web 根下的 api/cookie 会话 cookie 可被直读；含旧目录一次性迁移）

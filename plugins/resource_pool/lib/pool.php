@@ -280,10 +280,10 @@ function rp_list($page = 1, $per_page = 20, $kw = '', $status = '')
 		$params[] = $status;
 	}
 
-	$total  = (int)$DB->count_prepare("SELECT count(*) FROM " . RP_TABLE . " {$where}", $params);
+	$total  = (int)$DB->count_prepare("SELECT count(*) FROM " . RP_TABLE . " " . $where, $params);
 	$offset = ($page - 1) * $per_page;
 	$list   = $DB->get_all_prepare(
-		"SELECT * FROM " . RP_TABLE . " {$where} ORDER BY id DESC LIMIT {$offset},{$per_page}",
+		"SELECT * FROM " . RP_TABLE . " " . $where . " ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		$params
 	) ?: [];
 
@@ -501,7 +501,7 @@ function rp_pool_hosts($pool_id)
 	}
 	$place = implode(',', array_fill(0, count($users), '?'));
 	return $DB->get_all_prepare(
-		"SELECT * FROM MN_zj WHERE user IN ({$place}) ORDER BY id DESC",
+		"SELECT * FROM MN_zj WHERE user IN (" . $place . ") ORDER BY id DESC",
 		$users
 	) ?: [];
 }
@@ -645,7 +645,7 @@ function rp_prune_host_users($pool_id = null)
 			continue;
 		}
 		$place = implode(',', array_fill(0, count($users), '?'));
-		$rows  = $DB->get_all_prepare("SELECT user FROM MN_zj WHERE user IN ({$place})", $users) ?: [];
+		$rows  = $DB->get_all_prepare("SELECT user FROM MN_zj WHERE user IN (" . $place . ")", $users) ?: [];
 		$alive = [];
 		foreach ($rows as $r) {
 			$alive[] = (string)$r['user'];
@@ -709,7 +709,7 @@ function rp_usage_batch($pool_ids)
 
 	// 取这些池的 host_users，建立 主机账号 => pool_id 映射
 	$place = implode(',', array_fill(0, count($ids), '?'));
-	$pools = $DB->get_all_prepare("SELECT id, host_users FROM " . RP_TABLE . " WHERE id IN ({$place})", $ids) ?: [];
+	$pools = $DB->get_all_prepare("SELECT id, host_users FROM " . RP_TABLE . " WHERE id IN (" . $place . ")", $ids) ?: [];
 	$userToPool = [];
 	foreach ($pools as $p) {
 		foreach (rp_decode_host_users($p['host_users'] ?? '') as $u) {
@@ -727,7 +727,7 @@ function rp_usage_batch($pool_ids)
 	$users  = array_map('strval', array_keys($userToPool));
 	$place2 = implode(',', array_fill(0, count($users), '?'));
 	$rows   = $DB->get_all_prepare(
-		"SELECT user, hxa, hxb, llmax FROM MN_zj WHERE user IN ({$place2})",
+		"SELECT user, hxa, hxb, llmax FROM MN_zj WHERE user IN (" . $place2 . ")",
 		$users
 	) ?: [];
 	foreach ($rows as $r) {
@@ -1001,7 +1001,7 @@ function rp_all_pool_hosts($pool_id = 0, $kw = '')
 
 	$place  = implode(',', array_fill(0, count($users), '?'));
 	$params = $users;
-	$sql    = "SELECT * FROM MN_zj WHERE user IN ({$place})";
+	$sql    = "SELECT * FROM MN_zj WHERE user IN (" . $place . ")";
 	if ($kw !== '') {
 		$sql .= " AND (user LIKE ? OR sqldz LIKE ? OR ssbt LIKE ?)";
 		$like = '%' . $kw . '%';
@@ -1028,7 +1028,7 @@ function rp_unbound_hosts($limit = 500)
 	global $DB;
 	rp_ensure_schema();
 	$limit = max(1, min(2000, (int)$limit));
-	$rows  = $DB->get_all_prepare("SELECT id, user, sqldz, ssbt FROM MN_zj WHERE 1 ORDER BY id DESC LIMIT {$limit}") ?: [];
+	$rows  = $DB->get_all_prepare("SELECT id, user, sqldz, ssbt FROM MN_zj WHERE 1 ORDER BY id DESC LIMIT " . (int)$limit) ?: [];
 	$map   = rp_host_user_map();
 	$out   = [];
 	foreach ($rows as $r) {

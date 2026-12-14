@@ -60,12 +60,12 @@ if($gn!='kt' && $gn!='cfif'){
 if($gn=='cfif'){
     api_json_exit(200, '连接验证成功！');
 }elseif($gn=='kt'){
-    $pass=daddslashes($_POST['password'] ?? '');
-    $flowratemax=json_encode(array('max'=>daddslashes($_POST['sizemax'] ?? 0),'dq'=>0,'statistics'=>false));
-    $datae=($_POST['dqtime'] ?? '0')=='0' ? '0000-00-00' : daddslashes($_POST['dqtime']);
-    $webdx=json_encode(array('max'=>daddslashes($_POST['webdx'] ?? 0),'dq'=>0));
-    $sqldx=json_encode(array('max'=>daddslashes($_POST['sqldx'] ?? 0),'dq'=>0));
-    $ymbds=daddslashes($_POST['ymbds'] ?? 0);
+    $pass=(string)($_POST['password'] ?? '');
+    $flowratemax=json_encode(array('max'=>(int)($_POST['sizemax'] ?? 0),'dq'=>0,'statistics'=>false));
+    $datae=($_POST['dqtime'] ?? '0')=='0' ? '0000-00-00' : (string)$_POST['dqtime'];
+    $webdx=json_encode(array('max'=>(int)($_POST['webdx'] ?? 0),'dq'=>0));
+    $sqldx=json_encode(array('max'=>(int)($_POST['sqldx'] ?? 0),'dq'=>0));
+    $ymbds=(int)($_POST['ymbds'] ?? 0);
     // 直接真值判断：已存在则报错。1.81 原表达式 ($et_zj!='' || $et_zj!=false) 恒真是 bug 而非兼容需求，兼容模式刻意不还原
     if($et_zj){
         api_lifecycle_log('API开通主机','开通'.$user.'失败：主机已存在','开通失败');
@@ -231,7 +231,7 @@ if($gn=='cfif'){
 }elseif($gn=='czmm'){
     if(empty($et_zj)) api_json_exit(100, '不存在主机用户名');
     if(!isset($_POST['password']) || $_POST['password']==='')api_json_exit(100, '错误！缺少新密码参数 password！');
-    $x_up_pass=daddslashes($_POST['password']);
+    $x_up_pass=(string)$_POST['password'];
     $api = new bt_api($btipe,$btkeye);
     $api->setftppass($et_zj['ftpid'],$user,$x_up_pass);
     if($DB->query_prepare("update `MN_zj` set `pass` =? where `user`=?", [mnbt_secret_encrypt($x_up_pass), $user]))api_json_exit(200, '主机FTP及控制面板登陆密码重置成功！');

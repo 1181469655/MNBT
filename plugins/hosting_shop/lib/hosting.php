@@ -470,7 +470,7 @@ function hosting_order_list_by_user($user_id, $page = 1, $per_page = 20)
 	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_hosting_order WHERE user_id=?", [$user_id]);
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 	$list = $DB->get_all_prepare(
-		"SELECT * FROM MN_plugin_hosting_order WHERE user_id=? ORDER BY id DESC LIMIT {$offset},{$per_page}",
+		"SELECT * FROM MN_plugin_hosting_order WHERE user_id=? ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		[$user_id]
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
@@ -499,10 +499,10 @@ function hosting_order_list_all($page = 1, $per_page = 30, $filters = [])
 		$params[] = $filters['order_no'];
 	}
 
-	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_hosting_order WHERE {$where}", $params);
+	$count_row = $DB->get_row_prepare("SELECT COUNT(*) AS cnt FROM MN_plugin_hosting_order WHERE " . $where, $params);
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 	$list = $DB->get_all_prepare(
-		"SELECT * FROM MN_plugin_hosting_order WHERE {$where} ORDER BY id DESC LIMIT {$offset},{$per_page}",
+		"SELECT * FROM MN_plugin_hosting_order WHERE " . $where . " ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		$params
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
@@ -571,7 +571,7 @@ function hosting_order_set_status($order_id, $status, $remark = '')
 	}
 	$params[] = (int)$order_id;
 	return (bool)$DB->query_prepare(
-		"UPDATE MN_plugin_hosting_order SET status=?{$extra} WHERE id=?",
+		"UPDATE MN_plugin_hosting_order SET status=?" . $extra . " WHERE id=?",
 		$params
 	);
 }
@@ -613,7 +613,7 @@ function hosting_asset_list_all($page = 1, $per_page = 30)
 		 FROM MN_plugin_hosting_asset a
 		 LEFT JOIN MN_zj zj ON zj.id = a.host_id
 		 LEFT JOIN MN_bt bt ON bt.btdh = zj.ssbt
-		 ORDER BY a.id DESC LIMIT {$offset},{$per_page}"
+		 ORDER BY a.id DESC LIMIT " . (int)$offset . "," . (int)$per_page
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
 }

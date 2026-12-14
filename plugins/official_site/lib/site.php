@@ -212,7 +212,7 @@ function site_news_list($page = 1, $per = 6, $category = '', $status = 'active')
 	$total = (int)($DB->get_row_prepare("SELECT COUNT(*) AS c FROM MN_plugin_site_news" . $whereSql, $args)['c'] ?? 0);
 	$offset = ($page - 1) * $per;
 	$rows = $DB->get_all_prepare(
-		"SELECT * FROM MN_plugin_site_news" . $whereSql . " ORDER BY sort ASC, id DESC LIMIT {$offset},{$per}",
+		"SELECT * FROM MN_plugin_site_news" . $whereSql . " ORDER BY sort ASC, id DESC LIMIT " . (int)$offset . "," . (int)$per,
 		$args
 	) ?: [];
 	return ['total' => $total, 'list' => $rows];
@@ -322,7 +322,7 @@ function site_message_list($page = 1, $per = 15)
 	$total = (int)($DB->get_row_prepare("SELECT COUNT(*) AS c FROM MN_plugin_site_message")['c'] ?? 0);
 	$offset = ($page - 1) * $per;
 	$rows = $DB->get_all_prepare(
-		"SELECT * FROM MN_plugin_site_message ORDER BY id DESC LIMIT {$offset},{$per}"
+		"SELECT * FROM MN_plugin_site_message ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per
 	) ?: [];
 	return ['total' => $total, 'list' => $rows];
 }

@@ -43,10 +43,12 @@ function mnbt_secret_has_cipher()
 		['MN_plugin_respool', 'password'],
 	];
 	foreach ($targets as $t) {
+		if (!preg_match('/^[A-Za-z0-9_]+$/', $t[0]) || !preg_match('/^[A-Za-z0-9_]+$/', $t[1])) continue;
 		// 表可能不存在（插件未装/精简库）：PDO 静默模式下 get_row 返回 false，
 		// 外部连接处于异常模式时可能抛 PDOException，都按"这张表没有密文"处理，不能让探测本身把页面打挂
 		try {
-			$row = @$DB->get_row("SELECT 1 AS hit FROM `{$t[0]}` WHERE `{$t[1]}` LIKE 'enc1:%' LIMIT 1");
+			$probe = "SELECT 1 AS hit FROM `" . $t[0] . "` WHERE `" . $t[1] . "` LIKE 'enc1:%' LIMIT 1";
+			$row = @$DB->get_row($probe);
 		} catch (Throwable $e) {
 			continue;
 		}

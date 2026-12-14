@@ -37,9 +37,9 @@
         "legacy_lines": 0,
         "compat_files": [],
         "global_count": 332,
-        "daddslashes_count": 25,
+        "daddslashes_count": 0,
         "gn_action_count": 20,
-        "concat_sql_count": 35,
+        "concat_sql_count": 0,
         "view_violations": [],
         "installer_db_refs": 0,
         "legacy_response_count": 3

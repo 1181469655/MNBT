@@ -37,11 +37,11 @@ if ($keyword !== '') {
 	$params[] = $like;
 }
 
-$total = (int)$DB->count_prepare("SELECT count(*) FROM MN_notice_log {$where}", $params);
+$total = (int)$DB->count_prepare("SELECT count(*) FROM MN_notice_log" . $where, $params);
 $total_pages = max(1, (int)ceil($total / $page_size));
 if ($page > $total_pages) {
 	$page = $total_pages;
 }
 $offset = ($page - 1) * $page_size;
-$logs = $DB->get_all_prepare("SELECT * FROM MN_notice_log {$where} ORDER BY id DESC LIMIT {$offset},{$page_size}", $params) ?: [];
+$logs = $DB->get_all_prepare("SELECT * FROM MN_notice_log" . $where . " ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$page_size, $params) ?: [];
 mnbt_render('notice');

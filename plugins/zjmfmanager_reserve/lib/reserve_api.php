@@ -278,7 +278,7 @@ function zjmf_log_list_all($page = 1, $per_page = 30)
 		 FROM MN_plugin_zjmf_log l
 		 LEFT JOIN MN_plugin_user u ON u.id = l.user_id
 		 LEFT JOIN MN_plugin_zjmf_supplier s ON s.id = l.supplier_id
-		 ORDER BY l.id DESC LIMIT {$offset},{$per_page}"
+		 ORDER BY l.id DESC LIMIT " . (int)$offset . "," . (int)$per_page
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
 }
@@ -409,15 +409,12 @@ function zjmf_supplier_delete($supplier_id)
 	global $DB;
 	$supplier_id = (int)$supplier_id;
 	$tables = [
-		'MN_plugin_zjmf_product' => '商品',
-		'MN_plugin_zjmf_order'   => '订单',
-		'MN_plugin_zjmf_host'    => '主机',
+		'商品' => 'SELECT COUNT(*) AS cnt FROM MN_plugin_zjmf_product WHERE supplier_id=? LIMIT 1',
+		'订单' => 'SELECT COUNT(*) AS cnt FROM MN_plugin_zjmf_order WHERE supplier_id=? LIMIT 1',
+		'主机' => 'SELECT COUNT(*) AS cnt FROM MN_plugin_zjmf_host WHERE supplier_id=? LIMIT 1',
 	];
-	foreach ($tables as $table => $label) {
-		$row = $DB->get_row_prepare(
-			"SELECT COUNT(*) AS cnt FROM {$table} WHERE supplier_id=? LIMIT 1",
-			[$supplier_id]
-		);
+	foreach ($tables as $label => $checkSql) {
+		$row = $DB->get_row_prepare($checkSql, [$supplier_id]);
 		if ($row && (int)$row['cnt'] > 0) {
 			return ['ok' => false, 'msg' => '该供应商下存在' . $label . '数据，无法删除'];
 		}
@@ -623,7 +620,7 @@ function zjmf_order_list_by_user($user_id, $page = 1, $per_page = 20)
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
 	$list = $DB->get_all_prepare(
 		"SELECT o.* FROM MN_plugin_zjmf_order o
-		 WHERE o.user_id=? ORDER BY o.id DESC LIMIT {$offset},{$per_page}",
+		 WHERE o.user_id=? ORDER BY o.id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		[$user_id]
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
@@ -657,7 +654,7 @@ function zjmf_order_list_all($page = 1, $per_page = 30, $filters = [])
 	}
 
 	$count_row = $DB->get_row_prepare(
-		"SELECT COUNT(*) AS cnt FROM MN_plugin_zjmf_order WHERE {$where}",
+		"SELECT COUNT(*) AS cnt FROM MN_plugin_zjmf_order WHERE " . $where,
 		$params
 	);
 	$total = $count_row ? (int)$count_row['cnt'] : 0;
@@ -665,7 +662,7 @@ function zjmf_order_list_all($page = 1, $per_page = 30, $filters = [])
 		"SELECT o.*, s.name AS supplier_name
 		 FROM MN_plugin_zjmf_order o
 		 LEFT JOIN MN_plugin_zjmf_supplier s ON s.id = o.supplier_id
-		 WHERE {$where} ORDER BY o.id DESC LIMIT {$offset},{$per_page}",
+		 WHERE " . $where . " ORDER BY o.id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 		$params
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
@@ -755,7 +752,7 @@ function zjmf_order_set_status($order_id, $status, $remark = '')
 	}
 	$params[] = (int)$order_id;
 	return (bool)$DB->query_prepare(
-		"UPDATE MN_plugin_zjmf_order SET status=?{$extra} WHERE id=?",
+		"UPDATE MN_plugin_zjmf_order SET status=?" . $extra . " WHERE id=?",
 		$params
 	);
 }
@@ -898,7 +895,7 @@ function zjmf_host_list_all($page = 1, $per_page = 30)
 		 FROM MN_plugin_zjmf_host h
 		 LEFT JOIN MN_plugin_user u ON u.id = h.user_id
 		 LEFT JOIN MN_plugin_zjmf_supplier s ON s.id = h.supplier_id
-		 ORDER BY h.id DESC LIMIT {$offset},{$per_page}"
+		 ORDER BY h.id DESC LIMIT " . (int)$offset . "," . (int)$per_page
 	) ?: [];
 	return ['list' => $list, 'total' => $total, 'page' => $page, 'per_page' => $per_page];
 }

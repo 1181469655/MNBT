@@ -73,7 +73,7 @@ function user_info_auth_current()
 	if (empty($_COOKIE['account_token'])) {
 		return null;
 	}
-	$token = daddslashes($_COOKIE['account_token']);
+	$token = (string)$_COOKIE['account_token'];
 	$decoded = authcode($token, 'DECODE', SYS_KEY);
 	if ($decoded === '' || $decoded === false || $decoded === null) {
 		return null;

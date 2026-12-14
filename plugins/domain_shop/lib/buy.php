@@ -14,9 +14,9 @@ function domain_shop_handle_buy()
 
 	mnbt_plugin_require_user();
 
-	$ym_a = daddslashes($_POST['urla'] ?? '');   // 一级域名
-	$ym_b = daddslashes($_POST['urlb'] ?? '');   // 域名前缀
-	$type = daddslashes($_POST['type'] ?? '');   // 支付方式 type
+	$ym_a = (string)($_POST['urla'] ?? '');   // 一级域名
+	$ym_b = (string)($_POST['urlb'] ?? '');   // 域名前缀
+	$type = (string)($_POST['type'] ?? '');   // 支付方式 type
 	$urlzml = $_POST['urlzml'] ?? '/';
 	$yzdip = $_POST['yzdip'] ?? '';
 

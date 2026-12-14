@@ -555,7 +555,10 @@ function mnbt_theme_set_active($scope, $name)
 	if (isset($DB) && is_object($DB)) {
 		$col = $confKey;
 		$sid = isset($siteid) ? $siteid : 1;
-		@$DB->query_prepare("UPDATE `MN_config` SET `{$col}` = ? WHERE `id` = ?", [$name, $sid]);
+		// 列名仅允许来自固定的 scope→配置键映射，避免任意标识符拼入 SQL
+		if (in_array($col, array_values($confKeyMap), true)) {
+			@$DB->query_prepare("UPDATE `MN_config` SET `" . $col . "` = ? WHERE `id` = ?", [$name, $sid]);
+		}
 	}
 
 	return [true, '设置成功'];

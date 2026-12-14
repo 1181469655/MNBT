@@ -7,7 +7,7 @@ $clientip=$_SERVER['REMOTE_ADDR'];
 
 if(isset($_COOKIE["admin_token"]))
 {
-	$token=authcode(daddslashes($_COOKIE['admin_token']), 'DECODE', SYS_KEY);
+	$token=authcode((string)($_COOKIE['admin_token'] ?? ''), 'DECODE', SYS_KEY);
 	$td_parts = explode("\t", is_string($token) ? $token : '');
 	$sid = isset($td_parts[1]) ? (string)$td_parts[1] : '';
 	$session=md5($conf['user'].$conf['pwd'].$password_hash);
@@ -31,7 +31,7 @@ $td_auth_bypass = strpos($td_script_path, '/admin/') !== false
 if(isset($_COOKIE["user_token"]) && !$td_auth_bypass)
 {
 if($conf['kzmbqk']=='false'){sysmsg('控制面板已经被关闭详细请联系站长QQ'.$conf['qqh']);}
-	$token=authcode(daddslashes($_COOKIE['user_token']), 'DECODE', SYS_KEY);
+	$token=authcode((string)($_COOKIE['user_token'] ?? ''), 'DECODE', SYS_KEY);
 	$td_token_parts = explode("\t", (string)$token);
 	$user = $td_token_parts[0] ?? '';
 	$sid = $td_token_parts[1] ?? '';

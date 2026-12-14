@@ -228,14 +228,18 @@ function domain_product_delete_batch(array $ids)
 function domain_product_list($page, $pagesize, $sort = 'id', $order = 'ASC')
 {
 	global $DB;
-	$sort = preg_replace('/[^a-zA-Z0-9_]/', '', $sort) ?: 'id';
-	$order = strtoupper($order) === 'DESC' ? 'DESC' : 'ASC';
+	// 排序列严格白名单，防止任意标识符拼入 ORDER BY
+	$allowed_sort = ['id', 'url', 'btdh', 'jg', 'date', 'qk', 'channel', 'provider_id'];
+	if (!in_array($sort, $allowed_sort, true)) {
+		$sort = 'id';
+	}
+	$order = strtoupper((string)$order) === 'DESC' ? 'DESC' : 'ASC';
 	$page = max(1, (int)$page);
 	$pagesize = max(1, (int)$pagesize);
 	$offset = ($page - 1) * $pagesize;
 
 	$total = (int)$DB->count_prepare("SELECT count(*) from plg_domain_product WHERE 1");
-	$rows = $DB->get_all_prepare("SELECT * FROM plg_domain_product order by $sort $order limit $offset,$pagesize") ?: [];
+	$rows = $DB->get_all_prepare("SELECT * FROM plg_domain_product order by `" . $sort . "` " . $order . " limit " . (int)$offset . "," . (int)$pagesize) ?: [];
 	return ['total' => $total, 'rows' => $rows];
 }
 

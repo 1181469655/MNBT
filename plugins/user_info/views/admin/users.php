@@ -43,11 +43,11 @@ if ($kw !== '') {
 	$params = [$like, $like, $like];
 }
 
-$count_row = \MNBT\Database\Db::row("SELECT COUNT(*) AS cnt FROM MN_plugin_user{$where}", $params);
+$count_row = \MNBT\Database\Db::row("SELECT COUNT(*) AS cnt FROM MN_plugin_user" . $where, $params);
 $total = $count_row ? (int)$count_row['cnt'] : 0;
 
 $list = \MNBT\Database\Db::all(
-	"SELECT * FROM MN_plugin_user{$where} ORDER BY id DESC LIMIT {$offset},{$per_page}",
+	"SELECT * FROM MN_plugin_user" . $where . " ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per_page,
 	$params
 ) ?: [];
 

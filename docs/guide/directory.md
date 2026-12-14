@@ -53,7 +53,7 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 ├── MPHX/                     # 核心框架
 │   ├── common.php            # 全局初始化（数据库/配置/错误日志）
 │   ├── db.class.php          # 统一 PDO DB 类（MySQL 复用 Connection::pdo / SQLite）
-│   ├── function.php          # 工具函数（json_exit/daddslashes/logjl/send_post）
+│   ├── function.php          # 工具函数（json_exit/logjl/send_post）
 │   ├── Response.php          # 统一响应处理类
 │   ├── member.php            # 登录认证（Cookie Token）
 │   ├── bt_api.php            # 统一宝塔 API 操作类（100+ 方法，12 功能区）

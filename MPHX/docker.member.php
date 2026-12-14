@@ -70,7 +70,7 @@ function docker_auth_current()
 	if (empty($_COOKIE[MNBT_DOCKER_COOKIE])) {
 		return null;
 	}
-	$token = authcode(daddslashes($_COOKIE[MNBT_DOCKER_COOKIE]), 'DECODE', SYS_KEY);
+	$token = authcode((string)$_COOKIE[MNBT_DOCKER_COOKIE], 'DECODE', SYS_KEY);
 	if ($token === false || $token === '') {
 		return null;
 	}

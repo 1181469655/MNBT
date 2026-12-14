@@ -236,7 +236,7 @@ function qmzl_account_list($page = 1, $limit = 200, $keyword = '')
 	$row = $DB->get_row_prepare("SELECT COUNT(*) AS c FROM plg_qmzl_account " . $where, $args);
 	$total = (int)($row['c'] ?? 0);
 	$offset = ($page - 1) * $limit;
-	$rows = $DB->get_all_prepare("SELECT * FROM plg_qmzl_account " . $where . " ORDER BY id DESC LIMIT {$limit} OFFSET {$offset}", $args) ?: [];
+	$rows = $DB->get_all_prepare("SELECT * FROM plg_qmzl_account " . $where . " ORDER BY id DESC LIMIT " . (int)$limit . " OFFSET " . (int)$offset, $args) ?: [];
 	return ['total' => $total, 'rows' => $rows];
 }
 
@@ -486,7 +486,7 @@ function qmzl_order_list($user_id, $page = 1, $limit = 20)
 	$row = $DB->get_row_prepare("SELECT COUNT(*) AS c FROM plg_qmzl_order WHERE user_id=?", [(int)$user_id]);
 	$total = (int)($row['c'] ?? 0);
 	$offset = ($page - 1) * $limit;
-	$rows = $DB->get_all_prepare("SELECT * FROM plg_qmzl_order WHERE user_id=? ORDER BY id DESC LIMIT {$limit} OFFSET {$offset}", [(int)$user_id]) ?: [];
+	$rows = $DB->get_all_prepare("SELECT * FROM plg_qmzl_order WHERE user_id=? ORDER BY id DESC LIMIT " . (int)$limit . " OFFSET " . (int)$offset, [(int)$user_id]) ?: [];
 	return ['total' => $total, 'rows' => $rows];
 }
 
@@ -510,7 +510,7 @@ function qmzl_order_admin_list($page = 1, $limit = 20, $status = '', $keyword = 
 	$row = $DB->get_row_prepare("SELECT COUNT(*) AS c FROM plg_qmzl_order " . $where, $args);
 	$total = (int)($row['c'] ?? 0);
 	$offset = ($page - 1) * $limit;
-	$rows = $DB->get_all_prepare("SELECT * FROM plg_qmzl_order " . $where . " ORDER BY id DESC LIMIT {$limit} OFFSET {$offset}", $args) ?: [];
+	$rows = $DB->get_all_prepare("SELECT * FROM plg_qmzl_order " . $where . " ORDER BY id DESC LIMIT " . (int)$limit . " OFFSET " . (int)$offset, $args) ?: [];
 	return ['total' => $total, 'rows' => $rows];
 }
 

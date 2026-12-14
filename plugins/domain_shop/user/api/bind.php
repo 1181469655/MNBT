@@ -120,9 +120,9 @@ mnbt_register_ajax('user', 'p_domain_tjurl', function () {
 mnbt_register_ajax('user', 'p_domain_scurl', function () {
 	mnbt_plugin_require_user();
 	global $yhc, $zjid, $cert, $btipe, $btkeye, $os_xt;
-	$url = daddslashes($_POST['url']);
-	$dk  = daddslashes($_POST['port']);
-	$path = daddslashes($_POST['dir']);
+	$url = (string)($_POST['url'] ?? '');
+	$dk  = (string)($_POST['port'] ?? '');
+	$path = (string)($_POST['dir'] ?? '');
 	if ($url == $yhc['sqldz']) exit('{"code":"禁止删除主机名称"}');
 
 	require_once ROOT . 'MPHX/bt_api.php';
@@ -147,13 +147,13 @@ mnbt_register_ajax('user', 'p_domain_scurl', function () {
 mnbt_register_ajax('user', 'p_domain_seturl', function () {
 	mnbt_plugin_require_user();
 	global $yhc, $ssbt, $zjid, $cert, $btipe, $btkeye, $os_xt;
-	$url_zy  = daddslashes($_POST['zym']);   // 主域
-	$url_jqz = daddslashes($_POST['jqz']);   // 旧前缀
-	$url_xqz = daddslashes($_POST['xqz']);   // 新前缀
-	$url_path = daddslashes($_POST['path']);
+	$url_zy  = (string)($_POST['zym'] ?? '');   // 主域
+	$url_jqz = (string)($_POST['jqz'] ?? '');   // 旧前缀
+	$url_xqz = (string)($_POST['xqz'] ?? '');   // 新前缀
+	$url_path = (string)($_POST['path'] ?? '');
 	$xurl = $url_xqz . '.' . $url_zy;        // 新域名
 	$durl = $url_jqz . '.' . $url_zy;        // 旧域名
-	$dk   = daddslashes($_POST['port']);
+	$dk   = (string)($_POST['port'] ?? '');
 	if ($durl == $yhc['sqldz']) exit('{"code":"禁止删除主机名称"}');
 	if (!preg_match('/^[0-9a-zA-Z]{1,24}$/', $url_xqz) || !preg_match('/^[0-9a-zA-Z]{1,24}$/', $url_jqz)) {
 		exit('{"code":"域名前缀不合法！"}');

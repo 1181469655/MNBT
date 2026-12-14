@@ -522,9 +522,9 @@ function realname_admin_list()
 		$params[] = '%' . $kw . '%';
 		$params[] = '%' . $kw . '%';
 	}
-	$total = (int)($DB->get_row_prepare("SELECT COUNT(*) c FROM plg_realname_auth {$where}", $params)['c'] ?? 0);
+	$total = (int)($DB->get_row_prepare("SELECT COUNT(*) c FROM plg_realname_auth " . $where, $params)['c'] ?? 0);
 	$offset = ($page - 1) * $per;
-	$rows = $DB->get_all_prepare("SELECT * FROM plg_realname_auth {$where} ORDER BY id DESC LIMIT {$offset},{$per}", $params) ?: [];
+	$rows = $DB->get_all_prepare("SELECT * FROM plg_realname_auth " . $where . " ORDER BY id DESC LIMIT " . (int)$offset . "," . (int)$per, $params) ?: [];
 
 	$items = [];
 	foreach ($rows as $r) {

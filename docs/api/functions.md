@@ -35,7 +35,6 @@ description: MPHX/function.php 与 MPHX/Response.php 的响应函数、业务函
 | `send_post($url, $post_data)` | HTTP POST（`file_get_contents` + stream context） |
 | `curl_get($url)` | HTTP GET（cURL，10s 超时） |
 | `authcode($string, $operation, $key, $expiry)` | 双向加解密（RC4 风格） |
-| `daddslashes($string, $force, $strip)` | 递归 addslashes |
 | `showmsg($content, $type, $back)` | 显示 HTML 提示页 |
 | `sysmsg($msg, $die)` | 显示系统错误页 |
 | `deldir($dir)` | 递归删除目录 |
