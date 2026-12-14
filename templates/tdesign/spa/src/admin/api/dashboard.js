@@ -1,4 +1,4 @@
-import { apiGn, apiRequest } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
 const S = { silent: true }
 
@@ -9,12 +9,12 @@ export function checkUpdate() {
 
 /** 系统信息(仪表盘) */
 export function systemInfo() {
-  return apiGn('system_info', {}, S)
+  return apiRequest('get', '/dashboard/system-info', {}, S)
 }
 
 /** 系统更新 */
 export function systemUpdate() {
-  return apiGn('update', {})
+  return apiRequest('post', '/update/run', {})
 }
 
 /** 重新检查更新（跳过服务端缓存，返回 GitHub Release 检查结果原始载荷） */

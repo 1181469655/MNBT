@@ -207,6 +207,12 @@ check('主机批量删除路由', $hostBatch !== null && $hostBatch['route']['pa
 $repairRoute = Router::match('POST', '/v1/admin/repair');
 check('系统修复路由', $repairRoute !== null && $repairRoute['route']['auth'] === 'admin');
 
+// ---- 模块路由：仪表盘与在线更新执行（P1-5）----
+check('系统信息路由', Router::match('GET', '/v1/admin/dashboard/system-info') !== null);
+check('公告列表路由', Router::match('GET', '/v1/admin/dashboard/ads') !== null);
+$updateRun = Router::match('POST', '/v1/admin/update/run');
+check('在线更新执行路由', $updateRun !== null && $updateRun['route']['auth'] === 'admin');
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],
