@@ -43,7 +43,7 @@ final class RouteAuditCore
 		$idempotentCount = 0;
 		$singularCount = 0;
 		$seen = [];
-		$pathPattern = '#^/v1/[a-z0-9-]+(?:/[a-z0-9-]+|\{[A-Za-z_][A-Za-z0-9_]*\})*$#';
+		$pathPattern = '#^/v1/[a-z0-9-]+(?:/[a-z0-9-]+|/\{[A-Za-z_][A-Za-z0-9_]*\})*$#';
 
 		foreach ($routes as $entry) {
 			$method = strtoupper((string)($entry['method'] ?? ''));

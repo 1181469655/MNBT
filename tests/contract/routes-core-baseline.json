@@ -1,10 +1,11 @@
 {
     "generated_by": "tools/route-inventory.php",
     "version": 1,
-    "count": 189,
+    "count": 190,
     "counts_by_scope": {
         "admin": 94,
         "docker": 18,
+        "open": 1,
         "public": 2,
         "user": 75
     },
@@ -20,7 +21,13 @@
             "csrf_exempt": true,
             "params": [],
             "summary": "行为验证码（第三方组件协议，保持原形状）",
-            "response": "json"
+            "response": "json",
+            "tags": [
+                "public",
+                "captcha"
+            ],
+            "errors": [],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -33,7 +40,13 @@
             "csrf_exempt": true,
             "params": [],
             "summary": "行为验证码（第三方组件协议，保持原形状）",
-            "response": "json"
+            "response": "json",
+            "tags": [
+                "public",
+                "captcha"
+            ],
+            "errors": [],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -45,8 +58,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "节点已装 PHP 版本与默认版本",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000,
+                2000,
+                3000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -58,8 +82,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "设置节点默认 PHP 版本",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -71,8 +106,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "自动检测节点默认 PHP 版本",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -84,8 +130,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "节点与扫描总览",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -97,8 +151,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "全局违禁词列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -110,8 +172,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存违禁词扫描设置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -123,8 +195,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "节点任务列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -136,8 +216,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "违禁词扫描记录",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "DELETE",
@@ -149,8 +237,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "清理历史扫描记录",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -162,8 +259,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "扫描命中明细",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -175,8 +280,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "节点日志文件列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -188,8 +302,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "节点日志内容",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "DELETE",
@@ -201,8 +324,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "清空节点日志文件",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -214,8 +347,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "读取节点日志级别",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -227,8 +369,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "设置节点日志级别",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -240,8 +393,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "节点日志统计",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -253,8 +415,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "重置节点站点统计",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -266,8 +439,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "清空操作日志",
+            "response": "json",
+            "tags": [
+                "admin",
+                "logs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -279,8 +462,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "打包导出选中程序",
+            "response": "json",
+            "tags": [
+                "admin",
+                "programs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -292,8 +485,20 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "分片上传并导入程序包",
+            "response": "json",
+            "tags": [
+                "admin",
+                "programs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                2100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -305,8 +510,20 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "申请或续签 Let's Encrypt 证书",
+            "response": "json",
+            "tags": [
+                "user",
+                "ssl"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -318,8 +535,20 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "生成数据库备份下载链接",
+            "response": "json",
+            "tags": [
+                "user",
+                "database"
+            ],
+            "errors": [
+                1000,
+                2000,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -331,8 +560,39 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "还原数据库备份",
+            "response": "json",
+            "tags": [
+                "user",
+                "database"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/open/ping",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "开放 API 连通性探测",
+            "response": "json",
+            "tags": [
+                "open"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -344,8 +604,18 @@
             "auth": "none",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "管理员登录",
+            "response": "json",
+            "tags": [
+                "admin",
+                "auth"
+            ],
+            "errors": [
+                1100,
+                2000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -357,8 +627,16 @@
             "auth": "none",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "管理员注销",
+            "response": "json",
+            "tags": [
+                "admin",
+                "auth"
+            ],
+            "errors": [
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -370,8 +648,17 @@
             "auth": "none",
             "csrf_exempt": true,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "用户端一键登录（浏览器表单入口）",
+            "response": "html",
+            "tags": [
+                "user",
+                "auth"
+            ],
+            "errors": [
+                2000,
+                4000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -383,8 +670,17 @@
             "auth": "none",
             "csrf_exempt": true,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "用户端一键登录（浏览器表单入口）",
+            "response": "html",
+            "tags": [
+                "user",
+                "auth"
+            ],
+            "errors": [
+                2000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -396,8 +692,14 @@
             "auth": "none",
             "csrf_exempt": true,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "用户端一键注销（跳转）",
+            "response": "html",
+            "tags": [
+                "user",
+                "auth"
+            ],
+            "errors": [],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -409,8 +711,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "宝塔节点列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -422,8 +732,20 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "添加宝塔节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -437,8 +759,16 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "宝塔节点详情",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -452,8 +782,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "修改宝塔节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -467,8 +807,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除宝塔节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -482,8 +832,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "宝塔节点连通性自检",
+            "response": "json",
+            "tags": [
+                "admin",
+                "bt-nodes"
+            ],
+            "errors": [
+                1000,
+                3000,
+                4000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -495,8 +856,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "系统运行信息",
+            "response": "json",
+            "tags": [
+                "admin",
+                "dashboard"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -508,8 +877,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "远端公告列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "dashboard"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -521,8 +898,18 @@
             "auth": "none",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "Docker 控制台登录",
+            "response": "json",
+            "tags": [
+                "docker",
+                "auth"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -534,8 +921,17 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "Docker 控制台登出",
+            "response": "json",
+            "tags": [
+                "docker",
+                "auth"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -547,8 +943,18 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "我的容器信息（容器/用户/套餐/节点）",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                3000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -560,8 +966,20 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "启动我的容器",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -573,8 +991,20 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "停止我的容器",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -586,8 +1016,20 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "重启我的容器",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -599,8 +1041,17 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "我的容器端口列表",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "DELETE",
@@ -612,8 +1063,20 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "删除我的容器（卸载应用）",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -625,8 +1088,17 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "应用商店列表",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -638,8 +1110,22 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "创建应用（开通容器）",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                3100,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -653,8 +1139,18 @@
             "params": [
                 "appname"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "单个应用详情",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                2000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -668,8 +1164,17 @@
             "params": [
                 "appname"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "应用依赖列表",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -681,8 +1186,17 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "镜像列表",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -694,8 +1208,17 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "存储卷列表",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -707,8 +1230,17 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "Compose 模板与项目",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -720,8 +1252,17 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "反向代理列表",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -733,8 +1274,20 @@
             "auth": "docker",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "创建反向代理",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -748,8 +1301,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除反向代理",
+            "response": "json",
+            "tags": [
+                "docker",
+                "console"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -761,8 +1325,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "Docker 节点列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -774,8 +1346,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "添加 Docker 节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -789,8 +1372,20 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "编辑 Docker 节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -804,8 +1399,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除 Docker 节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -819,8 +1425,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "节点 Docker 配置与安装检测",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                3000,
+                5000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -834,8 +1450,17 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "节点容器列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -847,8 +1472,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "Docker 用户列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -860,8 +1493,21 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "添加 Docker 用户",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                3100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -875,8 +1521,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "编辑 Docker 用户",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -890,8 +1547,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除 Docker 用户",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -905,8 +1573,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "重置 Docker 用户密码",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -920,8 +1599,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "暂停 Docker 用户",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -935,8 +1624,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "恢复 Docker 用户",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -948,8 +1647,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "Docker 套餐列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -961,8 +1668,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "添加 Docker 套餐",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -976,8 +1694,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "编辑 Docker 套餐",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -991,8 +1720,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除 Docker 套餐",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1004,8 +1744,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "Docker 下拉数据（节点/套餐）",
+            "response": "json",
+            "tags": [
+                "admin",
+                "docker"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1017,8 +1765,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "下载一键部署程序包",
+            "response": "file",
+            "tags": [
+                "admin",
+                "files"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1030,8 +1786,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "下载文件导出包",
+            "response": "file",
+            "tags": [
+                "admin",
+                "files"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1043,8 +1807,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "下载魔方对接插件包",
+            "response": "file",
+            "tags": [
+                "admin",
+                "files"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1056,8 +1828,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "主机列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                2000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -1069,8 +1850,23 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "开通主机",
+            "response": "json",
+            "tags": [
+                "admin",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                3100,
+                4000,
+                5000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -1084,8 +1880,21 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "修改主机",
+            "response": "json",
+            "tags": [
+                "admin",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                4000,
+                5000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1099,8 +1908,20 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除主机",
+            "response": "json",
+            "tags": [
+                "admin",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1112,8 +1933,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "批量删除主机",
+            "response": "json",
+            "tags": [
+                "admin",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1125,8 +1955,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "节点列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -1138,8 +1976,20 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "新增节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                3100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1153,8 +2003,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1168,8 +2029,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "启用或停用节点",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1183,8 +2055,17 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "节点通信配置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                3000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -1198,8 +2079,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "下发 Ping 任务",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1213,8 +2105,20 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "下发违禁词扫描任务",
+            "response": "json",
+            "tags": [
+                "admin",
+                "nodes"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1226,8 +2130,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "操作日志列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "logs"
+            ],
+            "errors": [
+                1000,
+                2000
+            ],
+            "idempotent": false
         },
         {
             "method": "DELETE",
@@ -1241,8 +2154,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除单条操作日志",
+            "response": "json",
+            "tags": [
+                "admin",
+                "logs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1254,8 +2177,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "批量删除操作日志",
+            "response": "json",
+            "tags": [
+                "admin",
+                "logs"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1267,8 +2199,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "执行系统修复",
+            "response": "json",
+            "tags": [
+                "admin",
+                "ops"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1280,8 +2221,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "订单列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "orders"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "DELETE",
@@ -1295,8 +2244,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除订单",
+            "response": "json",
+            "tags": [
+                "admin",
+                "orders"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1308,8 +2268,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "批量删除订单",
+            "response": "json",
+            "tags": [
+                "admin",
+                "orders"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1321,8 +2290,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "发起订单支付（HTML 输出）",
+            "response": "html",
+            "tags": [
+                "user",
+                "pay"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1334,8 +2312,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "插件列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "plugins"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -1349,8 +2335,18 @@
             "params": [
                 "slug"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "启用或禁用插件",
+            "response": "json",
+            "tags": [
+                "admin",
+                "plugins"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1364,8 +2360,18 @@
             "params": [
                 "slug"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "安装插件",
+            "response": "json",
+            "tags": [
+                "admin",
+                "plugins"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1379,8 +2385,18 @@
             "params": [
                 "slug"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "卸载插件",
+            "response": "json",
+            "tags": [
+                "admin",
+                "plugins"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1392,8 +2408,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "管理端插件 AJAX 分发",
+            "response": "json",
+            "tags": [
+                "admin",
+                "plugins"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1405,8 +2430,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "用户端插件 AJAX 分发",
+            "response": "json",
+            "tags": [
+                "user",
+                "plugins"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1418,8 +2452,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "程序列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "programs"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -1431,8 +2473,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "新增程序（源码包与截图）",
+            "response": "json",
+            "tags": [
+                "admin",
+                "programs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -1446,8 +2499,21 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "修改程序",
+            "response": "json",
+            "tags": [
+                "admin",
+                "programs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1461,8 +2527,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除程序及其程序包目录",
+            "response": "json",
+            "tags": [
+                "admin",
+                "programs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1474,8 +2550,17 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "批量删除程序",
+            "response": "json",
+            "tags": [
+                "admin",
+                "programs"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1487,8 +2572,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存网站设置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1500,8 +2595,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存 API 设置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1513,8 +2618,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存控制面板设置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1526,8 +2642,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "读取出站 TLS 开关",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -1539,8 +2663,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存付款方式",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1552,8 +2687,20 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "修改管理账号",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1565,8 +2712,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存邮箱设置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1578,8 +2735,18 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存监控设置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1591,8 +2758,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "切换主题",
+            "response": "json",
+            "tags": [
+                "admin",
+                "settings"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1604,8 +2782,19 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存更新设置",
+            "response": "json",
+            "tags": [
+                "admin",
+                "updater"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1617,8 +2806,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "检查最新版本",
+            "response": "json",
+            "tags": [
+                "admin",
+                "updater"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1630,8 +2827,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "读取更新进度",
+            "response": "json",
+            "tags": [
+                "admin",
+                "updater"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1643,8 +2848,16 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "仪表盘版本摘要",
+            "response": "json",
+            "tags": [
+                "admin",
+                "updater"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -1656,8 +2869,21 @@
             "auth": "admin",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "执行在线更新",
+            "response": "json",
+            "tags": [
+                "admin",
+                "updater"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3100,
+                4000,
+                5000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1669,8 +2895,18 @@
             "auth": "none",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "用户登录（含验证码与失败限流）",
+            "response": "json",
+            "tags": [
+                "user",
+                "auth"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1682,8 +2918,16 @@
             "auth": "none",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "用户注销",
+            "response": "json",
+            "tags": [
+                "user",
+                "auth"
+            ],
+            "errors": [
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1695,8 +2939,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "已绑定域名列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "domains"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1708,8 +2960,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "子目录域名解析列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "domains"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1721,8 +2981,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "站点访问统计",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                2000,
+                4000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -1734,8 +3005,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "新增或修改静态缓存规则",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1747,8 +3029,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "删除静态缓存规则",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1760,8 +3053,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "首页概况（空间/PHP/FTP/SQL）",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -1773,8 +3074,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "证书配置回显",
+            "response": "json",
+            "tags": [
+                "user",
+                "ssl"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -1786,8 +3095,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "手动上传证书与私钥",
+            "response": "json",
+            "tags": [
+                "user",
+                "ssl"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1799,8 +3119,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "关闭 SSL",
+            "response": "json",
+            "tags": [
+                "user",
+                "ssl"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -1812,8 +3142,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "开启或关闭强制 HTTPS",
+            "response": "json",
+            "tags": [
+                "user",
+                "ssl"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1825,8 +3165,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "防盗链配置回显",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -1838,8 +3186,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存防盗链配置",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1851,8 +3208,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "生成或刷新站点访问日志",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -1864,8 +3230,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "绑定通知邮箱",
+            "response": "json",
+            "tags": [
+                "user",
+                "profile"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1877,8 +3253,21 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "新增或修改监控任务",
+            "response": "json",
+            "tags": [
+                "user",
+                "monitor"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1892,8 +3281,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除监控任务",
+            "response": "json",
+            "tags": [
+                "user",
+                "monitor"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1907,8 +3307,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "切换监控任务开关",
+            "response": "json",
+            "tags": [
+                "user",
+                "monitor"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1920,8 +3331,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "标记通知已读",
+            "response": "json",
+            "tags": [
+                "user",
+                "notices"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -1933,8 +3354,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "创建数据库备份",
+            "response": "json",
+            "tags": [
+                "user",
+                "database"
+            ],
+            "errors": [
+                1000,
+                1100,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1948,8 +3380,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除数据库备份并回退已用次数",
+            "response": "json",
+            "tags": [
+                "user",
+                "database"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -1961,8 +3403,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "设置数据库访问权限",
+            "response": "json",
+            "tags": [
+                "user",
+                "database"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -1974,8 +3426,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "清空数据库所有表",
+            "response": "json",
+            "tags": [
+                "user",
+                "database"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -1987,8 +3449,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "计划任务列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "crontabs"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -2000,8 +3470,21 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "新建计划任务",
+            "response": "json",
+            "tags": [
+                "user",
+                "crontabs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -2015,8 +3498,20 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "编辑计划任务",
+            "response": "json",
+            "tags": [
+                "user",
+                "crontabs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -2030,8 +3525,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "删除计划任务",
+            "response": "json",
+            "tags": [
+                "user",
+                "crontabs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2045,8 +3551,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "启用或暂停计划任务",
+            "response": "json",
+            "tags": [
+                "user",
+                "crontabs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2060,8 +3577,19 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "立即执行计划任务",
+            "response": "json",
+            "tags": [
+                "user",
+                "crontabs"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2075,8 +3603,18 @@
             "params": [
                 "id"
             ],
-            "summary": "",
-            "response": "json"
+            "summary": "计划任务执行日志",
+            "response": "json",
+            "tags": [
+                "user",
+                "crontabs"
+            ],
+            "errors": [
+                1000,
+                3000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -2088,8 +3626,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "切换站点 PHP 版本",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2101,8 +3649,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "添加密码访问目录",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -2114,8 +3672,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "删除密码访问目录",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -2127,8 +3694,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "修改默认文档",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2140,8 +3716,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "读取伪静态规则（纯文本）",
+            "response": "text",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -2153,8 +3737,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "写入伪静态规则",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -2166,8 +3759,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "设置站点运行目录",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -2179,8 +3782,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "修改 FTP 与数据库密码",
+            "response": "json",
+            "tags": [
+                "user",
+                "profile"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2192,8 +3806,21 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "导入站点目录下的 SQL 文件",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2205,8 +3832,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "刷新站点空间与流量用量",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -2218,8 +3854,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "开启或关闭 Gzip 压缩",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2231,8 +3877,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "部署前校验并返回安装表单配置",
+            "response": "json",
+            "tags": [
+                "user",
+                "apps"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -2244,8 +3898,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "执行一键部署",
+            "response": "json",
+            "tags": [
+                "user",
+                "apps"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2257,8 +3922,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "监控任务列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "monitor"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -2270,8 +3943,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "监控日志列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "monitor"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -2283,8 +3964,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "通知列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "notices"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -2296,8 +3985,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "数据库备份列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "database"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -2309,8 +4006,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "可部署程序列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "apps"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -2322,8 +4027,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "密码访问目录列表",
+            "response": "json",
+            "tags": [
+                "user",
+                "site"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -2335,8 +4048,16 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "面板初始化数据",
+            "response": "json",
+            "tags": [
+                "user",
+                "panel"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -2348,8 +4069,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "查询分片上传已接收字节数",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2361,8 +4092,20 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "上传文件分片",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2374,8 +4117,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "生成文件下载链接",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                2000,
+                3000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -2387,8 +4141,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "压缩选中文件",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2400,8 +4165,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "解压压缩包",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2413,8 +4189,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "统计文件或目录大小",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                2000
+            ],
+            "idempotent": false
         },
         {
             "method": "GET",
@@ -2426,8 +4211,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "读取文件权限",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                2000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -2439,8 +4234,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "设置文件权限",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -2452,8 +4258,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "批量删除文件",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2465,8 +4282,18 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "读取文件内容",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                3000,
+                5100
+            ],
+            "idempotent": false
         },
         {
             "method": "PUT",
@@ -2478,8 +4305,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "保存文件内容",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                3000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "PUT",
@@ -2491,8 +4329,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "重命名文件或目录",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "POST",
@@ -2504,8 +4353,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "复制或剪切文件",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "GET",
@@ -2517,8 +4377,17 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "目录浏览",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                2000
+            ],
+            "idempotent": false
         },
         {
             "method": "POST",
@@ -2530,8 +4399,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "新建文件或目录",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         },
         {
             "method": "DELETE",
@@ -2543,8 +4423,19 @@
             "auth": "user",
             "csrf_exempt": false,
             "params": [],
-            "summary": "",
-            "response": "json"
+            "summary": "删除单个文件或目录",
+            "response": "json",
+            "tags": [
+                "user",
+                "files"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5100
+            ],
+            "idempotent": true
         }
     ]
 }
