@@ -177,7 +177,7 @@ $footerMsg = function_exists('mnbt_home_theme_setting') ? mnbt_home_theme_settin
 | 文件 | 职责 |
 |------|------|
 | `MPHX/frontend.php` | 主页引擎(分发、数据组装、字段注册 API、classic 渲染器) |
-| `MPHX/theme.php` | `home` scope 注册(`mnbt_theme_name/list/set_active`) |
+| `src/Support/Theme.php` | `home` scope 注册(`mnbt_theme_name/list/set_active`) |
 | `index.php` | 请求分发入口(`mnbt_home_dispatch` 调用点) |
 | `templates/classic/home/index.php` | 内置默认主页模板 |
 | `templates/tdesign/home/index.php` | tdesign 主页入口(加载 home SPA,注入 `__TD_BOOT__`) |

@@ -68,7 +68,7 @@ if ($realFile !== false && strpos($realFile, $root) === 0) {
 }
 
 // 文件未找到或路径非法：交给插件通用路由
-$commonFile = $root . '/MPHX/common.php';
+$commonFile = $root . '/src/Kernel/Common.php';
 if (is_file($commonFile)) {
     require $commonFile;
     if (function_exists('mnbt_plugin_dispatch_route') && mnbt_plugin_dispatch_route()) {

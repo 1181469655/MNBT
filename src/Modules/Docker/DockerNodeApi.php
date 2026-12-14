@@ -22,7 +22,7 @@ final class DockerNodeApi
 		if (!is_array($node)) {
 			return [null, null];
 		}
-		require_once SYSTEM_ROOT . 'bt_docker.php';
+		require_once dirname(__DIR__, 3) . '/src/Support/BtDocker.php';
 		$protocol = ($node['ptl'] ?? '') === 'true' ? 'https' : 'http';
 		$url = $protocol . '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? '');
 		return [new \bt_docker($url, (string)($node['btmy'] ?? '')), $node];

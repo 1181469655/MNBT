@@ -11,7 +11,7 @@ if (!defined('IN_CRONLITE')) exit();
 /** 站点根目录（带尾斜杠） */
 function mnbt_updater_root()
 {
-	return defined('ROOT') ? ROOT : rtrim(str_replace('\\', '/', dirname(__DIR__)), '/') . '/';
+	return defined('ROOT') ? ROOT : rtrim(str_replace('\\', '/', dirname(__DIR__, 2)), '/') . '/';
 }
 
 /** 默认配置：GitHub 与 Gitee 两个仓库；下载策略默认 Gitee 优先（国内直连 GitHub 基本不通，Gitee 在国内更稳） */
@@ -131,7 +131,7 @@ function mnbt_updater_progress_write_raw($data)
 function mnbt_updater_read_conf()
 {
 	if (!class_exists(\MNBT\Support\SiteConfig::class)) {
-		require_once dirname(__DIR__) . '/src/Support/SiteConfig.php';
+		require_once dirname(__DIR__, 2) . '/src/Support/SiteConfig.php';
 	}
 	return \MNBT\Support\SiteConfig::all();
 }
@@ -259,7 +259,7 @@ function mnbt_updater_save_config($repo, $gitee_repo, $token = null, $policy = n
 
 	if ($mn_conf === []) return ['ok' => 0, 'error' => '配置数据为空，已取消写入'];
 	if (!class_exists(\MNBT\Support\SiteConfig::class)) {
-		require_once dirname(__DIR__) . '/src/Support/SiteConfig.php';
+		require_once dirname(__DIR__, 2) . '/src/Support/SiteConfig.php';
 	}
 	$err = null;
 	if (!\MNBT\Support\SiteConfig::save($mn_conf, $err)) {
@@ -867,9 +867,9 @@ function mnbt_updater_zip_strip($names)
 /** 剥掉顶层目录后是否还是一个站点根 */
 function mnbt_updater_zip_looks_like_site($names, $strip)
 {
-	// 标记集合（任一命中即视为站点根）：前三个是历史版本的标记，src/Kernel/bootstrap.php
-	// 是结构迁移（PRD §4.8.4）后的新内核标记——旧更新器遇到新结构包不会被拒绝
-	$need = ['MPHX/function.php', 'admin/ajax.php', 'index.php', 'src/Kernel/bootstrap.php'];
+	// 标记集合（任一命中即视为站点根）：admin/ajax.php、index.php 是历史版本的标记，
+	// src/Kernel/Functions.php 与 src/Kernel/bootstrap.php 是结构迁移（PRD §4.8.4）后的新内核标记——旧更新器遇到新结构包不会被拒绝
+	$need = ['src/Kernel/Functions.php', 'admin/ajax.php', 'index.php', 'src/Kernel/bootstrap.php'];
 	$len = strlen($strip);
 	foreach ($names as $name) {
 		if ($strip !== '' && strncmp($name, $strip, $len) !== 0) continue;
@@ -1193,7 +1193,7 @@ function mnbt_updater_guard_shutdown()
 }
 
 /**
- * V1.85 迁移链（MPHX/migrations.php / MN_dbver 游标表）的旧式兼容路径：
+ * V1.85 迁移链（src/Database/Migrations.php / MN_dbver 游标表）的旧式兼容路径：
  * 仅用于执行发布包里遗留的单文件 update/update.sql，按分号逐句跑，不做 DELIMITER 切分。
  * 新版本请改放 update/update_v<3位或4位>_<slug>.sql，走 mnbt_migrations_run。
  * 连接统一走 PDO（与迁移链同一条 pdo_mysql 路径）
@@ -1229,7 +1229,7 @@ function mnbt_updater_run_sql($file, $dbconfig)
 	}
 	if (!$pdo) return '连接数据库出错：无法建立数据库连接';
 	$pdo->query('set names utf8');
-	// MySQL 8 默认严格模式会拦截旧版增量 SQL 里的宽松写法，与 migrations.php 保持一致清空会话 sql_mode
+	// MySQL 8 默认严格模式会拦截旧版增量 SQL 里的宽松写法，与 src/Database/Migrations.php 保持一致清空会话 sql_mode
 	$pdo->query("set sql_mode = ''");
 	foreach (explode(';', $_sql) as $_value) {
 		if (trim((string)$_value) === '') continue;

@@ -1,8 +1,8 @@
 <?php
-if (defined('SYSTEM_ROOT')) return;
+if (defined('MNBT_COMMON_BOOTSTRAPPED')) return;
+define('MNBT_COMMON_BOOTSTRAPPED', true);
 if (!defined('IN_CRONLITE')) define('IN_CRONLITE', true);
-define('SYSTEM_ROOT', dirname(__FILE__).'/');
-define('ROOT', dirname(SYSTEM_ROOT).'/');
+define('ROOT', dirname(__DIR__, 2).'/');
 
 // 生产环境：页面不显示错误，但写入本地错误日志，便于排查问题。
 ini_set('display_errors', '0');
@@ -42,8 +42,8 @@ define('SYS_KEY', 'MNBT');
 define('CC_Defender', 1); //防CC攻击开关(1为session模式)
 date_default_timezone_set("PRC");
 $date = date("Y-m-d H:i:s");
-require_once dirname(__DIR__) . '/src/Kernel/bootstrap.php'; // 自动加载：MNBT\ PSR-4 + 两棵 vendor 树（R2）
-include_once(SYSTEM_ROOT."function.php");
+require_once __DIR__ . '/bootstrap.php'; // 自动加载：MNBT\ PSR-4 + 两棵 vendor 树（R2）
+include_once(__DIR__ . '/Functions.php');
 $sessionSecure = mnbt_request_is_secure();
 @ini_set('session.use_strict_mode', '1');
 @ini_set('session.cookie_httponly', '1');
@@ -60,8 +60,8 @@ $sitepath = $mnbtBase['path'];
 $siteurl = $mnbtBase['url'];
 $siteWebRoot = $mnbtBase['web_root'];
 $install_url = $mnbtBase['install_url'];
-if(is_file(SYSTEM_ROOT.'360safe/360webscan.php')){//360网站卫士
-require_once(SYSTEM_ROOT.'360safe/360webscan.php');
+if(is_file(__DIR__ . '/../Security/Webscan.php')){//360网站卫士
+require_once(__DIR__ . '/../Security/Webscan.php');
 }
 if (!is_file(ROOT.'config.php')) {
 	header("Location: " . $install_url);
@@ -74,7 +74,7 @@ header("Location: " . $install_url);
 exit();
 }
 //连接数据库
-include_once(SYSTEM_ROOT."db.class.php");
+include_once(__DIR__ . '/../Database/Database.php');
 $DB=new DB($dbconfig['host'],$dbconfig['user'],$dbconfig['pwd'],$dbconfig['dbname'],$dbconfig['port']);
 if(!$DB->get_all_prepare("select * from MN_config where 1"))//检测安装2
 {
@@ -85,13 +85,13 @@ exit();
 $siteid=1;
 $conf=$DB->get_row_prepare("SELECT * FROM MN_config WHERE id=? limit 1", [$siteid]);//获取系统配置
 $password_hash='!@#%!s!0';
-include_once(SYSTEM_ROOT."secret.php");
+include_once(__DIR__ . '/../Security/Secret.php');
 $conf['mailpassword']=mnbt_secret_decrypt($conf['mailpassword'] ?? '');//库内邮箱授权码为密文，读入统一还原
-	include_once(SYSTEM_ROOT."Response.php");
-include_once(SYSTEM_ROOT."function.php");
-include_once(SYSTEM_ROOT."member.php");
-include_once(SYSTEM_ROOT."theme.php");
-include_once(SYSTEM_ROOT."plugin.php");
-require_once(SYSTEM_ROOT."lib/pay.function.php");
+	include_once(__DIR__ . '/../Support/Response.php');
+include_once(__DIR__ . '/Functions.php');
+include_once(__DIR__ . '/../Security/Member.php');
+include_once(__DIR__ . '/../Support/Theme.php');
+include_once(__DIR__ . '/../Support/Plugin.php');
+require_once(__DIR__ . '/../Support/Payment.php');
 mnbt_plugins_boot();
 ?>

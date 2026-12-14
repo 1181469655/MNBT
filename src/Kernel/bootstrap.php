@@ -2,7 +2,7 @@
 /**
  * 内核引导：注册自动加载（R1/R2）
  *
- * 统一在此加载两棵 vendor 树，任何入口 include MPHX/common.php 后即可使用：
+ * 统一在此加载两棵 vendor 树，任何入口 include src/Kernel/Common.php 后即可使用：
  *  - mail/vendor/  composer 管理（PHPMailer + MNBT\ PSR-4 自动加载）
  *  - vendor/       手工 vendor（fastknife/ajcaptcha 行为验证码）
  *

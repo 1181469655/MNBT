@@ -129,9 +129,9 @@ $rows = $DB->get_all_prepare("SELECT * FROM plg_my_plugin_log ORDER BY id DESC L
 | 路径 | 说明 |
 |------|------|
 | [插件系统总览](./index.md) | 插件目录总览、快速启用 |
-| `MPHX/plugin.php` | 引擎实现（P0-P3 API 全部在此） |
-| `MPHX/lib/pay.function.php` | P3 支付公共函数（`mnbt_pay_settle_order`、`mnbt_pay_log`） |
-| `MPHX/common.php` | 启动 `mnbt_plugins_boot()` |
+| `src/Support/Plugin.php` | 引擎实现（P0-P3 API 全部在此） |
+| `src/Support/Payment.php` | P3 支付公共函数（`mnbt_pay_settle_order`、`mnbt_pay_log`） |
+| `src/Kernel/Common.php` | 启动 `mnbt_plugins_boot()` |
 | `admin/plugin.php` | 插件管理 + 插件页面入口 |
 | `admin/pay_settings.php` | P3 支付设置页（启用付款方式、显示名、排序） |
 | `admin/api/setting.php` | 含 `setpaymethods` AJAX 处理器 |

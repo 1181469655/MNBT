@@ -6,7 +6,7 @@ namespace MNBT\Support\Shell;
  * 节点侧 Shell / Nginx / PHP-FPM 模板（P4-1a）
  *
  * 由根目录旧 Shell 模板配置迁移而来，保留全部原有模板文本；
- * 当前仅 shellGetFile() 被 MPHX/bt_api.php 的 GetAllFile() 消费，
+ * 当前仅 shellGetFile() 被 src/Support/BtApi.php 的 GetAllFile() 消费，
  * 其余模板保留为参数化方法，便于后续下发通道接入（不得静默丢弃）。
  */
 final class BashTemplates

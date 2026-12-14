@@ -14,7 +14,7 @@ final class NodeApi
 	/** 按节点数据行构造 API 客户端 */
 	public static function fromRow(?array $cert): object
 	{
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 3) . '/src/Support/BtApi.php';
 		$cert = $cert ?? [];
 		$protocol = ($cert['ptl'] ?? '') === 'true' ? 'https' : 'http';
 		return new \bt_api(

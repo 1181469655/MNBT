@@ -7,7 +7,7 @@ if (!defined('IN_CRONLITE')) {
 }
 
 // docker scope 鉴权：ScopeGateway::check('docker') 依赖 docker_auth_current()
-require_once dirname(__DIR__, 3) . '/MPHX/docker.member.php';
+require_once dirname(__DIR__, 3) . '/src/Security/DockerMember.php';
 
 $mnbtDockerNodeController = new \MNBT\Modules\Docker\Http\DockerNodeController();
 $mnbtDockerUserController = new \MNBT\Modules\Docker\Http\DockerUserController();

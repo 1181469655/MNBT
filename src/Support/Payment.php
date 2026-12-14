@@ -5,7 +5,7 @@
  * 订单结算逻辑（原 user/notify_url.php / return_url.php 中的处理），
  * 供支付插件回调验签后统一调用。
  *
- * 依赖：$DB, $conf, $date（由调用方作用域提供，或通过 global 引入）
+ * 依赖：$DB, $conf, $date（由调用方作用域提供，或通过 $GLOBALS 引入）
  */
 
 if (!function_exists('mnbt_pay_log')) {
@@ -18,7 +18,7 @@ if (!function_exists('mnbt_pay_log')) {
 	 */
 	function mnbt_pay_log($content, $status = '记录', $orderNo = '')
 	{
-		global $DB;
+		$DB = &$GLOBALS['DB'];
 		$suffix = $orderNo ? ' 订单' . $orderNo : '';
 		return mnbt_log('支付回调', '支付回调', $content . $suffix, $status, $DB);
 	}
@@ -38,7 +38,9 @@ if (!function_exists('mnbt_pay_settle_order')) {
 	 */
 	function mnbt_pay_settle_order($out_trade_no, $trade_status, $money)
 	{
-		global $DB, $conf, $date;
+		$DB = &$GLOBALS['DB'];
+		$conf = &$GLOBALS['conf'];
+		$date = &$GLOBALS['date'];
 
 		if ($trade_status != 'TRADE_SUCCESS') {
 			mnbt_pay_log('支付状态非成功：' . $trade_status, '回调失败', $out_trade_no);

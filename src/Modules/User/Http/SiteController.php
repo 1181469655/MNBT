@@ -21,7 +21,7 @@ final class SiteController
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$version = (string)$request->input('php', '');
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		$data = $this->apiSet()->btapi_setphp(NodeContext::site(), $version) ?: [];
 		$ok = isset($data['status']) && ($data['status'] === true || $data['status'] === 'true');
 		logjl(
@@ -93,7 +93,7 @@ final class SiteController
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$content = (string)$request->input('wb', '');
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		if ($this->isWindowsNode()) {
 			$data = $this->winApi()->setwjt([NodeContext::site(), $content]) ?: [];
 		} else {
@@ -165,13 +165,13 @@ final class SiteController
 
 	private function apiSet(): object
 	{
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		return new \bt_api_set($this->panelUrl(), (string)(NodeContext::node()['btmy'] ?? ''));
 	}
 
 	private function winApi(): object
 	{
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		return new \win_bt_api($this->panelUrl(), (string)(NodeContext::node()['btmy'] ?? ''));
 	}
 

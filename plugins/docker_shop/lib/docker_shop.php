@@ -571,7 +571,7 @@ function docker_shop_open_account($order_id)
 
 	// 依赖核心 Docker 认证函数（bcrypt 哈希）
 	if (!function_exists('docker_auth_password_hash')) {
-		$memberFile = ROOT . 'MPHX/docker.member.php';
+		$memberFile = ROOT . 'src/Security/DockerMember.php';
 		if (is_file($memberFile)) {
 			include_once $memberFile;
 		}
@@ -679,7 +679,7 @@ function docker_shop_reset_password($asset_id)
 		return ['ok' => false, 'msg' => 'Docker 账号未开通'];
 	}
 	if (!function_exists('docker_auth_password_hash')) {
-		$memberFile = ROOT . 'MPHX/docker.member.php';
+		$memberFile = ROOT . 'src/Security/DockerMember.php';
 		if (is_file($memberFile)) {
 			include_once $memberFile;
 		}
@@ -731,7 +731,7 @@ function docker_shop_sync_container_status($asset)
 		return $asset;
 	}
 	$url = ($node['ptl'] === 'true' ? 'https' : 'http') . '://' . $node['btip'] . ':' . $node['btdk'];
-	$btFile = ROOT . 'MPHX/bt_docker.php';
+	$btFile = ROOT . 'src/Support/BtDocker.php';
 	if (!is_file($btFile)) {
 		return $asset;
 	}
@@ -895,7 +895,7 @@ function docker_shop_renew_apply($order_id)
 			$updates .= ", qk='active', expired_at=NULL, prune_due=NULL";
 			if (!empty($duser['container_id']) && !empty($duser['service_name'])) {
 				$node = $DB->get_row_prepare("SELECT * FROM MN_docker_node WHERE id=? LIMIT 1", [(int)$duser['ssbt']]);
-				$bt_docker_file = (defined('SYSTEM_ROOT') ? SYSTEM_ROOT : ROOT . 'MPHX/') . 'bt_docker.php';
+				$bt_docker_file = ROOT . 'src/Support/BtDocker.php';
 				if ($node && is_file($bt_docker_file)) {
 					include_once $bt_docker_file;
 					$url = ($node['ptl'] === 'true' ? 'https' : 'http') . '://' . $node['btip'] . ':' . $node['btdk'];

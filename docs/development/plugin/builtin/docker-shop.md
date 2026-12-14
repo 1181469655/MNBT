@@ -20,7 +20,7 @@ Docker 容器售卖系统。管理员配置售卖套餐（绑定 Docker 配额�
 
 - **user_info**（认证：`user_info_auth_current()`）
 - **balance**（余额支付，可选）
-- **Docker 核心模块**（`MN_docker_node` / `MN_docker_plan` / `MN_docker_user`、`MPHX/docker.member.php`、`docker/head.php`）
+- **Docker 核心模块**（`MN_docker_node` / `MN_docker_plan` / `MN_docker_user`、`src/Security/DockerMember.php`、`docker/head.php`）
 
 安装时 `plugin.json` 的 `requires_plugins` 字段会强制检查 `user_info` 与 `balance` 依赖。
 

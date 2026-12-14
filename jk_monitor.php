@@ -6,8 +6,8 @@
  *   /jk_monitor.php?t=<unix秒>&sign=<hash_hmac('sha256','jk_monitor|<t>',API密钥)>
  * 兼容旧 ?my=API密钥（已弃用：密钥会暴露在访问日志中，过渡期仍可用）
  */
-include("./MPHX/common.php");
-include_once("./MPHX/monitor.function.php");
+include("./src/Kernel/Common.php");
+include_once("./src/Support/Monitor.php");
 if(!mnbt_cron_auth_check('jk_monitor')) exit('密钥错误');
 monitor_ensure_tables($DB);
 

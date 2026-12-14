@@ -198,7 +198,7 @@ final class NodeLogController
 		if ($bt === null) {
 			return Response::fail(ErrorCode::BUSINESS_REJECTED, '节点未绑定宝塔面板');
 		}
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		return new \bt_api((string)($bt['panel'] ?? ''), (string)($bt['btkey'] ?? ''));
 	}
 }

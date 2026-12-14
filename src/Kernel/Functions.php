@@ -274,7 +274,7 @@ function logjl($czuser_hsk_v = '操作用户',$lx_hsk_v = '操作类型',$lr_hsk
 }
 
 function mnbt_log($user = '系统', $type = '系统日志', $content = '内容', $status = '记录', $db = null) {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if ($db === null && isset($DB)) $db = $DB;
 	return logjl($user, $type, $content, $status, $db);
 }
@@ -338,7 +338,7 @@ function mnbt_curl_ssl_verify($ch, $scope = 'public', $force_verify = false)
 
 function mnbt_api_compat_mode()
 {
-	global $conf;
+	$conf = &$GLOBALS['conf'];
 	// api_compat='1' 时对外主机 API 还原 1.81 老协议行为，供未升级对接模块的客户过渡使用
 	return isset($conf['api_compat']) && (string)$conf['api_compat'] === '1';
 }
@@ -353,14 +353,16 @@ function mnbt_panel_logo_max_mb()
  * 系统信息（仪表盘）字段的唯一数据源：管理端启动注入（templates/tdesign/admin/index.php）、
  * /v1 接口（src/Modules/Dashboard/Http/DashboardController.php）与 AJAX（admin/api/gg.php 的 system_info）共用同一份，
  * 免得同一组数字在各处各算一遍、改一处漏两处（SPA 的 info 会被 AJAX 整体覆盖，字段必须齐）。
- * php_security 走 MPHX/BL.php 的 mnbt_php_security_status()：PHP 补丁版本只在那张表里出现一次。
+ * php_security 走 src/Kernel/Version.php 的 mnbt_php_security_status()：PHP 补丁版本只在那张表里出现一次。
  */
 function mnbt_sys_info()
 {
-	global $DB, $WEBQB, $SQLQB;
-	// BL.php 不在 MPHX/common.php 的加载链上（安装器与各 API 分支都要自己 include），这里补一次；
-	// 先声明 global，include 里的 $WEBQB / $SQLQB 赋值才会写进全局作用域而不是函数作用域
-	if (!function_exists('mnbt_php_security_status')) include_once __DIR__ . '/BL.php';
+	$DB = &$GLOBALS['DB'];
+	$WEBQB = &$GLOBALS['WEBQB'];
+	$SQLQB = &$GLOBALS['SQLQB'];
+	// Version.php 不在 src/Kernel/Common.php 的加载链上（安装器与各 API 分支都要自己 include），这里补一次；
+	// 先绑定全局引用，include 里的 $WEBQB / $SQLQB 赋值才会写进全局作用域而不是函数作用域
+	if (!function_exists('mnbt_php_security_status')) include_once __DIR__ . '/Version.php';
 
 	$sy = [
 		'hosts'     => (int)$DB->count_prepare("SELECT count(*) FROM MN_zj WHERE 1"),
@@ -409,13 +411,13 @@ function mnbt_sys_info()
 // ---------------------------------------------------------------------------
 function mnbt_cron_signature($script, $time)
 {
-	global $conf;
+	$conf = &$GLOBALS['conf'];
 	return hash_hmac('sha256', $script . '|' . (string)$time, (string)($conf['api'] ?? ''));
 }
 
 function mnbt_cron_auth_check($script)
 {
-	global $conf;
+	$conf = &$GLOBALS['conf'];
 	$secret = (string)($conf['api'] ?? '');
 	if ($secret === '') return false;
 
@@ -732,11 +734,11 @@ function mnbt_client_ip(): string
 /** 验证码服务实例（blockPuzzle 滑动拼图 / clickWord 文字点选） */
 function mnbt_captcha_service(string $type = 'blockPuzzle')
 {
-	require_once dirname(__DIR__) . '/vendor/autoload.php';
+	require_once dirname(__DIR__, 2) . '/vendor/autoload.php';
 
-	global $conf;
+	$conf = &$GLOBALS['conf'];
 	$expire = 300;
-	$cachePath = dirname(__DIR__) . '/runtime/captcha';
+	$cachePath = dirname(__DIR__, 2) . '/runtime/captcha';
 	$config = [
 		'watermark' => [
 			'fontsize' => 12,
@@ -849,7 +851,7 @@ function mnbt_captcha_provider_verify(array $provider, string $payload)
 
 function _mnbt_throttle_file(string $scope, string $identity): string
 {
-	$dir = dirname(__DIR__) . '/runtime/temp/throttle';
+	$dir = dirname(__DIR__, 2) . '/runtime/temp/throttle';
 	if (!is_dir($dir)) @mkdir($dir, 0755, true);
 	return $dir . '/' . hash('sha256', $scope . '|' . $identity) . '.json';
 }

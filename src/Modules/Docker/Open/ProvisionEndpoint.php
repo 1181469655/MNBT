@@ -51,7 +51,7 @@ final class ProvisionEndpoint
 			OpenContext::fail(100, '错误！节点调用密钥不匹配');
 		}
 
-		require_once SYSTEM_ROOT . 'docker.member.php';
+		require_once dirname(__DIR__, 4) . '/src/Security/DockerMember.php';
 		$ctx = new OpenContext($nodeId, $node, $username, $post);
 		$accounts = new AccountActions($ctx);
 		$queries = new QueryActions($ctx);

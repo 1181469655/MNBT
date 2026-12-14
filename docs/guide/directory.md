@@ -5,7 +5,7 @@ description: MNBT 源码目录结构说明
 
 # 目录结构
 
-MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户控制面板）、`MPHX/`（核心框架）、`templates/`（前端主题）、`plugins/`（PHP 业务插件）、`api/`（外部 API 接口）等。
+MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户控制面板）、`src/`（核心框架，PSR-4 `MNBT\` 自动加载）、`templates/`（前端主题）、`plugins/`（PHP 业务插件）、`api/`（外部 API 接口）等。
 
 ```
 ├── admin/                    # 管理后台
@@ -50,22 +50,44 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │   ├── mysql.php             # SQL 管理面板
 │   └── plugin.php            # 插件页面入口（支付发起见 /v1/user/pay）
 │
-├── MPHX/                     # 核心框架
-│   ├── common.php            # 全局初始化（数据库/配置/错误日志）
-│   ├── db.class.php          # 统一 PDO DB 类（MySQL 复用 Connection::pdo / SQLite）
-│   ├── function.php          # 工具函数（json_exit/logjl/send_post）
-│   ├── Response.php          # 统一响应处理类
-│   ├── member.php            # 登录认证（Cookie Token）
-│   ├── bt_api.php            # 统一宝塔 API 操作类（100+ 方法，12 功能区）
-│   ├── monitor.function.php  # 监控函数库（自动建表/URL检测/资源百分比/SSRF防护/邮件通知）
-│   ├── security.php          # 安全过滤
-│   ├── node.function.php     # MNBT 节点函数库
-│   ├── theme.php             # 主题加载引擎（render / 切换 / 回退）
-│   ├── plugin.php            # PHP 业务插件引擎（钩子 / AJAX / 配置）
-│   ├── database_backup.function.php
-│   ├── BL.php / SQ.php       # 业务辅助
-│   ├── lib/                  # 公共函数库（pay.function.php 支付结算逻辑）
-│   └── 360safe/              # WAF 防护
+├── src/                      # 核心框架（PSR-4: MNBT\）
+│   ├── Kernel/               # 内核引导与公共函数
+│   │   ├── bootstrap.php     # 自动加载注册（MNBT\ PSR-4 + 两棵 vendor 树）
+│   │   ├── Common.php        # 全局初始化（数据库/配置/错误日志/入口引导）
+│   │   ├── Functions.php     # 工具函数（json_exit/logjl/send_post 等）
+│   │   └── Version.php       # 版本号 $WEBQB / $SQLQB 与 PHP 安全版本判定
+│   ├── Database/             # 数据库层
+│   │   ├── Connection.php    # PDO 连接复用
+│   │   ├── Database.php      # 统一 PDO DB 类（MySQL 复用 Connection::pdo / SQLite）
+│   │   ├── Db.php            # 全局 $DB 访问器（MNBT\Database\Db）
+│   │   └── Migrations.php    # 迁移引擎（MN_dbver 游标驱动）
+│   ├── Security/             # 安全与认证
+│   │   ├── Secret.php        # 敏感字段加解密（AES-256-GCM）
+│   │   ├── Member.php        # 登录认证（Cookie Token）
+│   │   ├── DockerMember.php  # Docker 独立用户认证
+│   │   ├── CurrentUser.php   # 当前登录用户访问器
+│   │   ├── Webscan.php       # WAF 防护
+│   │   └── WebscanCache.php  # WAF 规则缓存
+│   ├── Support/              # 通用支撑库
+│   │   ├── BtApi.php         # 宝塔 API 操作类（100+ 方法，12 功能区）
+│   │   ├── BtDocker.php      # 宝塔 Docker API 封装
+│   │   ├── BtProxy.php       # 宝塔反向代理 API 封装
+│   │   ├── BtPhp.php         # 节点 PHP 版本管理
+│   │   ├── Monitor.php       # 监控函数库（自动建表/URL 检测/资源百分比/SSRF 防护/邮件通知）
+│   │   ├── Node.php          # MNBT 节点函数库
+│   │   ├── Crontab.php       # 定时任务函数库
+│   │   ├── DatabaseBackup.php # 数据库备份函数库
+│   │   ├── Updater.php       # 系统在线更新引擎
+│   │   ├── Theme.php         # 主题加载引擎（render / 切换 / 回退）
+│   │   ├── Plugin.php        # PHP 业务插件引擎（钩子 / AJAX / 配置）
+│   │   ├── Payment.php       # 支付公共函数（订单结算）
+│   │   ├── Response.php      # 统一响应处理类
+│   │   ├── Captcha.php / Config.php / Mailer.php / SiteConfig.php
+│   │   └── Shell/            # 节点侧 Shell / Nginx / PHP-FPM 模板
+│   ├── Http/                 # 统一 HTTP 层（Router / Response / ErrorCode / Idempotency / OpenAuth / ScopeGateway）
+│   ├── Modules/              # /v1 业务模块（按域划分，各含 routes.php 与 Http 控制器）
+│   ├── Installer/            # 安装向导后端步骤
+│   └── Legacy/               # A1/A2/A9 兼容适配层（仅存量冻结契约）
 │
 ├── templates/                # 前端主题（用户端 + 管理端视图）
 │   ├── README.md             # 主题系统说明

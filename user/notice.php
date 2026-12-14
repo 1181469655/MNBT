@@ -1,9 +1,9 @@
 <?php
-include("../MPHX/common.php");
+include("../src/Kernel/Common.php");
 @header('Content-Type: text/html; charset=UTF-8');
 $title = 'MNBT通知日志';
 mnbt_user_require_login();
-include_once("../MPHX/monitor.function.php");
+include_once("../src/Support/Monitor.php");
 monitor_ensure_tables($DB);
 
 $type = trim($_GET['type'] ?? '');

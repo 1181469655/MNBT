@@ -1,6 +1,6 @@
 <?php
-// 版本徽章/文案的唯一来源：MPHX/BL.php 的 $WEBQB，发版只改那里
-include_once __DIR__ . '/../MPHX/BL.php';
+// 版本徽章/文案的唯一来源：src/Kernel/Version.php 的 $WEBQB，发版只改那里
+include_once __DIR__ . '/../src/Kernel/Version.php';
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">

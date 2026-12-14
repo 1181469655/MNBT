@@ -79,7 +79,7 @@ V1.83+ 在不变的传输包络（POST 表单 + `{success,code,msg}` 响应）�
 
 - 取值：`0` = 新版协议（1.83+ 严格，默认）；`1` = 兼容 1.81 对接模块
 - 后台切换：系统设置 → API 设置 → 「对外 API 协议模式」
-- 代码判断：`api/api.php` 内统一走 `mnbt_api_compat_mode()`（`MPHX/function.php`）读取该配置
+- 代码判断：`api/api.php` 内统一走 `mnbt_api_compat_mode()`（`src/Kernel/Functions.php`）读取该配置
 
 两种模式的行为差异（仅 `api/api.php`）：
 

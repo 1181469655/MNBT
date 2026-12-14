@@ -48,7 +48,7 @@ if (!function_exists('mnbt_app_build_context')) {
 			$l_ler_a = 'C:\\Windows\\System32\\drivers\\etc\\hosts';
 		}
 
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once ROOT . 'src/Support/BtApi.php';
 		$api = new bt_api($btipe, $btkeye);
 
 		$GLOBALS['yhc'] = $yhc;

@@ -57,7 +57,7 @@ final class NodeContext
 		if ($node === null) {
 			self::message('宝塔服务器配置错误，请联系管理员', ErrorCode::SERVER_ERROR);
 		}
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 3) . '/src/Support/BtApi.php';
 		$protocol = (string)($node['ptl'] ?? '') === 'true' ? 'https' : 'http';
 		return new \bt_api(
 			$protocol . '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? ''),

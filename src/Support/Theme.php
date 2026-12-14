@@ -41,7 +41,7 @@ function mnbt_theme_normalize_scope($scope)
  */
 function mnbt_theme_name($scope = 'user')
 {
-	global $conf;
+	$conf = &$GLOBALS['conf'];
 	$scope = mnbt_theme_normalize_scope($scope);
 	$confKeyMap = ['user' => 'usertheme', 'admin' => 'admintheme', 'docker' => 'docker_theme'];
 	$fileKeyMap = ['user' => 'active_user_theme', 'admin' => 'active_admin_theme', 'docker' => 'active_docker_theme'];
@@ -440,7 +440,7 @@ function mnbt_docker_include($view, array $vars = [])
 
 function mnbt_user_require_login()
 {
-	global $islogins;
+	$islogins = &$GLOBALS['islogins'];
 	if (!isset($islogins) || (int)$islogins !== 1) {
 		exit("<script language='javascript'>window.location.href='./login.php';</script>");
 	}
@@ -448,7 +448,7 @@ function mnbt_user_require_login()
 
 function mnbt_user_guest_only()
 {
-	global $islogins;
+	$islogins = &$GLOBALS['islogins'];
 	if (isset($islogins) && (int)$islogins === 1) {
 		exit("<script language='javascript'>window.location.href='./index.php';</script>");
 	}
@@ -456,7 +456,7 @@ function mnbt_user_guest_only()
 
 function mnbt_admin_require_login()
 {
-	global $islogin;
+	$islogin = &$GLOBALS['islogin'];
 	if (!isset($islogin) || (int)$islogin !== 1) {
 		exit("<script language='javascript'>window.location.href='./login.php';</script>");
 	}
@@ -464,7 +464,7 @@ function mnbt_admin_require_login()
 
 function mnbt_admin_guest_only()
 {
-	global $islogin;
+	$islogin = &$GLOBALS['islogin'];
 	if (isset($islogin) && (int)$islogin === 1) {
 		exit("<script language='javascript'>window.location.href='./index.php';</script>");
 	}
@@ -532,7 +532,9 @@ function mnbt_theme_list($scope = null)
  */
 function mnbt_theme_set_active($scope, $name)
 {
-	global $DB, $conf, $siteid;
+	$DB = &$GLOBALS['DB'];
+	$conf = &$GLOBALS['conf'];
+	$siteid = &$GLOBALS['siteid'];
 	$scope = mnbt_theme_normalize_scope($scope);
 	$name = mnbt_theme_sanitize($name);
 	if ($name === '' || !is_dir(MNBT_THEME_ROOT . $name . '/' . $scope)) {

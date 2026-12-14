@@ -22,7 +22,7 @@ final class PanelInitController
 		$host = (array)(NodeContext::host() ?? []);
 		$site = (string)($host['sqldz'] ?? '');
 		$siteId = (string)($host['btid'] ?? '');
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		$api = NodeContext::api();
 		$apiSet = $this->apiSet();
 		$msg = ['section' => $section];

@@ -7,6 +7,6 @@
  * src/Modules/Docker/Open/ProvisionEndpoint.php，本文件只做引导与转发。
  */
 @header('Content-Type: application/json; charset=UTF-8');
-require_once("../MPHX/common.php");
+require_once("../src/Kernel/Common.php");
 
 \MNBT\Modules\Docker\Open\ProvisionEndpoint::handle($_GET, $_POST);

@@ -5,7 +5,7 @@
  * 幂等：已迁移（enc1: 前缀 / bcrypt 哈希）的数据自动跳过，可重复执行
  * 全部成功后自动删除自身；有失败则保留本文件，修正后可重跑
  */
-include("../MPHX/common.php");
+include("../src/Kernel/Common.php");
 @header('Content-Type: text/html; charset=UTF-8');
 @set_time_limit(0);
 

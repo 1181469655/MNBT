@@ -437,7 +437,7 @@ function hosting_node_list_all()
 }
 
 /* ============================================================
- *  节点 PHP 版本管理已移至系统底层 MPHX/bt_php.function.php
+ *  节点 PHP 版本管理已移至系统底层 src/Support/BtPhp.php
  *  请使用 mnbt_node_get_php() / mnbt_node_set_php() 等函数
  * ============================================================ */
 
@@ -653,7 +653,7 @@ function hosting_open_host($order_id)
 	}
 
 	// 加载宝塔 API 类
-	$bt_api_file = ROOT . 'MPHX/bt_api.php';
+	$bt_api_file = ROOT . 'src/Support/BtApi.php';
 	if (!is_file($bt_api_file)) {
 		hosting_order_set_status($order_id, 'failed', 'bt_api 类文件缺失');
 		return ['ok' => false, 'msg' => 'bt_api 类文件缺失'];
@@ -892,7 +892,7 @@ function hosting_renew_apply($order_id)
 	// 同步宝塔到期时间；到期暂停（qk=='false'）且新到期日在未来时自动解停
 	$node = hosting_node_get((string)$host['ssbt']);
 	if ($node) {
-		$bt_api_file = ROOT . 'MPHX/bt_api.php';
+		$bt_api_file = ROOT . 'src/Support/BtApi.php';
 		if (is_file($bt_api_file)) {
 			require_once $bt_api_file;
 			$btipe = ($node['ptl'] == 'true' ? 'https' : 'http') . '://' . $node['btip'] . ':' . $node['btdk'];

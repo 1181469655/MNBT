@@ -8,7 +8,7 @@
  * 兼容旧 ?my=API密钥（已弃用：密钥会暴露在访问日志中，过渡期仍可用）
  * 2022©梦奈
  */
-include("./MPHX/common.php");
+include("./src/Kernel/Common.php");
 if(\MNBT\Support\SiteConfig::get('xf.qk', 0))
 {
     exit('由于更新后必须进行一次系统修复，暂时无法使用这功能！');
@@ -20,7 +20,7 @@ if(!mnbt_cron_auth_check('jk'))
 
 ?>
 <?php
-require_once ROOT . 'MPHX/bt_api.php';
+require_once ROOT . 'src/Support/BtApi.php';
 
 // ========== 辅助函数 ==========
 function jk_get_bt_config($ssbt, &$bt_cache) {

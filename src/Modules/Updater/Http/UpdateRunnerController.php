@@ -24,13 +24,13 @@ final class UpdateRunnerController
 		@set_time_limit(600);
 		@ignore_user_abort(true);
 		$this->loadEngine();
-		require_once dirname(__DIR__, 4) . '/MPHX/migrations.php';
+		require_once dirname(__DIR__, 4) . '/src/Database/Migrations.php';
 		$dbconfig = (array)($GLOBALS['dbconfig'] ?? []);
 
 		mnbt_updater_guard_start();
 		mnbt_updater_progress_reset();
 		// 释放 PHP session 排它锁：否则本 worker 一路跑到更新结束，前端进度轮询
-		// 会卡在 common.php 的 session_start() 上完全拿不到进度
+		// 会卡在 src/Kernel/Common.php 的 session_start() 上完全拿不到进度
 		if (session_status() === PHP_SESSION_ACTIVE) {
 			@session_write_close();
 		}
@@ -295,7 +295,7 @@ final class UpdateRunnerController
 
 	private function loadEngine(): void
 	{
-		require_once dirname(__DIR__, 4) . '/MPHX/BL.php';
-		require_once dirname(__DIR__, 4) . '/MPHX/github_updater.php';
+		require_once dirname(__DIR__, 4) . '/src/Kernel/Version.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/Updater.php';
 	}
 }

@@ -1,6 +1,6 @@
 ---
 title: 核心工具函数
-description: MPHX/function.php 与 MPHX/Response.php 的响应函数、业务函数速查
+description: src/Kernel/Functions.php 与 src/Support/Response.php 的响应函数、业务函数速查
 ---
 
 ::: warning 存量文档（旧协议 · A 类冻结兼容）
@@ -11,7 +11,7 @@ description: MPHX/function.php 与 MPHX/Response.php 的响应函数、业务函
 
 ## 6.1 响应函数
 
-> 全部定义在 `MPHX/function.php` 和 `MPHX/Response.php`
+> 全部定义在 `src/Kernel/Functions.php` 和 `src/Support/Response.php`
 
 | 函数 | 用途 |
 |------|------|

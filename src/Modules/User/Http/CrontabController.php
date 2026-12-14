@@ -282,7 +282,7 @@ final class CrontabController
 		if ($done) {
 			return;
 		}
-		require_once SYSTEM_ROOT . 'crontab.function.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/Crontab.php';
 		crontab_ensure_tables(Db::instance());
 		$done = true;
 	}

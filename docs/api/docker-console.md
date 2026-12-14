@@ -15,7 +15,7 @@ description: 宝塔 Docker API 封装（bt_docker）、Docker 认证机制与数
 
 ### 1.1 类说明
 
-**文件**：`MPHX/bt_docker.php`  
+**文件**：`src/Support/BtDocker.php`  
 **类名**：`bt_docker`
 
 独立于 `bt_api`（网站管理 API），专用于宝塔 Docker 模块。自持 HTTP transport 与签名逻辑，不与 `bt_api` 共享状态。
@@ -105,7 +105,7 @@ request_token = md5(request_time . md5(BT_KEY))
 
 ### 2.1 Docker 用户认证
 
-**文件**：`MPHX/docker.member.php`
+**文件**：`src/Security/DockerMember.php`
 
 | 函数 | 用途 |
 |------|------|

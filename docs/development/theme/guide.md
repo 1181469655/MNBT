@@ -97,7 +97,7 @@ templates/my_theme/user/login.php
 ```php
 <?php
 // user/index.php
-include("../MPHX/common.php");
+include("../src/Kernel/Common.php");
 $title = 'MN宝塔主机首页目录';
 mnbt_user_require_login();
 // 此处可准备 $data 等变量(会进入 $GLOBALS,视图可直接使用)
@@ -109,7 +109,7 @@ mnbt_render('index');
 ```php
 <?php
 // admin/index.php
-include("../MPHX/common.php");
+include("../src/Kernel/Common.php");
 $title = 'MN宝塔主机管理后台';
 mnbt_admin_require_login();
 // 此处可准备 $data 等变量(会进入 $GLOBALS,视图可直接使用)

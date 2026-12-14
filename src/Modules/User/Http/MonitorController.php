@@ -20,7 +20,7 @@ final class MonitorController
 	/** POST /v1/user/monitor/tasks 新增或修改监控任务 */
 	public function save(array $params, array $ctx): Response
 	{
-		require_once SYSTEM_ROOT . 'monitor.function.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/Monitor.php';
 		monitor_ensure_tables(Db::instance());
 		$request = $ctx['request'] ?? Request::current();
 		$user = (string)(NodeContext::host()['user'] ?? '');

@@ -14,7 +14,7 @@ use MNBT\Database\Connection;
  */
 final class SchemaStep
 {
-	/** 与 MPHX/migrations.php 同一套容忍错误码：表/列/索引已存在、删除不存在的对象 */
+	/** 与 src/Database/Migrations.php 同一套容忍错误码：表/列/索引已存在、删除不存在的对象 */
 	private const TOLERANT_ERRNO = [1050, 1060, 1061, 1826, 1091];
 
 	/** 标准表清单（含 V1.83 Docker 集成四表、V1.85 迁移游标表 MN_dbver、V1.90 幂等键表） */
@@ -238,7 +238,7 @@ final class SchemaStep
 	 */
 	public static function seedCursor(InstallerState $state): void
 	{
-		if (!function_exists('mnbt_migrations_seed')) return; // migrations.php 由入口加载
+		if (!function_exists('mnbt_migrations_seed')) return; // src/Database/Migrations.php 由入口加载
 		$err = '';
 		mnbt_migrations_seed($state->dbconfig(), $state->targetVersion(), $err);
 	}

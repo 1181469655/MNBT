@@ -59,8 +59,8 @@ final class BtNodeController
 			return Response::fail(ErrorCode::SERVER_ERROR, '添加失败');
 		}
 		// 添加成功后自动检测并设置默认 PHP 版本（非阻塞）
-		if (is_file(SYSTEM_ROOT . 'bt_php.function.php')) {
-			require_once SYSTEM_ROOT . 'bt_php.function.php';
+		if (is_file(dirname(__DIR__, 4) . '/src/Support/BtPhp.php')) {
+			require_once dirname(__DIR__, 4) . '/src/Support/BtPhp.php';
 			mnbt_node_auto_detect_php($bh);
 		}
 		return Response::ok(null, '添加成功');
@@ -178,7 +178,7 @@ final class BtNodeController
 			);
 		}
 
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		$protocol = ($cert['ptl'] ?? '') === 'true' ? 'https' : 'http';
 		$api = new \bt_api($protocol . '://' . ($cert['btip'] ?? '') . ':' . ($cert['btdk'] ?? ''), (string)$cert['btmy']);
 		// 宝塔在 API 未开启、调用 IP 未加白名单时返回 status=false，统一引导用户检查白名单

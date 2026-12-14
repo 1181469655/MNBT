@@ -9,7 +9,7 @@ if (!defined('IN_CRONLITE')) {
 	exit('Access Denied');
 }
 
-require_once dirname(__DIR__, 3) . '/MPHX/node.function.php';
+require_once dirname(__DIR__, 3) . '/src/Support/Node.php';
 
 $mnbtNodeController = new \MNBT\Modules\Node\Http\NodeController();
 $mnbtNodeScanController = new \MNBT\Modules\Node\Http\NodeScanController();

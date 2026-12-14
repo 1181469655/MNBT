@@ -65,7 +65,7 @@ final class DatabaseController
 	/** GET /v1/user/site/database/backups/download 生成备份文件下载链接（返回 JSON URL，不直接输出文件流） */
 	public function download(array $params, array $ctx): Response
 	{
-		require_once SYSTEM_ROOT . 'database_backup.function.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/DatabaseBackup.php';
 		$request = $ctx['request'] ?? Request::current();
 		$filename = trim((string)$request->input('filename', ''));
 		if ($filename === '') {

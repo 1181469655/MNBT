@@ -14,7 +14,7 @@ class bt_api
     public function __construct($bt_panel = null, $bt_key = null)
     {
         $this->BT_PANEL = $bt_panel;
-        // 库内密钥可能为 enc1: 密文(secret.php),明文历史数据原样透传
+        // 库内密钥可能为 enc1: 密文(src/Security/Secret.php),明文历史数据原样透传
         $this->BT_KEY = function_exists('mnbt_secret_decrypt') ? mnbt_secret_decrypt($bt_key) : $bt_key;
     }
 
@@ -731,7 +731,7 @@ class bt_api
 
     public function cxname($jwz)
     {
-        global $yhc;
+        $yhc = &$GLOBALS['yhc'];
         if (strpos($jwz[2], '/')) return ["status" => false, "msg" => '被重命名的文件不存在！'];
         if (strpos($jwz[3], '/')) return ["status" => false, "msg" => '新文件名不规范！'];
         $getfkz = $this->yxmlrhq($yhc['btid'], $jwz[0]);

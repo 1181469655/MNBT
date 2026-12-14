@@ -1,5 +1,5 @@
 <?php
-include("../MPHX/common.php");
+include("../src/Kernel/Common.php");
 mnbt_user_require_login();
 $p = isset($_GET['p']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['p']) : '';
 $page = isset($_GET['page']) ? preg_replace('/[^a-zA-Z0-9_-]/', '', $_GET['page']) : 'index';

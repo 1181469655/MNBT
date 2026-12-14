@@ -55,7 +55,7 @@ final class EnvironmentCheck
 	}
 
 	/**
-	 * PHP 安全版本状态（php2shell 门）。文案与判定表的唯一来源是 MPHX/BL.php 的
+	 * PHP 安全版本状态（php2shell 门）。文案与判定表的唯一来源是 src/Kernel/Version.php 的
 	 * mnbt_php_security_status()（由入口加载）；BL 未加载时返回 unknown。
 	 * 只做"告知"不做"拒绝"：装不装由用户勾选风险确认后决定。
 	 */

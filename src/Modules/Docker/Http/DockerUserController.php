@@ -55,7 +55,7 @@ final class DockerUserController
 		if (Db::row('SELECT id FROM MN_docker_user WHERE username=? limit 1', [$username])) {
 			return Response::fail(ErrorCode::CONFLICT, '账号已存在');
 		}
-		require_once SYSTEM_ROOT . 'docker.member.php';
+		require_once dirname(__DIR__, 4) . '/src/Security/DockerMember.php';
 		$now = (string)($GLOBALS['date'] ?? date('Y-m-d H:i:s'));
 		$ok = Db::execute(
 			'INSERT INTO MN_docker_user (username,password_hash,email,ssbt,data,datae,qk,plan_id,container_status,created_at)'
@@ -129,7 +129,7 @@ final class DockerUserController
 		if ($id <= 0 || $password === '') {
 			return Response::fail(ErrorCode::VALIDATION_FAILED, '参数错误');
 		}
-		require_once SYSTEM_ROOT . 'docker.member.php';
+		require_once dirname(__DIR__, 4) . '/src/Security/DockerMember.php';
 		if (!Db::execute('UPDATE MN_docker_user SET password_hash=? WHERE id=?', [docker_auth_password_hash($password), $id])) {
 			return Response::fail(ErrorCode::SERVER_ERROR, '重置失败');
 		}

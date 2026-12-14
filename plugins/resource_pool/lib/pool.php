@@ -763,7 +763,7 @@ function rp_remaining($pool, $usage = null)
 /* ============================================================
  *  从资源池开通主机
  * ============================================================
- *  复用核心 addzj 的宝塔调用流程（MPHX/bt_api.php），
+ *  复用核心 addzj 的宝塔调用流程（src/Support/BtApi.php），
  *  额外做：可用节点白名单校验 + 配额校验，并把主机账号写入本池 host_users。
  */
 
@@ -844,7 +844,7 @@ function rp_open_host($pool_id, $args)
 	}
 
 	// 宝塔 API
-	$bt_api_file = ROOT . 'MPHX/bt_api.php';
+	$bt_api_file = ROOT . 'src/Support/BtApi.php';
 	if (!is_file($bt_api_file)) {
 		return ['ok' => false, 'msg' => 'bt_api 类文件缺失'];
 	}

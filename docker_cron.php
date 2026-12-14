@@ -11,8 +11,8 @@
  *   2) expired 满 7 天 → 删除节点容器，qk=pruned, prune_due=当天
  *   3) pruned 满 7 天 → 物理删除用户行
  */
-include("./MPHX/common.php");
-include_once SYSTEM_ROOT . 'bt_docker.php';
+include("./src/Kernel/Common.php");
+include_once ROOT . 'src/Support/BtDocker.php';
 if (!mnbt_cron_auth_check('docker_cron')) exit('密钥错误');
 @header('Content-Type: text/plain; charset=UTF-8');
 

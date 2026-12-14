@@ -95,12 +95,12 @@ MN_config.usertheme / admintheme
     │
     ▼
 user/index.php(控制器)
-  · include MPHX/common.php
+  · include src/Kernel/Common.php
   · 登录校验 / 取数据
   · mnbt_render('index')
     │
     ▼
-MPHX/theme.php
+src/Support/Theme.php
   · 解析当前主题 + fallback
     │
     ▼
@@ -113,7 +113,7 @@ templates/{theme}/user/index.php(视图)
 
 ---
 
-## 核心 API(`MPHX/theme.php`)
+## 核心 API(`src/Support/Theme.php`)
 
 | 函数 | 用途 |
 |------|------|
@@ -145,8 +145,8 @@ templates/{theme}/user/index.php(视图)
 
 | 路径 | 说明 |
 |------|------|
-| `MPHX/theme.php` | 主题引擎 |
-| `MPHX/common.php` | 自动加载 theme.php |
+| `src/Support/Theme.php` | 主题引擎 |
+| `src/Kernel/Common.php` | 自动加载 theme.php |
 | `user/*.php` / `admin/*.php` | 控制器入口 |
 | `admin/api/setting.php` | `settheme` 保存接口 |
 | `assets/` | 公共前端静态资源(Bootstrap 等) |

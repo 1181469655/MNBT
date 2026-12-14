@@ -1,8 +1,8 @@
 <?php
 @header('Content-Type: application/json; charset=UTF-8');
-include("../MPHX/common.php");
-include("../MPHX/BL.php");
-require_once __DIR__ . '/../MPHX/bt_api.php';
+include("../src/Kernel/Common.php");
+include("../src/Kernel/Version.php");
+require_once __DIR__ . '/../src/Support/BtApi.php';
 
 function api_json_exit($code, $msg, $extra = []) {
     $result = array_merge([

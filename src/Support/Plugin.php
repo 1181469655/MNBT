@@ -26,7 +26,7 @@ $GLOBALS['mnbt_plugin_payments'] = [];
 
 function mnbt_plugin_ensure_tables()
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	static $done = false;
 	if ($done || !isset($DB) || !is_object($DB)) {
 		return;
@@ -172,7 +172,7 @@ function mnbt_plugin_scan_disk()
 
 function mnbt_plugin_db_row($slug)
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (!mnbt_plugin_slug_valid($slug)) {
 		return null;
 	}
@@ -188,7 +188,7 @@ function mnbt_plugin_enabled($slug)
 
 function mnbt_plugin_list()
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	mnbt_plugin_ensure_tables();
 	$disk = mnbt_plugin_scan_disk();
 	$dbRows = $DB->get_all_prepare("SELECT * FROM MN_plugin WHERE 1") ?: [];
@@ -220,7 +220,7 @@ function mnbt_plugin_list()
 
 function mnbt_plugin_run_sql_file($file)
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (!is_file($file)) {
 		return true;
 	}
@@ -250,7 +250,8 @@ function mnbt_plugin_run_sql_file($file)
 
 function mnbt_plugin_install($slug)
 {
-	global $DB, $date;
+	$DB = &$GLOBALS['DB'];
+	$date = &$GLOBALS['date'];
 	if (!mnbt_plugin_slug_valid($slug)) {
 		return '插件标识无效';
 	}
@@ -289,7 +290,8 @@ function mnbt_plugin_install($slug)
 
 function mnbt_plugin_set_enabled($slug, $enabled)
 {
-	global $DB, $date;
+	$DB = &$GLOBALS['DB'];
+	$date = &$GLOBALS['date'];
 	if (!mnbt_plugin_slug_valid($slug)) {
 		return '插件标识无效';
 	}
@@ -324,7 +326,7 @@ function mnbt_plugin_set_enabled($slug, $enabled)
 
 function mnbt_plugin_uninstall($slug)
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (!mnbt_plugin_slug_valid($slug)) {
 		return '插件标识无效';
 	}
@@ -585,7 +587,7 @@ function mnbt_register_partial_override($scope, $view, $callback, $priority = 10
 
 function mnbt_plugin_option_get($slug, $key, $default = null)
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (!mnbt_plugin_slug_valid($slug) || $key === '') {
 		return $default;
 	}
@@ -606,7 +608,7 @@ function mnbt_plugin_option_get($slug, $key, $default = null)
 
 function mnbt_plugin_option_set($slug, $key, $value)
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (!mnbt_plugin_slug_valid($slug) || $key === '') {
 		return false;
 	}
@@ -625,7 +627,7 @@ function mnbt_plugin_option_set($slug, $key, $value)
 
 function mnbt_plugin_option_all($slug)
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (!mnbt_plugin_slug_valid($slug)) {
 		return [];
 	}
@@ -640,7 +642,7 @@ function mnbt_plugin_option_all($slug)
 
 function mnbt_plugin_require_admin()
 {
-	global $islogin;
+	$islogin = &$GLOBALS['islogin'];
 	if (!isset($islogin) || (int)$islogin !== 1) {
 		if (function_exists('json_exit')) {
 			json_exit('请登陆');
@@ -651,7 +653,7 @@ function mnbt_plugin_require_admin()
 
 function mnbt_plugin_require_user()
 {
-	global $islogins;
+	$islogins = &$GLOBALS['islogins'];
 	if (!isset($islogins) || (int)$islogins !== 1) {
 		if (function_exists('json_exit')) {
 			json_exit('请登陆');
@@ -666,14 +668,14 @@ function mnbt_plugin_auth_check($auth)
 		return true;
 	}
 	if ($auth === 'admin') {
-		global $islogin;
+		$islogin = &$GLOBALS['islogin'];
 		if (!isset($islogin) || (int)$islogin !== 1) {
 			return false;
 		}
 		return true;
 	}
 	if ($auth === 'user') {
-		global $islogins;
+		$islogins = &$GLOBALS['islogins'];
 		if (!isset($islogins) || (int)$islogins !== 1) {
 			return false;
 		}
@@ -1098,7 +1100,7 @@ function mnbt_plugin_register($id, $meta = [])
 
 function mnbt_plugins_boot()
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (!empty($GLOBALS['mnbt_plugin_booted'])) {
 		return;
 	}
@@ -1134,7 +1136,8 @@ function mnbt_plugins_boot()
 		$GLOBALS['mnbt_plugin_current'] = null;
 	}
 	mnbt_do_action('boot');
-	global $islogin, $islogins;
+	$islogin = &$GLOBALS['islogin'];
+	$islogins = &$GLOBALS['islogins'];
 	if (isset($islogin) && (int)$islogin === 1) {
 		mnbt_do_action('init.admin');
 	}
@@ -1452,7 +1455,8 @@ function mnbt_pay_parse_type($type)
  */
 function mnbt_get_enabled_payment_methods()
 {
-	global $DB, $siteid;
+	$DB = &$GLOBALS['DB'];
+	$siteid = &$GLOBALS['siteid'];
 	if (!isset($DB)) {
 		return [];
 	}
@@ -1481,7 +1485,8 @@ function mnbt_get_enabled_payment_methods()
  */
 function mnbt_save_payment_methods($methods)
 {
-	global $DB, $siteid;
+	$DB = &$GLOBALS['DB'];
+	$siteid = &$GLOBALS['siteid'];
 	if (!isset($DB)) {
 		return false;
 	}

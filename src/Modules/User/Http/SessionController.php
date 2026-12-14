@@ -11,7 +11,7 @@ use MNBT\Modules\User\NodeContext;
 /**
  * 用户端登录 / 注销（R7：原 user/api/login.php）
  *
- * 响应统一为 MNBT\Http\Response 包络；会话 Cookie 与 MPHX/member.php
+ * 响应统一为 MNBT\Http\Response 包络；会话 Cookie 与 src/Security/Member.php
  * 的校验口径完全一致。
  */
 final class SessionController
@@ -60,7 +60,7 @@ final class SessionController
 		}
 
 		mnbt_throttle_clear('login_user', $ip);
-		// session 用库里的值算，与 MPHX/member.php 的校验口径完全一致
+		// session 用库里的值算，与 src/Security/Member.php 的校验口径完全一致
 		$session = md5($host['user'] . $stored . (string)($GLOBALS['password_hash'] ?? ''));
 		$token = authcode($user . "\t" . $session, 'ENCODE', SYS_KEY);
 		mnbt_rotate_login_session();

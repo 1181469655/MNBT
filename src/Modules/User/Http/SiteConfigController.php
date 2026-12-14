@@ -22,7 +22,7 @@ final class SiteConfigController
 		$node = (array)(NodeContext::node() ?? []);
 		$conf = (array)($GLOBALS['conf'] ?? []);
 
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		$protocol = (string)($node['ptl'] ?? '') === 'true' ? 'https' : 'http';
 		$api = new \bt_api_set(
 			$protocol . '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? ''),

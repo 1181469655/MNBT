@@ -42,7 +42,7 @@ gn=p_dns_record_list&type=A
 
 ## 5.3 插件注册函数
 
-> 全部定义在 `MPHX/plugin.php`，详见 `plugins/PLUGIN_DEV.md`
+> 全部定义在 `src/Support/Plugin.php`，详见 `plugins/PLUGIN_DEV.md`
 
 ### 基础注册
 

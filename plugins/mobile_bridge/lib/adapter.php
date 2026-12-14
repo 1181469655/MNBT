@@ -184,7 +184,7 @@ if (!function_exists('mnbt_app_core_include')) {
 		extract($GLOBALS, EXTR_SKIP);
 		$file = ROOT . 'user/api/' . $coreFile;
 		if (!is_file($file)) return false;
-		// 核心分支内部全是相对 include（../MPHX/bt_api.php、../MPHX/monitor.function.php），
+		// 核心分支内部全是相对 include（../src/Support/BtApi.php、../src/Support/Monitor.php），
 		// 面板走 user/ajax.php 时 CWD 就是 ROOT/user；本插件由 index.php 的通用路由承载，
 		// CWD 是 ROOT，不切目录这些相对路径会指到 ROOT 之外（include 失败 -> 致命错误 -> 5000）。
 		$cwd = getcwd();

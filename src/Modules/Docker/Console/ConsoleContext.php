@@ -76,7 +76,7 @@ final class ConsoleContext
 		if ($node === null) {
 			return [null, null];
 		}
-		require_once dirname(__DIR__, 4) . '/MPHX/bt_docker.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtDocker.php';
 		return [new \bt_docker($this->nodeUrl($node), $node['btmy']), $node];
 	}
 
@@ -87,7 +87,7 @@ final class ConsoleContext
 		if ($node === null) {
 			return null;
 		}
-		require_once dirname(__DIR__, 4) . '/MPHX/bt_proxy.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtProxy.php';
 		return new \bt_proxy($this->nodeUrl($node), $node['btmy']);
 	}
 
@@ -161,7 +161,7 @@ final class ConsoleContext
 		return null;
 	}
 
-	/** 当前时间（沿用 MPHX/common.php 的 $date，避免同一请求内时间漂移） */
+	/** 当前时间（沿用 src/Kernel/Common.php 的 $date，避免同一请求内时间漂移） */
 	public function now(): string
 	{
 		$now = $GLOBALS['date'] ?? null;
@@ -177,7 +177,7 @@ final class ConsoleContext
 	public function loadMember(): void
 	{
 		if (!function_exists('docker_auth_current')) {
-			require_once dirname(__DIR__, 4) . '/MPHX/docker.member.php';
+			require_once dirname(__DIR__, 4) . '/src/Security/DockerMember.php';
 		}
 	}
 }

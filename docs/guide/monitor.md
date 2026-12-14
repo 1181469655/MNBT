@@ -39,4 +39,4 @@ description: URL 监控、资源监控、检测日志与通知日志说明
 - `user/monitor_log.php` —— 监控检测日志页
 - `user/notice.php` —— 通知日志页（到期/流量/监控告警）
 - `jk_monitor.php` —— 监控计划任务执行脚本（URL 检测/资源阈值/到期提醒）
-- `MPHX/monitor.function.php` —— 监控函数库（自动建表/URL 检测/资源百分比/SSRF 防护/邮件通知）
+- `src/Support/Monitor.php` —— 监控函数库（自动建表/URL 检测/资源百分比/SSRF 防护/邮件通知）

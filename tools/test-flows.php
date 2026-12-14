@@ -242,16 +242,16 @@ function case_provision(string $base): void
 // ---- 用例 3：密钥迁移 ----
 function case_secret(string $root): void
 {
-	if (!defined('SYSTEM_ROOT')) {
-		define('SYSTEM_ROOT', $root . '/');
+	if (!defined('IN_CRONLITE')) {
+		define('IN_CRONLITE', true);
 	}
 	if (!function_exists('openssl_encrypt')) {
 		flow_skip('secret', '缺少 openssl 扩展（密文链路无法离线校验）');
 		return;
 	}
-	require_once $root . '/MPHX/secret.php';
+	require_once $root . '/src/Security/Secret.php';
 	if (!function_exists('mnbt_secret_encrypt')) {
-		flow_skip('secret', 'MPHX/secret.php 未提供加解密函数');
+		flow_skip('secret', 'src/Security/Secret.php 未提供加解密函数');
 		return;
 	}
 	// 固定测试密钥，避免写入 config.php

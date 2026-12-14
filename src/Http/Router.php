@@ -292,7 +292,7 @@ final class Router
 	/**
 	 * 核心路由 CSRF 校验：失败输出统一 JSON 包络（FORBIDDEN=1100 / HTTP 403）。
 	 *
-	 * 不做退出式调用 mnbt_csrf_validate_request()，避免 MPHX 的 mnbt_csrf_fail()
+	 * 不做退出式调用 mnbt_csrf_validate_request()，避免 src/Kernel/Functions.php 的 mnbt_csrf_fail()
 	 * 输出旧形状并 exit；插件通道仍由 mnbt_plugin_dispatch_route 走原函数，行为不变。
 	 */
 	private static function validateCsrf(bool $exempt): void

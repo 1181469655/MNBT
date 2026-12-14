@@ -228,7 +228,7 @@ if (!function_exists('mnbt_app_action_host_overview')) {
 	/**
 	 * 先跑核心 sxsyxx 刷新用量（输出静默吞掉），再从刷新后的 MN_zj 组包。
 	 *
-	 * 核心 sxsyxx 分支以 json_exit() 收尾，而 json_exit 内部是 exit()（MPHX/function.php），
+	 * 核心 sxsyxx 分支以 json_exit() 收尾，而 json_exit 内部是 exit()（src/Kernel/Functions.php），
 	 * try/catch 抓不到 exit：请求会在刷新那一步就地终止，下面的组包代码根本没机会跑，
 	 * 最终被 adapter 的通用 shutdown 兜底成 data:{} —— APP 解出全 null，整段用量消失。
 	 * 所以这里额外注册一个只服务本次请求的收尾回调：若刷新分支 exit() 了，
@@ -257,7 +257,7 @@ if (!function_exists('mnbt_app_action_host_profile')) {
 	function mnbt_app_action_host_profile($params, $ctx)
 	{
 		global $yhc;
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once ROOT . 'src/Support/BtApi.php';
 		$apist = new bt_api_set($GLOBALS['btipe'], $GLOBALS['btkeye']);
 		$cur = $apist->btapi_phpnowz($yhc['sqldz'] ?? '');
 		$row = mnbt_app_host_row();

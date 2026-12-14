@@ -45,20 +45,20 @@ $requiredFiles = [
 	'templates/tdesign/user/_spa_boot.php',
 	'templates/tdesign/theme.json',
 	'templates/tdesign/theme.php',
-	'MPHX/theme.php',
-	'MPHX/plugin.php',
+	'src/Support/Theme.php',
+	'src/Support/Plugin.php',
 ];
 foreach ($requiredFiles as $rel) {
 	page_assert("入口存在: $rel", is_file($root . '/' . $rel));
 }
 
 $adminEntry = page_read('admin/index.php');
-page_assert('admin/index.php 引入公共启动', str_contains($adminEntry, 'MPHX/common.php'));
+page_assert('admin/index.php 引入公共启动', str_contains($adminEntry, 'src/Kernel/Common.php'));
 page_assert('admin/index.php 后台登录校验', str_contains($adminEntry, 'mnbt_admin_require_login()'));
 page_assert('admin/index.php 渲染 index 视图', str_contains($adminEntry, "mnbt_admin_render('index')"));
 
 $userEntry = page_read('user/index.php');
-page_assert('user/index.php 引入公共启动', str_contains($userEntry, 'MPHX/common.php'));
+page_assert('user/index.php 引入公共启动', str_contains($userEntry, 'src/Kernel/Common.php'));
 page_assert('user/index.php 用户登录校验', str_contains($userEntry, 'mnbt_user_require_login()'));
 page_assert('user/index.php 渲染 index 视图', str_contains($userEntry, "mnbt_render('index')"));
 
@@ -81,8 +81,8 @@ foreach (['admin', 'user'] as $scope) {
 }
 
 echo "== A4 主题渲染与覆盖机制 ==\n";
-$themeSrc = page_read('MPHX/theme.php');
-$pluginSrc = page_read('MPHX/plugin.php');
+$themeSrc = page_read('src/Support/Theme.php');
+$pluginSrc = page_read('src/Support/Plugin.php');
 $themeNeedles = [
 	'function mnbt_render(' => 'mnbt_render 定义',
 	'function mnbt_admin_render(' => 'mnbt_admin_render 定义',
@@ -91,7 +91,7 @@ $themeNeedles = [
 	"render.' . \$scope . '.' . \$view" => 'render.{scope}.{view} 覆盖 filter',
 ];
 foreach ($themeNeedles as $needle => $label) {
-	page_assert("MPHX/theme.php: $label", str_contains($themeSrc, $needle));
+	page_assert("src/Support/Theme.php: $label", str_contains($themeSrc, $needle));
 }
 $pluginNeedles = [
 	'function mnbt_register_page_override(' => '页面覆盖注册',
@@ -100,7 +100,7 @@ $pluginNeedles = [
 	'function mnbt_apply_filters(' => 'filter 执行',
 ];
 foreach ($pluginNeedles as $needle => $label) {
-	page_assert("MPHX/plugin.php: $label", str_contains($pluginSrc, $needle));
+	page_assert("src/Support/Plugin.php: $label", str_contains($pluginSrc, $needle));
 }
 
 // 离线加载主题/插件引擎：不依赖数据库/HTTP，验证契约函数可调用与覆盖短路语义
@@ -110,8 +110,8 @@ if (!defined('IN_CRONLITE')) {
 if (!defined('ROOT')) {
 	define('ROOT', $root . '/');
 }
-require_once $root . '/MPHX/theme.php';
-require_once $root . '/MPHX/plugin.php';
+require_once $root . '/src/Support/Theme.php';
+require_once $root . '/src/Support/Plugin.php';
 
 $functions = [
 	'mnbt_render',

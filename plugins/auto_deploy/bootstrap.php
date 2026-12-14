@@ -63,7 +63,7 @@ function auto_deploy_init_api($nodeId)
 	$btipe = $ptl . '://' . $node['btip'] . ':' . $node['btdk'];
 
 	if (!class_exists('bt_api')) {
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once ROOT . 'src/Support/BtApi.php';
 	}
 
 	$api = new bt_api($btipe, $node['btmy']);
@@ -155,7 +155,7 @@ mnbt_register_ajax('user', 'p_auto_deploy_setup', function () {
 	$ptl = ($host['ptl'] == 'true') ? 'https' : 'http';
 	$btipe = $ptl . '://' . $host['btip'] . ':' . $host['btdk'];
 	if (!class_exists('bt_api')) {
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once ROOT . 'src/Support/BtApi.php';
 	}
 	$api = new bt_api($btipe, $host['btmy']);
 

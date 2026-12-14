@@ -49,7 +49,7 @@ final class SsoController
 			return true;
 		}
 		mnbt_throttle_clear('login_idcdl', $ip);
-		// session 用库里的值算，与 MPHX/member.php 的校验口径完全一致
+		// session 用库里的值算，与 src/Security/Member.php 的校验口径完全一致
 		$session = md5($host['user'] . $storedPass . (string)($GLOBALS['password_hash'] ?? ''));
 		$token = authcode($user . "\t" . $session, 'ENCODE', SYS_KEY);
 		mnbt_rotate_login_session();

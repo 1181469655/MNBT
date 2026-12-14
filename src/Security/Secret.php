@@ -1,5 +1,5 @@
 <?php
-if (!defined('SYSTEM_ROOT')) exit('Access Denied');
+if (!defined('IN_CRONLITE')) exit('Access Denied');
 
 /**
  * 敏感字段统一加解密(AES-256-GCM)。
@@ -17,7 +17,7 @@ class MNBT_SecretException extends RuntimeException {}
 /** 当前 config.php 里的密钥(只读;没有则返回 '') */
 function mnbt_secret_config_key()
 {
-	global $mnbt_secret_key;
+	$mnbt_secret_key = &$GLOBALS['mnbt_secret_key'];
 	if (isset($mnbt_secret_key) && is_string($mnbt_secret_key) && strlen($mnbt_secret_key) >= 64) {
 		return substr($mnbt_secret_key, 0, 64);
 	}

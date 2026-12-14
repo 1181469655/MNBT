@@ -91,7 +91,7 @@ final class RepairController
 
 	private function nodeApi(array $node): object
 	{
-		require_once SYSTEM_ROOT . 'bt_api.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
 		$protocol = ($node['ptl'] ?? '') === 'true' ? 'https' : 'http';
 		return new \bt_api(
 			$protocol . '://' . ($node['btip'] ?? '') . ':' . ($node['btdk'] ?? ''),

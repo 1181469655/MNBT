@@ -7,7 +7,7 @@ description: 宝塔面板官方 API 签名规范与操作覆盖说明
 
 ## 官方 API
 
-项目使用 `MPHX/bt_api.php` 统一封装宝塔面板官方 API，遵循双重 MD5 签名规范：
+项目使用 `src/Support/BtApi.php` 统一封装宝塔面板官方 API，遵循双重 MD5 签名规范：
 
 ```php
 $params = [

@@ -146,7 +146,7 @@ final class ProgramPackageController
 
 		// 版本号写在包内配置里，安装向导据此判断兼容性
 		$version = '';
-		$blFile = ROOT . 'MPHX/BL.php';
+		$blFile = dirname(__DIR__, 4) . '/src/Kernel/Version.php';
 		if (is_file($blFile)) {
 			include $blFile;
 			$version = (string)($WEBQB ?? '');

@@ -9,7 +9,7 @@ if (!defined('IN_CRONLITE')) exit();
  * - session_hash = md5($user_id . $password_hash . SYS_KEY)（改密后旧 cookie 自动失效）
  * - 密码：password_hash / password_verify（bcrypt）
  *
- * 不修改 MPHX/member.php，由 docker/ 控制器自行引入本文件。
+ * 不修改 src/Security/Member.php，由 docker/ 控制器自行引入本文件。
  */
 
 define('MNBT_DOCKER_COOKIE', 'docker_token');
@@ -66,7 +66,7 @@ function docker_auth_logout()
  */
 function docker_auth_current()
 {
-	global $DB;
+	$DB = &$GLOBALS['DB'];
 	if (empty($_COOKIE[MNBT_DOCKER_COOKIE])) {
 		return null;
 	}
@@ -114,7 +114,7 @@ function docker_auth_require()
 		sysmsg('该 Docker 账户已到期，请联系管理员续费');
 	}
 	// 到期校验（非永久账号）
-	global $date;
+	$date = &$GLOBALS['date'];
 	if ($row['datae'] !== '0000-00-00' && strtotime($date) - strtotime($row['datae']) > 0) {
 		docker_auth_logout();
 		sysmsg('您的 Docker 账户已到期，已经帮您自动退出登录！刷新即可重新登录');

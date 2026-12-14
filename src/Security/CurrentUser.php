@@ -5,9 +5,9 @@ namespace MNBT\Security;
 /**
  * 当前登录用户访问器（R2）
  *
- * 登录态由 MPHX/member.php 通过 Cookie 解密后写入全局变量
+ * 登录态由 src/Security/Member.php 通过 Cookie 解密后写入全局变量
  * （$islogin / $islogins / $user / $yhid / $zjid / $yhc），本访问器只读。
- * 写操作（登录、注销）仍走现有 member.php / ajax 分支，保持 A8 契约不变。
+ * 写操作（登录、注销）仍走 src/Security/Member.php / ajax 分支，保持 A8 契约不变。
  */
 final class CurrentUser
 {

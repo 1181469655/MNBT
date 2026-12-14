@@ -76,7 +76,7 @@ function grepCount(string $rel, string $pattern): int
 	return count(matchingLines($rel, $pattern));
 }
 
-/** S4：解析 require/include 目标表达式为仓库相对路径（支持 ROOT/SYSTEM_ROOT/__DIR__/dirname 与相对路径） */
+/** S4：解析 require/include 目标表达式为仓库相对路径（支持 ROOT/__DIR__/dirname 与相对路径） */
 function s4ResolveTarget(string $rel, string $expr): string
 {
 	$fileDir = str_replace('\\', '/', dirname($rel));
@@ -90,14 +90,13 @@ function s4ResolveTarget(string $rel, string $expr): string
 	}, $expr);
 	$expr = preg_replace('#dirname\s*\(\s*__FILE__\s*\)#', "'" . $fileDir . "'", $expr);
 	$expr = str_replace(['__DIR__', '__FILE__'], ["'$fileDir'", "'$rel'"], $expr);
-	$expr = preg_replace('#\bSYSTEM_ROOT\b#', "'__MPHX__/'", $expr);
 	$expr = preg_replace('#\bROOT\b#', "'__ROOT__/'", $expr);
 	// 仅提取字符串字面量拼接结果，忽略拼接符与变量（变量 include 不误报）
 	preg_match_all('/[\'"]([^\'"]*)[\'"]/', $expr, $lm);
 	$expr = implode('', $lm[1]);
-	$expr = str_replace(['__ROOT__/', '__MPHX__/'], ['', 'MPHX/'], $expr);
+	$expr = str_replace('__ROOT__/', '', $expr);
 	$expr = str_replace('\\', '/', trim($expr));
-	if (!preg_match('#^(?:src/|MPHX/|templates/|plugins/|admin/|user/|docker/)#', $expr)
+	if (!preg_match('#^(?:src/|templates/|plugins/|admin/|user/|docker/)#', $expr)
 		&& (str_starts_with($expr, '../') || str_starts_with($expr, './'))
 	) {
 		$expr = $fileDir . '/' . $expr;
@@ -119,7 +118,7 @@ function s4ResolveTarget(string $rel, string $expr): string
 /**
  * S4 扫描 src/Modules 下所有 PHP 文件中的 require/include：
  * 禁止引用旧页面目录 admin/、user/、docker/，禁止从 src/Modules/<Own>/ 跨模块引用 src/Modules/<Other>/。
- * 跳过注释行与变量 include；SYSTEM_ROOT 内核函数库、MPHX/ 内核桥接与 src/Modules/routes.php 聚合入口不误报。
+ * 跳过注释行与变量 include；src/Modules/routes.php 聚合入口不误报。
  */
 function s4ModuleViolations(): array
 {
@@ -237,7 +236,7 @@ $failures = array_merge($failures, $s15Failures);
 // ---- S1 内核层不得反向依赖 ----
 foreach (phpFiles() as $rel) {
 	if (in_array(dirname($rel), $kernelDirs, true) || dirname(dirname($rel)) === 'src/Kernel') {
-		$hits = grepCount($rel, '#(require|include)(_once)?\\s*\\(?\\s*[^;]*(Modules|plugins|templates|MPHX|admin/|user/)#');
+		$hits = grepCount($rel, '#\b(require|include)(_once)?\b\s*\(?\s*[^;]*(Modules|plugins|templates|MPHX|admin/|user/)#');
 		if ($hits > 0) {
 			$failures[] = "S1 内核层反向依赖: $rel ($hits 处)";
 		}

@@ -7,7 +7,7 @@ if (!defined('IN_CRONLITE')) {
 }
 
 // 版本号唯一数据源：$WEBQB 会被 mnbt_updater_check() 读取，必须在全局作用域加载
-require_once dirname(__DIR__, 3) . '/MPHX/BL.php';
+require_once dirname(__DIR__, 3) . '/src/Kernel/Version.php';
 
 $mnbtUpdaterController = new \MNBT\Modules\Updater\Http\UpdaterController();
 $mnbtUpdateRunnerController = new \MNBT\Modules\Updater\Http\UpdateRunnerController();

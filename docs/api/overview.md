@@ -33,7 +33,7 @@ gn=listzj&page=1&limit=20&sortOrder=desc&sort=id
 
 ## 1.2 统一响应格式
 
-系统使用 `Response` 类（`MPHX/Response.php`）和 `mnbt_json_encode()` 函数统一输出 JSON。
+系统使用 `Response` 类（`src/Support/Response.php`）和 `mnbt_json_encode()` 函数统一输出 JSON。
 
 **结构：**
 
@@ -84,8 +84,8 @@ gn=listzj&page=1&limit=20&sortOrder=desc&sort=id
 | 用户面板 | `user_token` | `authcode()` + `SYS_KEY` | 解密后查 `MN_zj` 表，校验 `md5(user.pass.password_hash)` |
 | 插件独立 | `account_token` | `authcode()` + 独立盐 | 插件自维护 `MN_plugin_user` 表（参见 user_info 插件） |
 
-> `authcode()` 是双向加解密函数（RC4 风格 + base64），定义在 `MPHX/function.php`。  
-> `password_hash` 为全局混淆盐，在 `MPHX/common.php` 中初始化。
+> `authcode()` 是双向加解密函数（RC4 风格 + base64），定义在 `src/Kernel/Functions.php`。  
+> `password_hash` 为全局混淆盐，在 `src/Kernel/Common.php` 中初始化。
 
 **鉴权失败响应：**
 
@@ -114,7 +114,7 @@ gn=listzj&page=1&limit=20&sortOrder=desc&sort=id
 - [用户控制面板接口](./user.md) —— `user/ajax.php`：站点配置、文件管理、域名、SSL、数据库、监控等
 - [外部对接 API](./external.md) —— `api/api.php` 主机生命周期 API、`api/node.php` 节点 API
 - [插件对接 API](./plugin.md) —— 插件 AJAX / 页面 / 注册函数 / 钩子 / 支付 / 自动鉴权
-- [核心工具函数](./functions.md) —— `MPHX/function.php`、`MPHX/Response.php` 工具函数
+- [核心工具函数](./functions.md) —— `src/Kernel/Functions.php`、`src/Support/Response.php` 工具函数
 - [数据库表速查](./database.md) —— 全部 18 张数据表与常用请求示例
 - [Docker 容器服务 API](./docker.md) —— 外部开通、用户控制台、后台管理、容器生命周期
 - [外部运维 API（魔方财务对接）](./docker-mofang.md) —— 魔方财务 server module 对接接口

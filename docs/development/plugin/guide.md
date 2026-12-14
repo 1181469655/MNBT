@@ -20,7 +20,7 @@ description: MNBT 插件开发手册：设计原则、新建插件（最短路�
 3. **配置进 option 表**：用 `MN_plugin_option`，不要往 `MN_config` 加列。
 4. **文件只在插件目录内**：页面路径禁止跳出 `plugins/{slug}/`。
 5. **与主题分离**：主题管外观（`templates/`）；插件管业务能力。
-6. **升级友好**：自定义代码放在 `plugins/`，避免改 `MPHX/`、`user/`、`admin/` 核心文件。
+6. **升级友好**：自定义代码放在 `plugins/`，避免改 `src/`、`user/`、`admin/` 核心文件。
 
 ---
 
@@ -152,7 +152,7 @@ $('#btn-ping').on('click', function () {
 
 ## 3. 核心 API 详解
 
-引擎文件：`MPHX/plugin.php`（由 `common.php` 在鉴权后启动 `mnbt_plugins_boot()`）。
+引擎文件：`src/Support/Plugin.php`（由 `src/Kernel/Common.php` 在鉴权后启动 `mnbt_plugins_boot()`）。
 
 ### 3.1 注册与元信息
 

@@ -49,7 +49,7 @@ final class InstallerState
 	}
 
 	/**
-	 * 当前目标版本号（与 MN_dbver 游标同一套整数），来源 MPHX/BL.php 的 $WEBQB
+	 * 当前目标版本号（与 MN_dbver 游标同一套整数），来源 src/Kernel/Version.php 的 $WEBQB
 	 */
 	public function targetVersion(): int
 	{

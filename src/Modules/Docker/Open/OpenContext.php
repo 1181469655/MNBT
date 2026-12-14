@@ -28,7 +28,7 @@ final class OpenContext
 	/** 节点 bt_docker 客户端（按需加载类文件） */
 	public function api(): object
 	{
-		require_once SYSTEM_ROOT . 'bt_docker.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/BtDocker.php';
 		$protocol = ($this->node['ptl'] ?? '') === 'true' ? 'https' : 'http';
 		return new \bt_docker(
 			$protocol . '://' . ($this->node['btip'] ?? '') . ':' . ($this->node['btdk'] ?? ''),

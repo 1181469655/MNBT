@@ -8,7 +8,7 @@
  * 版权©归梦奈所有
  */
 @header('Content-Type: text/html; charset=UTF-8');
-include("../MPHX/common.php");
+include("../src/Kernel/Common.php");
 mnbt_user_require_login();
 set_time_limit(0);
 ignore_user_abort();

@@ -9,7 +9,7 @@
  *   4) 首页接管（插件可渲染自定义首页）
  *   5) 默认跳转用户面板
  */
-include("./MPHX/common.php");
+include("./src/Kernel/Common.php");
 require_once __DIR__ . '/src/Http/routes.php';
 require_once __DIR__ . '/src/Modules/routes.php';
 

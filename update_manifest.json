@@ -14,6 +14,7 @@
         "cf_up.php",
         "imsetes/",
         "mf_modules/",
-        "filecx/"
+        "filecx/",
+        "MPHX/"
     ]
 }

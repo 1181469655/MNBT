@@ -5,7 +5,7 @@
  * 协议与鉴权实现在 src/Modules/Node/NodeAgentEndpoint.php，本文件只做引导与转发。
  */
 @header('Content-Type: application/json; charset=UTF-8');
-require_once("../MPHX/common.php");
-require_once ROOT . 'MPHX/node.function.php';
+require_once("../src/Kernel/Common.php");
+require_once ROOT . 'src/Support/Node.php';
 
 (new \MNBT\Modules\Node\NodeAgentEndpoint())->handle($_GET, (string)file_get_contents('php://input'));

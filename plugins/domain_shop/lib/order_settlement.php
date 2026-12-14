@@ -43,7 +43,7 @@ function domain_shop_settle_ymgm($order, $ctx = [])
 		return;
 	}
 
-	require_once ROOT . 'MPHX/bt_api.php';
+	require_once ROOT . 'src/Support/BtApi.php';
 	$cert = $DB->get_row_prepare("SELECT * FROM MN_bt WHERE btdh=? limit 1", [$ssbt]);
 	if (!$cert) {
 		if (function_exists('mnbt_pay_log')) {

@@ -16,12 +16,12 @@ if (!defined('IN_CRONLITE')) {
  */
 function mnbt_node_php_list($btdh)
 {
-    global $DB;
+    $DB = &$GLOBALS['DB'];
     $node = $DB->get_row_prepare("SELECT * FROM MN_bt WHERE btdh=? LIMIT 1", [$btdh]);
     if (!$node) {
         return ['ok' => false, 'msg' => '节点不存在'];
     }
-    $bt_api_file = defined('SYSTEM_ROOT') ? SYSTEM_ROOT . 'bt_api.php' : ROOT . 'MPHX/bt_api.php';
+    $bt_api_file = __DIR__ . '/BtApi.php';
     if (!is_file($bt_api_file)) {
         return ['ok' => false, 'msg' => 'bt_api 类文件缺失'];
     }
@@ -61,7 +61,7 @@ function mnbt_node_php_list($btdh)
  */
 function mnbt_node_get_php($btdh)
 {
-    global $DB;
+    $DB = &$GLOBALS['DB'];
     $node = $DB->get_row_prepare("SELECT mrbts_php FROM MN_bt WHERE btdh=? LIMIT 1", [$btdh]);
     $php = $node['mrbts_php'] ?? '';
     if ($php !== '' && $php !== '00') {
@@ -76,7 +76,7 @@ function mnbt_node_get_php($btdh)
  */
 function mnbt_node_set_php($btdh, $version)
 {
-    global $DB;
+    $DB = &$GLOBALS['DB'];
     $version = trim((string)$version);
     if ($version === '') {
         return false;
@@ -109,6 +109,6 @@ function mnbt_node_auto_detect_php($btdh)
  */
 function mnbt_node_list_all()
 {
-    global $DB;
+    $DB = &$GLOBALS['DB'];
     return $DB->get_all_prepare("SELECT * FROM MN_bt ORDER BY id ASC") ?: [];
 }

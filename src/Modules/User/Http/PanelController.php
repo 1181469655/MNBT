@@ -18,7 +18,7 @@ final class PanelController
 	/** GET /v1/user/monitor/tasks 监控任务列表 */
 	public function monitorTasks(array $params, array $ctx): Response
 	{
-		require_once SYSTEM_ROOT . 'monitor.function.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/Monitor.php';
 		monitor_ensure_tables(Db::instance());
 		$user = $this->user();
 		$tasks = Db::all('SELECT * FROM MN_monitor_task WHERE user=? ORDER BY id DESC', [$user]);

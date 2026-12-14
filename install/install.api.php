@@ -2,9 +2,9 @@
 error_reporting(0);
 @header('Content-Type: text/html; charset=UTF-8');
 define('IN_CRONLITE', true);
-include('../MPHX/BL.php');
-include_once('../MPHX/Response.php');
-include_once('../MPHX/migrations.php');
+include_once __DIR__ . '/../src/Kernel/Version.php';
+include_once __DIR__ . '/../src/Support/Response.php';
+include_once __DIR__ . '/../src/Database/Migrations.php';
 
 /**
  * 安装向导接口（R23 薄入口）：只做引导、PHP 8.2 硬校验与步骤分发，
@@ -17,7 +17,7 @@ function Res(int $code, string $msg = '返回信息', ?array $data = null, ?int 
     return Response::json($code, $msg, $data, $redirect);
 }
 
-// PHP 安全版本检测：分支 => 最低已修补版本的表、EOL 判定与全部文案的唯一来源在 MPHX/BL.php 的
+// PHP 安全版本检测：分支 => 最低已修补版本的表、EOL 判定与全部文案的唯一来源在 src/Kernel/Version.php 的
 // mnbt_php_security_status()。本函数只做"告知"，不做"拒绝"：
 // status = ok（已修复）/ warning（分支有补丁但当前构建过旧）/ eol（分支已停更，永不修复）。
 function mnbt_php_security_gate()

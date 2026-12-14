@@ -1,6 +1,6 @@
 <?php
 @header('Content-Type: text/html; charset=UTF-8');
-include("../MPHX/common.php");
+include("../src/Kernel/Common.php");
 if($islogins==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 $cert=$DB->get_row_prepare("SELECT * FROM MN_bt WHERE btdh=? limit 1", [$ssbt]);
 ?>
@@ -9,7 +9,7 @@ $cert=$DB->get_row_prepare("SELECT * FROM MN_bt WHERE btdh=? limit 1", [$ssbt]);
 $btipe=($cert['ptl']=='true'?'https':'http').'://'.$cert['btip'].':'.$cert['btdk'];
 $btkeye=$cert['btmy'];
 
-require_once ROOT . 'MPHX/bt_api.php';
+require_once ROOT . 'src/Support/BtApi.php';
 $api = new bt_api_rj($btipe,$btkeye);
 $data=$api->api_sql_cf() ?: [];
 if(!($data['status'] ?? false)){$data=$api->api_sql_set('start') ?: []; $data=$api->api_sql_cf() ?: [];}

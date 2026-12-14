@@ -10,7 +10,7 @@ description: Docker 容器托管模块的架构、数据表、入口与到期软
 ## 架构
 
 - **独立认证**：`docker/` 控制台使用独立 `docker_token` cookie，与 `admin_token`/`user_token` 隔离
-- **API 封装**：`MPHX/bt_docker.php`，GET 路由 `/btdocker/*`（签名入 query）+ POST 路由 `/mod/docker/com/*/stype`（签名入 body），与 `bt_api` 分离
+- **API 封装**：`src/Support/BtDocker.php`，GET 路由 `/btdocker/*`（签名入 query）+ POST 路由 `/mod/docker/com/*/stype`（签名入 body），与 `bt_api` 分离
 - **单容器模型**：每个 Docker 账户最多创建一个容器，`MN_docker_user.service_name/container_id` 锚定
 - **主题 scope**：`theme.php` 新增 `docker` scope，视图位于 `templates/{theme}/docker/`
 

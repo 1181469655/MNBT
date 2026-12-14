@@ -12,7 +12,7 @@ use MNBT\Security\CurrentUser;
  * 系统更新设置（R7：原 admin/api/update_setting.php 迁入模块控制器）
  *
  * 响应统一走 MNBT\Http\Response 包络（R13/P2-2）：检查结果、进度、版本摘要作为 data 返回，
- * SPA 侧统一从 res.data 读取业务载荷。更新引擎函数来自 MPHX/github_updater.php，按需惰性加载。
+ * SPA 侧统一从 res.data 读取业务载荷。更新引擎函数来自 src/Support/Updater.php，按需惰性加载。
  */
 final class UpdaterController
 {
@@ -126,7 +126,7 @@ final class UpdaterController
 		if ($this->engineLoaded) {
 			return;
 		}
-		require_once dirname(__DIR__, 4) . '/MPHX/github_updater.php';
+		require_once dirname(__DIR__, 4) . '/src/Support/Updater.php';
 		$this->engineLoaded = true;
 	}
 }

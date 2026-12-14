@@ -9,10 +9,10 @@
 if (!defined('IN_CRONLITE')) {
 	define('IN_CRONLITE', true);
 }
-include dirname(__DIR__) . '/MPHX/common.php';
-include_once SYSTEM_ROOT . 'bt_docker.php';
-include_once SYSTEM_ROOT . 'bt_proxy.php';
-include_once SYSTEM_ROOT . 'docker.member.php';
+include dirname(__DIR__) . '/src/Kernel/Common.php';
+include_once ROOT . 'src/Support/BtDocker.php';
+include_once ROOT . 'src/Support/BtProxy.php';
+include_once ROOT . 'src/Security/DockerMember.php';
 
 /**
  * 根据 Docker 用户所属节点构造 bt_docker 实例

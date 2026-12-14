@@ -39,7 +39,7 @@ tdesign 主题下 Docker 端与用户端/管理端一致:`login.php`、`console.
 
 **静态资源**:`templates/{theme}/docker/assets/`,使用 `mnbt_theme_asset('xxx', 'docker')` 引用(如 `captcha-images/` 滑块验证码图集)。
 
-**主题 scope 注册**:`docker` scope 在 `MPHX/theme.php` 中注册,与 `user`/`admin` 独立。`theme.json` 可声明 `"scope": ["user", "admin", "docker"]`。
+**主题 scope 注册**:`docker` scope 在 `src/Support/Theme.php` 中注册,与 `user`/`admin` 独立。`theme.json` 可声明 `"scope": ["user", "admin", "docker"]`。
 
 ## 3.5 主页（V1.88 起不属于主题）
 

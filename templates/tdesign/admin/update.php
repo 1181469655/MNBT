@@ -7,7 +7,7 @@ $td_inject = [];
 if (!isset($mnbt_update) || !is_array($mnbt_update)) {
 	// 直接访问本文件时的兜底(正常入口都会带上来)
 	if (!function_exists('mnbt_updater_check')) {
-		include_once dirname(__DIR__, 3) . '/MPHX/github_updater.php';
+		include_once dirname(__DIR__, 3) . '/src/Support/Updater.php';
 	}
 	$mnbt_update = mnbt_updater_check(!empty($_GET['recheck']), 60);
 }

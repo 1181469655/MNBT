@@ -8,7 +8,7 @@ use MNBT\Security\CurrentUser;
 /**
  * 节点（MN_node 运维代理）公共访问（R7：原 admin/api/node.php 的重复片段）
  *
- * 节点表与能力函数来自 MPHX/node.function.php；本类只做读取与字段规整，
+ * 节点表与能力函数来自 src/Support/Node.php；本类只做读取与字段规整，
  * 不持有连接、不缓存行，保证与原实现一致的每次请求现查现用。
  */
 final class NodeRepository
@@ -16,7 +16,7 @@ final class NodeRepository
 	/** 加载节点能力函数并确保相关表存在（与原实现一致，命中动作时才建表） */
 	public static function boot(): void
 	{
-		require_once ROOT . 'MPHX/node.function.php';
+		require_once dirname(__DIR__, 3) . '/src/Support/Node.php';
 		mnbt_node_ensure_tables(Db::instance());
 	}
 
