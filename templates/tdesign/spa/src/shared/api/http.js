@@ -73,13 +73,33 @@ function isDataPayload(obj) {
 }
 
 /**
+ * 判断是否为统一响应包络（R13 / PRD §4.6.3）
+ * { success: boolean, code: number, msg: string, data: any, meta: { request_id, ts } }
+ * 仅当 success 为布尔且 code 为数值时才认作新包络，避免误吞旧格式（旧 code 多为中文文案）
+ */
+function isUnifiedEnvelope(obj) {
+  return (
+    obj !== null &&
+    typeof obj === 'object' &&
+    !Array.isArray(obj) &&
+    typeof obj.success === 'boolean' &&
+    typeof obj.code === 'number' &&
+    Object.prototype.hasOwnProperty.call(obj, 'msg') &&
+    Object.prototype.hasOwnProperty.call(obj, 'data')
+  )
+}
+
+/**
  * 解析 MNBT 响应
  *
+ * 格式 0: { success:boolean, code:number, msg, data, meta } — 统一包络（优先判定）
  * 格式 A: { qk:1|4, code, msg }  — panel / 部分业务
- * 格式 B: { success, code, msg } — json_exit
+ * 格式 B: { success, code, msg } — 旧 json_exit（切换窗口兼容）
  * 格式 C: { code: 'xxx成功' }    — 旧接口
  * 格式 D: 纯数据 { total, rows } / { ip, dk }
  * 格式 E: 纯文本
+ *
+ * 旧 A~E 分支仅为切换窗口临时兼容（其他批次仍在转换），最终清理由 P2-6 负责。
  */
 export function parseResult(data) {
   if (data == null || data === '') {
@@ -109,6 +129,21 @@ export function parseResult(data) {
 
   if (typeof data !== 'object') {
     return { ok: true, message: 'ok', data, raw: data }
+  }
+
+  // 统一包络必须最先判定：旧 success===true 分支会把 msg 当业务载荷、且不会区分数值 code
+  if (isUnifiedEnvelope(data)) {
+    const ok = data.success === true
+    // 失败提示只取 msg，绝不把数值 code 当作用户可见文案（PRD §10.3）
+    const msg = typeof data.msg === 'string' && data.msg.trim() !== ''
+      ? data.msg
+      : (ok ? 'ok' : '操作失败')
+    return {
+      ok,
+      message: msg,
+      data: data.data !== undefined ? data.data : null,
+      raw: data,
+    }
   }
 
   if (data.qk === 4 || data.qk === '4') {
@@ -196,7 +231,9 @@ function reportError(label, e, silent) {
     const plain = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
     if (plain) msg = plain.slice(0, 160)
   } else if (body && typeof body === 'object') {
-    msg = body.msg || body.message || body.code || msg
+    // 统一包络失败提示以 body.msg 为准；数值 code 不能当提示文案（PRD §10.3）
+    const pickText = (v) => (typeof v === 'string' && v.trim() !== '' ? v : '')
+    msg = pickText(body.msg) || pickText(body.message) || pickText(body.code) || msg
   }
   console.error(`[api] ${label} 异常:`, e, body)
   if (!silent) MessagePlugin.error(msg)

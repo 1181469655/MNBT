@@ -3,7 +3,9 @@
 namespace MNBT\Modules\Auth\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 use MNBT\Http\ScopeGateway;
 
 /**
@@ -11,12 +13,13 @@ use MNBT\Http\ScopeGateway;
  *
  * 旧入口是可外链直接 GET 的登录入口，因此路由同时接受 GET/POST 且不做 CSRF，
  * 但保留与主登录同一套失败限流、危险字符校验与 session 计算口径。
- * 响应仍是跳转/纯文本（后台与商店插件以表单方式打开），不是 JSON。
+ * 主要响应仍是跳转/HTML 提示（后台与商店插件以表单方式打开，路由 response=html），
+ * 原先以 `{"code":"文本"}` 输出的失败分支改为统一 JSON 包络（R13/P2-2）。
  */
 final class SsoController
 {
 	/** GET|POST /v1/user/sso/login 一键登录 */
-	public function login(array $params, array $ctx): bool
+	public function login(array $params, array $ctx): Response|bool
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$conf = (array)($GLOBALS['conf'] ?? []);
@@ -31,14 +34,12 @@ final class SsoController
 		}
 		$ip = mnbt_client_ip();
 		if (mnbt_throttle_exceeded('login_idcdl', $ip, 10, 600)) {
-			echo '{"code":"失败次数过多，请 10 分钟后再试！"}';
-			return true;
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '失败次数过多，请 10 分钟后再试！');
 		}
 		// 危险字符：双引号、单引号、逗号、斜杠、反斜杠（与旧入口一致）
 		$dangerous = '"' . "'" . ',/\\';
 		if ($user !== '' && strpbrk($user, $dangerous) !== false) {
-			echo '{"code":"账号不能包含危险字符！"}';
-			return true;
+			return Response::fail(ErrorCode::VALIDATION_FAILED, '账号不能包含危险字符！');
 		}
 		$host = Db::row('SELECT * FROM MN_zj WHERE user=? limit 1', [$user]);
 		$storedPass = is_array($host) ? (string)mnbt_secret_decrypt($host['pass'] ?? '') : '';

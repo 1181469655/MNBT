@@ -3,18 +3,22 @@
 namespace MNBT\Modules\Updater\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
+use MNBT\Http\Response;
 use MNBT\Security\CurrentUser;
 
 /**
  * 在线更新执行（R7：原 admin/api/gg.php 的 egn=update）
  *
- * 阶段 1 保留旧响应形状与旧执行顺序：进度写 progress.json，前端轮询读取；
- * 输出仍走 json_exit / json_exit_error。更新引擎与迁移执行器按需惰性加载。
+ * 响应统一走 MNBT\Http\Response 包络（R13/P2-2）：进度写 progress.json，前端轮询读取；
+ * FPM 异步模式在启动时直接输出统一包络（data.async=1）并结束 HTTP 会话，
+ * 同步模式（无 fastcgi_finish_request）在更新结束时返回统一包络。
+ * 更新引擎与迁移执行器按需惰性加载。
  */
 final class UpdateRunnerController
 {
 	/** POST /v1/admin/update/run 下载并应用最新 Release */
-	public function run(array $params, array $ctx): bool
+	public function run(array $params, array $ctx): Response|bool
 	{
 		// 更新包体积大、解压慢，先放宽执行时间；用户中途关页面也要把流程走完
 		@set_time_limit(600);
@@ -34,15 +38,13 @@ final class UpdateRunnerController
 		// 真正的更新在同进程继续跑，只靠 progress.json 反馈
 		$async = function_exists('fastcgi_finish_request');
 		if ($async) {
-			if (!headers_sent()) {
-				@header('Content-Type: application/json; charset=UTF-8');
-			}
-			echo json_encode([
-				'qk' => 1, 'async' => 1, 'code' => 'started',
-				'message' => '更新已在后台启动，请在页面上看进度',
-			], JSON_UNESCAPED_UNICODE);
+			Response::ok(['async' => 1], '更新已在后台启动，请在页面上看进度')->send();
 			@fastcgi_finish_request();
 		}
+		// 异步模式响应已发出，后续失败只落进度文件；同步模式把失败作为统一包络返回
+		$reply = static function (Response $response) use ($async): Response|bool {
+			return $async ? true : $response;
+		};
 		$up_cfg = mnbt_updater_config();
 		// 用真实路径做文件操作，ROOT 万一是软链或大小写不同也不会把文件写到别处
 		$root_real = str_replace('\\', '/', realpath(rtrim(mnbt_updater_root(), '/')) ?: rtrim(mnbt_updater_root(), '/'));
@@ -56,12 +58,12 @@ final class UpdateRunnerController
 		if (!$chk['ok']) {
 			mnbt_updater_progress_finish(false, '检查更新失败：' . $chk['error']);
 			mnbt_updater_guard_done();
-			json_exit_error('检查更新失败：' . $chk['error']);
+			return $reply(Response::fail(ErrorCode::UPSTREAM_ERROR, '检查更新失败：' . $chk['error']));
 		}
 		if (!$chk['can_update']) {
 			mnbt_updater_progress_finish(true, '当前已是最新版本（' . $chk['current'] . '）');
 			mnbt_updater_guard_done();
-			json_exit_error('当前已是最新版本（' . $chk['current'] . '），无需更新');
+			return $reply(Response::fail(ErrorCode::BUSINESS_REJECTED, '当前已是最新版本（' . $chk['current'] . '），无需更新'));
 		}
 
 		// 2. 临时目录放站点根的 runtime/temp 下（已在 .gitignore 内，后台目录改名后依然可访问）
@@ -69,7 +71,7 @@ final class UpdateRunnerController
 		if (!is_dir($tmp_dir) && !mnbt_updater_mkdir($tmp_dir)) {
 			mnbt_updater_progress_finish(false, '临时目录创建失败');
 			mnbt_updater_guard_done();
-			json_exit_error('临时目录创建失败，请检查 runtime 目录权限');
+			return $reply(Response::fail(ErrorCode::SERVER_ERROR, '临时目录创建失败，请检查 runtime 目录权限'));
 		}
 		$zip_file = $tmp_dir . '/gxwj-' . mt_rand(100000, 999999) . '.zip';
 		mnbt_updater_guard('zip', $zip_file);
@@ -96,7 +98,10 @@ final class UpdateRunnerController
 			mnbt_updater_progress_finish(false, '更新包下载失败');
 			mnbt_updater_guard_rollback();
 			mnbt_updater_guard_done();
-			json_exit_error('更新包下载失败（已尝试 ' . count($tried) . ' 个来源）：' . implode(' / ', $tried));
+			return $reply(Response::fail(
+				ErrorCode::UPSTREAM_ERROR,
+				'更新包下载失败（已尝试 ' . count($tried) . ' 个来源）：' . implode(' / ', $tried)
+			));
 		}
 
 		// 4. 解压前校验：拒绝危险路径，识别并准备剥掉顶层目录
@@ -106,7 +111,7 @@ final class UpdateRunnerController
 			mnbt_updater_progress_finish(false, '更新包校验失败：' . $zerr);
 			mnbt_updater_guard_rollback();
 			mnbt_updater_guard_done();
-			json_exit_error('更新包校验失败：' . $zerr);
+			return $reply(Response::fail(ErrorCode::BUSINESS_REJECTED, '更新包校验失败：' . $zerr));
 		}
 
 		// 5. 备份本地文件：config.php、cf_up.php、install/install.lock、runtime/bt_cookie/
@@ -119,7 +124,7 @@ final class UpdateRunnerController
 			mnbt_updater_progress_finish(false, '本地配置备份失败：' . $bk_err);
 			mnbt_updater_guard_rollback();
 			mnbt_updater_guard_done();
-			json_exit_error('本地配置备份失败：' . $bk_err);
+			return $reply(Response::fail(ErrorCode::SERVER_ERROR, '本地配置备份失败：' . $bk_err));
 		}
 
 		// 6. 当前后台目录改名成标准的 admin，新包里的 admin 才能落在正确位置
@@ -133,13 +138,13 @@ final class UpdateRunnerController
 				mnbt_updater_progress_finish(false, '后台目录名冲突');
 				mnbt_updater_guard_rollback();
 				mnbt_updater_guard_done();
-				json_exit_error('站点根目录已存在一个 admin 目录，与当前后台目录名冲突，已中止更新');
+				return $reply(Response::fail(ErrorCode::CONFLICT, '站点根目录已存在一个 admin 目录，与当前后台目录名冲突，已中止更新'));
 			}
 			if (!@rename($admin_now, $admin_std)) {
 				mnbt_updater_progress_finish(false, '后台目录改名失败');
 				mnbt_updater_guard_rollback();
 				mnbt_updater_guard_done();
-				json_exit_error('后台目录改名失败，已中止更新');
+				return $reply(Response::fail(ErrorCode::SERVER_ERROR, '后台目录改名失败，已中止更新'));
 			}
 			mnbt_updater_guard('moved', 1);
 		}
@@ -149,7 +154,7 @@ final class UpdateRunnerController
 			mnbt_updater_progress_finish(false, '解压覆盖失败：' . $ex_err);
 			mnbt_updater_guard_rollback();
 			mnbt_updater_guard_done();
-			json_exit_error('解压覆盖失败：' . $ex_err);
+			return $reply(Response::fail(ErrorCode::SERVER_ERROR, '解压覆盖失败：' . $ex_err));
 		}
 
 		// 7.5 升级钩子：包内 upgrade/{目标版本}.php，解压后、迁移 SQL 前执行（失败即中止升级）
@@ -157,10 +162,14 @@ final class UpdateRunnerController
 			mnbt_updater_progress_finish(false, '升级钩子执行失败：' . $hook_err);
 			mnbt_updater_guard_rollback();
 			mnbt_updater_guard_done();
-			json_exit_error('升级钩子执行失败：' . $hook_err . '（站点文件已覆盖，本地配置已还原；可修复问题后重试）', [
-				'ver' => $chk['latest'], 'tag' => $chk['tag'],
-				'source' => $used['label'], 'via' => isset($used['source_label']) ? $used['source_label'] : $used['via'],
-			]);
+			return $reply(Response::fail(
+				ErrorCode::SERVER_ERROR,
+				'升级钩子执行失败：' . $hook_err . '（站点文件已覆盖，本地配置已还原；可修复问题后重试）',
+				[
+					'ver' => $chk['latest'], 'tag' => $chk['tag'],
+					'source' => $used['label'], 'via' => isset($used['source_label']) ? $used['source_label'] : $used['via'],
+				]
+			));
 		}
 
 		// 7.6 删除清单：包内 update_manifest.json / deleted.txt 声明的旧文件逐项删除
@@ -170,7 +179,7 @@ final class UpdateRunnerController
 			mnbt_updater_progress_finish(false, '删除清单读取失败：' . $del_err);
 			mnbt_updater_guard_rollback();
 			mnbt_updater_guard_done();
-			json_exit_error('删除清单读取失败：' . $del_err);
+			return $reply(Response::fail(ErrorCode::SERVER_ERROR, '删除清单读取失败：' . $del_err));
 		}
 		if ($del_list) {
 			$del_n = mnbt_updater_apply_deletions($root_sl, $del_list, $tmp_dir . '/backup', $del_err2);
@@ -178,7 +187,7 @@ final class UpdateRunnerController
 				mnbt_updater_progress_finish(false, '旧文件删除失败：' . $del_err2);
 				mnbt_updater_guard_rollback();
 				mnbt_updater_guard_done();
-				json_exit_error('按删除清单清理旧文件失败：' . $del_err2 . '（已删条目的备份在 runtime/temp/update_tmp/backup）');
+				return $reply(Response::fail(ErrorCode::SERVER_ERROR, '按删除清单清理旧文件失败：' . $del_err2 . '（已删条目的备份在 runtime/temp/update_tmp/backup）'));
 			}
 			mnbt_updater_progress(['detail' => '已按清单删除 ' . $del_n . ' 个旧文件/目录（备份保留在 runtime/temp/update_tmp/backup）', 'pct' => null]);
 		}
@@ -251,17 +260,20 @@ final class UpdateRunnerController
 		);
 		if ($sql_msg !== '') {
 			mnbt_updater_progress_finish(false, '文件已更新，但升级 SQL 执行失败：' . $sql_msg);
-			json_exit_error('文件已更新，但升级 SQL 执行失败：' . $sql_msg . '（迁移文件已保留，游标停在最后成功的版本，可修复后重跑或手工执行）', [
-				'ver' => $chk['latest'], 'tag' => $chk['tag'],
-				'source' => $used['label'], 'via' => $via_label, 'strip' => $za['strip'], 'files' => $za['files'],
-			]);
+			return $reply(Response::fail(
+				ErrorCode::SERVER_ERROR,
+				'文件已更新，但升级 SQL 执行失败：' . $sql_msg . '（迁移文件已保留，游标停在最后成功的版本，可修复后重跑或手工执行）',
+				[
+					'ver' => $chk['latest'], 'tag' => $chk['tag'],
+					'source' => $used['label'], 'via' => $via_label, 'strip' => $za['strip'], 'files' => $za['files'],
+				]
+			));
 		}
 		mnbt_updater_progress_finish(true, '更新成功～请手动刷新页面');
-		json_exit('更新成功～请手动刷新页面', [
-			'qk' => 1, 'ver' => $chk['latest'], 'tag' => $chk['tag'],
+		return $reply(Response::ok([
+			'ver' => $chk['latest'], 'tag' => $chk['tag'],
 			'source' => $used['label'], 'via' => $via_label, 'strip' => $za['strip'], 'files' => $za['files'],
-		]);
-		return true;
+		], '更新成功～请手动刷新页面'));
 	}
 
 	/**

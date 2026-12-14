@@ -12,8 +12,8 @@ require_once dirname(__DIR__, 3) . '/MPHX/BL.php';
 $mnbtUpdaterController = new \MNBT\Modules\Updater\Http\UpdaterController();
 $mnbtUpdateRunnerController = new \MNBT\Modules\Updater\Http\UpdateRunnerController();
 
-\MNBT\Http\Router::add('POST', '/v1/admin/update/config', [$mnbtUpdaterController, 'saveConfig'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('GET', '/v1/admin/update/check', [$mnbtUpdaterController, 'check'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('GET', '/v1/admin/update/progress', [$mnbtUpdaterController, 'progress'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('GET', '/v1/admin/update/summary', [$mnbtUpdaterController, 'version'], ['scope' => 'admin', 'auth' => 'admin']);
-\MNBT\Http\Router::add('POST', '/v1/admin/update/run', [$mnbtUpdateRunnerController, 'run'], ['scope' => 'admin', 'auth' => 'admin']);
+\MNBT\Http\Router::add('POST', '/v1/admin/update/config', [$mnbtUpdaterController, 'saveConfig'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '保存更新设置']);
+\MNBT\Http\Router::add('GET', '/v1/admin/update/check', [$mnbtUpdaterController, 'check'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '检查最新版本']);
+\MNBT\Http\Router::add('GET', '/v1/admin/update/progress', [$mnbtUpdaterController, 'progress'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '读取更新进度']);
+\MNBT\Http\Router::add('GET', '/v1/admin/update/summary', [$mnbtUpdaterController, 'version'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '仪表盘版本摘要']);
+\MNBT\Http\Router::add('POST', '/v1/admin/update/run', [$mnbtUpdateRunnerController, 'run'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => '执行在线更新']);

@@ -346,11 +346,10 @@ async function startUpdate() {
   pollTimer = setInterval(poll, 1500)
   setTimeout(poll, 1000)
 
-  let raw
+  let res
   try {
-    // 走 /v1/admin/update/run：async 模式下 HTTP 只回 started，终态以 progress.json 为准
-    const res = await systemUpdate()
-    raw = (res && res.raw) || null
+    // 走 /v1/admin/update/run：async 模式下 HTTP 只回统一包络（data.async=1），终态以 progress.json 为准
+    res = await systemUpdate()
   } catch (e) {
     // HTTP 中断不代表后端死了：FPM 下后端仍在跑，继续按进度轮询直到终态/卡死判定
     upd.httpNote = 'HTTP ' + ((e && e.response && e.response.status) || '?') + '（连接已断，若后端仍在跑会自动继续，进度以页面为准）'
@@ -358,15 +357,16 @@ async function startUpdate() {
     return
   }
   updating.value = false
-  // 异步模式：HTTP 只回 202/started，终态完全靠 progress.json
-  if (raw && Number(raw.async) === 1) {
+  const data = (res && res.data && typeof res.data === 'object') ? res.data : {}
+  // 异步模式：HTTP 只回 async/started，终态完全靠 progress.json
+  if (Number(data.async) === 1) {
     upd.detail = '后端已启动，等待进度反馈…'
     return
   }
-  // 同步模式（无 fastcgi_finish_request）：HTTP 响应即终态
-  const ok = !!(raw && (raw.qk === 1 || raw.qk === '1' || raw.code === '更新成功～请手动刷新页面'))
-  let msg = ok ? '更新成功～请手动刷新页面' : ((raw && raw.code) || '更新失败')
-  if (ok && raw && raw.source) msg += '｜' + raw.source + (raw.via ? '（' + raw.via + '）' : '')
+  // 同步模式（无 fastcgi_finish_request）：HTTP 响应即终态，统一包络下结果在 ok/message/data
+  const ok = !!(res && res.ok)
+  let msg = (res && res.message) || (ok ? '更新成功～请手动刷新页面' : '更新失败')
+  if (ok && data.source) msg += '｜' + data.source + (data.via ? '（' + data.via + '）' : '')
   finalize(ok, msg)
 }
 

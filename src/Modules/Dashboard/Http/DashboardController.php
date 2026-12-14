@@ -3,26 +3,26 @@
 namespace MNBT\Modules\Dashboard\Http;
 
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 
 /**
  * 管理端仪表盘数据（R7：原 admin/api/gg.php 的 system_info 与 gglist）
  *
- * 阶段 1 保留旧响应形状：
- *  - 系统信息为纯字段载荷（无 qk/success 包装），前端 parseResult 直接当数据用
+ * 响应统一走 MNBT\Http\Response 包络（R13/P2-2）：
+ *  - 系统信息与公告列表作为 data 返回，前端从 res.data 读取
  *  - 公告列表为远端返回的 JSON（强制按 JSON 解析，非 JSON 一律回空数组，避免把
  *    远端内容原样输出到后台上下文）
  */
 final class DashboardController
 {
 	/** GET /v1/admin/dashboard/system-info 系统信息（与启动注入同源 mnbt_sys_info） */
-	public function systemInfo(array $params, array $ctx): bool
+	public function systemInfo(array $params, array $ctx): Response
 	{
-		$this->json(mnbt_sys_info());
-		return true;
+		return Response::ok(mnbt_sys_info());
 	}
 
 	/** GET /v1/admin/dashboard/ads 远端公告列表 */
-	public function ads(array $params, array $ctx): bool
+	public function ads(array $params, array $ctx): Response
 	{
 		$mn_conf = [];
 		$confFile = ROOT . 'cf_up.php';
@@ -39,15 +39,6 @@ final class DashboardController
 		if (!is_array($decoded)) {
 			$decoded = [];
 		}
-		$this->json($decoded);
-		return true;
-	}
-
-	private function json(array $payload): void
-	{
-		if (!headers_sent()) {
-			header('Content-Type: application/json; charset=UTF-8');
-		}
-		echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+		return Response::ok($decoded);
 	}
 }

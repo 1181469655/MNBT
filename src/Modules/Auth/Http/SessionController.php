@@ -3,19 +3,21 @@
 namespace MNBT\Modules\Auth\Http;
 
 use MNBT\Database\Db;
+use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 
 /**
  * 管理端登录态（R7：原 admin/api/login.php 迁入模块控制器）
  *
  * 登录是免登录端点，路由声明 auth=none；验证码与失败限流仍在本控制器内执行，
  * 因为它们与登录流程强绑定（开启验证码时才启用 IP 维度限流，与旧实现一致）。
- * 响应保持旧形状：json_exit / json_exit_error。
+ * 响应统一走 MNBT\Http\Response 包络（R13/P2-2）。
  */
 final class SessionController
 {
 	/** POST /v1/admin/session 登录 */
-	public function login(array $params, array $ctx): bool
+	public function login(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$conf = $this->conf();
@@ -27,7 +29,7 @@ final class SessionController
 		if (($conf['yzm'] ?? '') === 'true') {
 			// 登录防爆破：IP 维度 10 分钟窗口内最多 10 次失败
 			if (mnbt_throttle_exceeded('login_admin', $ip, 10, 600)) {
-				json_exit_error('失败次数过多，请 10 分钟后再试');
+				return Response::fail(ErrorCode::BUSINESS_REJECTED, '失败次数过多，请 10 分钟后再试');
 			}
 			if (mnbt_captcha_provider()) {
 				// 插件验证码接管：载荷固定为 captchaToken
@@ -39,13 +41,13 @@ final class SessionController
 					: mnbt_captcha_verify($captchaVerification);
 			}
 			if ($captchaRs !== true) {
-				json_exit_error($captchaRs);
+				return Response::fail(ErrorCode::VALIDATION_FAILED, (string)$captchaRs);
 			}
 		}
 
 		if (!hash_equals((string)($conf['user'] ?? ''), $username) || !mnbt_admin_password_verify($pass, (string)($conf['pwd'] ?? ''))) {
 			mnbt_throttle_hit('login_admin', $ip, 600);
-			json_exit_error('用户名或密码错误');
+			return Response::fail(ErrorCode::BUSINESS_REJECTED, '用户名或密码错误');
 		}
 
 		mnbt_throttle_clear('login_admin', $ip);
@@ -61,22 +63,14 @@ final class SessionController
 		$token = authcode($username . "\t" . $session, 'ENCODE', SYS_KEY);
 		mnbt_rotate_login_session();
 		mnbt_set_auth_cookie('admin_token', $token, time() + 604800);
-		if (!headers_sent()) {
-			header('Content-Type: text/html; charset=UTF-8');
-		}
-		json_exit('登陆成功');
-		return true;
+		return Response::ok(null, '登陆成功');
 	}
 
 	/** DELETE /v1/admin/session 注销 */
-	public function logout(array $params, array $ctx): bool
+	public function logout(array $params, array $ctx): Response
 	{
 		mnbt_set_auth_cookie('admin_token', '', time() - 604800);
-		if (!headers_sent()) {
-			header('Content-Type: text/html; charset=UTF-8');
-		}
-		json_exit('您已成功注销本次登陆');
-		return true;
+		return Response::ok(null, '您已成功注销本次登陆');
 	}
 
 	/** @return array<string,mixed> */

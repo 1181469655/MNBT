@@ -4,11 +4,12 @@ namespace MNBT\Modules\Ops\Http;
 
 use MNBT\Database\Db;
 use MNBT\Http\Request;
+use MNBT\Http\Response;
 
 /**
  * 系统修复（R7：原 admin/api/repair.php 的 egn=xtxf）
  *
- * 阶段 1 保留旧响应形状（json_exit 文本）与旧修复语义：
+ * 响应统一走 MNBT\Http\Response 包络（R13/P2-2），修复语义保持不变：
  *  - xx=[1] 重新对齐节点下的站点/FTP/数据库 ID
  *  - xx=[3] 清理历史遗留文件
  *  - xe 与 cf_up.php 的 xf.gne 匹配时清掉一次性修复标记
@@ -16,7 +17,7 @@ use MNBT\Http\Request;
 final class RepairController
 {
 	/** POST /v1/admin/repair 执行修复 */
-	public function run(array $params, array $ctx): bool
+	public function run(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$raw = $request->input('xx');
@@ -43,8 +44,7 @@ final class RepairController
 			}
 		}
 
-		json_exit('修复完成');
-		return true;
+		return Response::ok(null, '修复完成');
 	}
 
 	/** 按宝塔实际站点/FTP/数据库名重写主机记录里的 ID 字段 */

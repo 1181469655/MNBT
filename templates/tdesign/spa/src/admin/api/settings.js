@@ -1,4 +1,4 @@
-import { apiGn, apiRequest } from '@/shared/api/http'
+import { apiRequest } from '@/shared/api/http'
 
 const S = { silent: true }
 
@@ -40,11 +40,6 @@ export function setMonitor(data) {
 /** 主题切换: usertheme / admintheme / dockertheme */
 export function setTheme(usertheme, admintheme, dockertheme = '') {
   return apiRequest('post', '/settings/theme', { usertheme, admintheme, dockertheme })
-}
-
-/** 支付方式列表(走 panel API,如启用支付插件) */
-export function listPaymentMethods() {
-  return apiGn('list_payment_methods', {}, { silent: true })
 }
 
 /** 保存支付方式 */
