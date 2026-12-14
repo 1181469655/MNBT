@@ -1196,8 +1196,7 @@ function mnbt_updater_guard_shutdown()
  * V1.85 迁移链（MPHX/migrations.php / MN_dbver 游标表）的旧式兼容路径：
  * 仅用于执行发布包里遗留的单文件 update/update.sql，按分号逐句跑，不做 DELIMITER 切分。
  * 新版本请改放 update/update_v<3位或4位>_<slug>.sql，走 mnbt_migrations_run。
- * 注意参数顺序是 mysqli(host, user, pwd, dbname[, port])，旧代码把 dbname 和 pwd 传反了，
- * 导致连接总是失败，这里按正确顺序传
+ * 连接统一走 PDO（与迁移链同一条 pdo_mysql 路径）
  * @return string 空串表示成功，否则为错误说明
  */
 function mnbt_updater_run_sql($file, $dbconfig)
@@ -1205,23 +1204,38 @@ function mnbt_updater_run_sql($file, $dbconfig)
 	if (!is_file($file)) return '';
 	$_sql = @file_get_contents($file);
 	if ($_sql === false || trim($_sql) === '') return '';
-	$port = !empty($dbconfig['port']) ? (int)$dbconfig['port'] : 3306;
-	try {
-		$_mysqli = new mysqli($dbconfig['host'], $dbconfig['user'], $dbconfig['pwd'], $dbconfig['dbname'], $port);
-	} catch (Throwable $e) {
-		return '连接数据库出错：' . $e->getMessage();
+	if (!extension_loaded('pdo_mysql')) {
+		return '服务器未启用 pdo_mysql 扩展，无法执行升级 SQL';
 	}
-	if (mysqli_connect_errno()) {
-		return '连接数据库出错：' . mysqli_connect_error();
+	$pdo = null;
+	if (class_exists('MNBT\\Database\\Connection')) {
+		try {
+			$pdo = \MNBT\Database\Connection::pdo($dbconfig);
+		} catch (Throwable $e) {
+			return $e->getMessage();
+		}
+	} else {
+		$port = !empty($dbconfig['port']) ? (int)$dbconfig['port'] : 3306;
+		$dsn = 'mysql:host=' . $dbconfig['host'] . ';port=' . $port . ';dbname=' . $dbconfig['dbname'] . ';charset=utf8';
+		try {
+			$pdo = new PDO($dsn, $dbconfig['user'], $dbconfig['pwd'], [
+				PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT,
+				PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+				PDO::ATTR_EMULATE_PREPARES => false,
+			]);
+		} catch (Throwable $e) {
+			return '连接数据库出错：' . $e->getMessage();
+		}
 	}
-	$_mysqli->query('set names utf8;');
+	if (!$pdo) return '连接数据库出错：无法建立数据库连接';
+	$pdo->query('set names utf8');
 	// MySQL 8 默认严格模式会拦截旧版增量 SQL 里的宽松写法，与 migrations.php 保持一致清空会话 sql_mode
-	$_mysqli->query("set sql_mode = ''");
+	$pdo->query("set sql_mode = ''");
 	foreach (explode(';', $_sql) as $_value) {
 		if (trim((string)$_value) === '') continue;
-		$_mysqli->query($_value);
+		$pdo->query($_value);
 	}
-	$_mysqli->close();
+	$pdo = null;
 	return '';
 }
 

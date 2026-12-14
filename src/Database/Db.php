@@ -6,8 +6,8 @@ namespace MNBT\Database;
  * 数据库访问器（R2）
  *
  * 持有现有全局 $DB（MPHX/db.class.php 的 DB 实例），双向同步 $GLOBALS；
- * 新代码禁止 global $DB。R9 阶段会把 class DB 三份合并为一份 PDO 封装，
- * 届时仅替换本类背后的实现，调用方不变。
+ * 新代码禁止 global $DB。R9 已将 class DB 合并为单一 PDO 封装（复用 Connection::pdo），
+ * 本类背后的实现已切换为 PDO，调用方不变。
  */
 final class Db
 {

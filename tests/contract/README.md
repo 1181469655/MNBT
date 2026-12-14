@@ -125,7 +125,7 @@ curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-
 ## 环境变量与 SKIP 语义
 
 - HTTP 用例：未配置 `--base` 且无 `MNBT_BASE_URL`，或 PHP 缺少 curl 扩展时 SKIP；站点不可达也 SKIP（不伪造 PASS）。
-- `dbDelta`：缺少 `MNBT_DB_HOST` / `MNBT_DB_NAME`（或 mysqli 扩展）时 SKIP。
+- `dbDelta`：缺少 `MNBT_DB_HOST` / `MNBT_DB_NAME`（或 pdo_mysql 扩展）时 SKIP。
 - 常用环境变量：
   - 通用：`MNBT_BASE_URL`
   - 数据库：`MNBT_DB_HOST`、`MNBT_DB_PORT`、`MNBT_DB_USER`、`MNBT_DB_PASS`、`MNBT_DB_NAME`

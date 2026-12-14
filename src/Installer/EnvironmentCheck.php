@@ -18,7 +18,7 @@ final class EnvironmentCheck
 	public static function requiredExtensions(): array
 	{
 		return [
-			'mysqli' => '数据库连接（php-mysqli，通常随 php-mysql 包提供）',
+			'pdo_mysql' => '数据库连接（php-pdo_mysql，通常随 php-mysql 包提供）',
 			'curl' => '与宝塔 API 通信（php-curl）',
 			'mbstring' => '多字节字符串处理（php-mbstring）',
 			'openssl' => '加密密钥与 HTTPS 通信（php-openssl，通常内置）',

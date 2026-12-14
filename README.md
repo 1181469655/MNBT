@@ -31,7 +31,7 @@
 | MySQL | 5.6 ~ 8.x（含 MySQL 8.0+） |
 | Web 服务器 | Nginx / Apache |
 | 宝塔面板 | Linux 版 / Windows 版 |
-| PHP 扩展 | curl、mysqli、json、mbstring |
+| PHP 扩展 | curl、pdo_mysql、json、mbstring |
 
 > ⚠️ **安全说明（php2shell）**：PHP 官方 2026 年修复的 CVE-2026-109618 / CVE-2026-109619（CVSS 9.2）可被未认证攻击者通过构造的 multipart POST 请求远程执行代码，**仅 8.2.35 / 8.3.36 / 8.4.27 / 8.5.12 及更高版本包含补丁**。PHP 7.4 / 8.0 / 8.1 已停止上游维护，永远不会拿到官方补丁，安装在这些版本上的面板只能靠 ini 缓解。安装向导会把这一项标成警示态并要求你勾选「我已知悉当前 PHP 未修复 php2shell，风险自负，继续安装」后才放行——**面板不会以 PHP 版本为由拒绝安装，用不用旧版本由运维自己决定**。
 >

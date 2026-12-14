@@ -24,13 +24,29 @@ final class AdminStep
 	}
 
 	/** 把管理员写入 MN_config；密码存 bcrypt 哈希，不落明文（V1.87 起安装即哈希） */
-	public static function apply(\mysqli $db, string $adminUser, string $adminPwd): void
+	public static function apply(\PDO $db, string $adminUser, string $adminPwd): void
 	{
 		$hash = password_hash($adminPwd, PASSWORD_DEFAULT);
-		$st = $db->prepare("UPDATE `MN_config` SET `user`=?, `pwd`=? WHERE `id`='1'");
-		if (!$st) throw new \RuntimeException('写入管理员失败：' . $db->error);
-		$st->bind_param('ss', $adminUser, $hash);
-		if (!$st->execute()) throw new \RuntimeException('写入管理员失败：' . $st->error);
-		$st->close();
+		try {
+			$st = $db->prepare("UPDATE `MN_config` SET `user`=?, `pwd`=? WHERE `id`='1'");
+		} catch (\Throwable $e) {
+			throw new \RuntimeException('写入管理员失败：' . $e->getMessage());
+		}
+		if (!$st) {
+			$info = $db->errorInfo();
+			throw new \RuntimeException('写入管理员失败：' . (string)($info[2] ?? ''));
+		}
+		try {
+			$ok = $st->execute([$adminUser, $hash]);
+		} catch (\Throwable $e) {
+			$st->closeCursor();
+			throw new \RuntimeException('写入管理员失败：' . $e->getMessage());
+		}
+		if (!$ok) {
+			$info = $st->errorInfo();
+			$st->closeCursor();
+			throw new \RuntimeException('写入管理员失败：' . (string)($info[2] ?? ''));
+		}
+		$st->closeCursor();
 	}
 }

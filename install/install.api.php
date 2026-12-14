@@ -133,7 +133,7 @@ switch ($action) {
 
         // 站点与管理员写入（含 skip 模式：只更新配置不动表结构）
         try {
-            $db = MNBT\Database\Connection::mysqli($dbconfig);
+            $db = MNBT\Database\Connection::pdo($dbconfig);
             SiteStep::apply($db, $site['data']['site_name'], $site['data']['site_qq'], $site['data']['site_gg'], date('Y-m-d'));
             AdminStep::apply($db, $admin['data']['admin_user'], $admin['data']['admin_pwd']);
         } catch (\RuntimeException $e) {

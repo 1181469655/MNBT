@@ -132,27 +132,70 @@ function mnbt_sql_statements($sql)
 	return $stmts;
 }
 
-/** 用 $dbconfig 建一个 mysqli（关闭异常模式，保持 query 返回 false 的旧语义）；失败写 $err 返回 null */
+/** 读取 PDO/PDOStatement 的错误码与错误文本（静默模式返回 false 时使用） */
+function mnbt_migrations_error_info($source)
+{
+	$errno = 0;
+	$msg = '';
+	if (is_object($source) && method_exists($source, 'errorInfo')) {
+		try {
+			$info = $source->errorInfo();
+		} catch (Throwable $e) {
+			$info = null;
+		}
+		if (is_array($info)) {
+			if (isset($info[1]) && $info[1] !== null) $errno = (int)$info[1];
+			if (isset($info[2]) && $info[2] !== null) $msg = (string)$info[2];
+			if ($msg === '' && isset($info[0]) && $info[0] !== null && $info[0] !== '00000') $msg = (string)$info[0];
+		}
+	}
+	return array($errno, $msg);
+}
+
+/** 异常（如外部传入的 PDO 处于异常模式）转成与静默模式一致的错误码/文本 */
+function mnbt_migrations_exception_info($e)
+{
+	$errno = 0;
+	$msg = $e->getMessage();
+	if ($e instanceof PDOException && is_array($e->errorInfo)) {
+		if (isset($e->errorInfo[1]) && $e->errorInfo[1] !== null) $errno = (int)$e->errorInfo[1];
+		if (isset($e->errorInfo[2]) && $e->errorInfo[2] !== null && $e->errorInfo[2] !== '') $msg = (string)$e->errorInfo[2];
+	} elseif (is_numeric($e->getCode())) {
+		$errno = (int)$e->getCode();
+	}
+	return array($errno, $msg);
+}
+
+/** 用 $dbconfig 建一个 PDO 连接（静默模式，保持 query 返回 false 的旧语义）；失败写 $err 返回 null */
 function mnbt_migrations_db($dbconfig, &$err)
 {
 	$err = '';
-	if (!class_exists('mysqli')) {
-		$err = '服务器未启用 mysqli 扩展，无法执行升级 SQL';
+	if (!extension_loaded('pdo_mysql')) {
+		$err = '服务器未启用 pdo_mysql 扩展，无法执行升级 SQL';
 		return null;
 	}
-	if (function_exists('mysqli_report')) @mysqli_report(MYSQLI_REPORT_OFF);
+	if (class_exists('MNBT\\Database\\Connection')) {
+		try {
+			return \MNBT\Database\Connection::pdo($dbconfig);
+		} catch (Throwable $e) {
+			$err = $e->getMessage();
+			return null;
+		}
+	}
 	$port = !empty($dbconfig['port']) ? (int)$dbconfig['port'] : 3306;
+	$dsn = 'mysql:host=' . $dbconfig['host'] . ';port=' . $port . ';dbname=' . $dbconfig['dbname'] . ';charset=utf8';
 	try {
-		$db = @new mysqli($dbconfig['host'], $dbconfig['user'], $dbconfig['pwd'], $dbconfig['dbname'], $port);
+		$db = new PDO($dsn, $dbconfig['user'], $dbconfig['pwd'], array(
+			PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT,
+			PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+			PDO::ATTR_EMULATE_PREPARES => false,
+			PDO::ATTR_STRINGIFY_FETCHES => true,
+		));
 	} catch (Throwable $e) {
 		$err = '连接数据库出错：' . $e->getMessage();
 		return null;
 	}
-	if (mysqli_connect_errno()) {
-		$err = '连接数据库出错：' . mysqli_connect_error();
-		return null;
-	}
-	$db->set_charset('utf8');
+	$db->query("set names utf8");
 	$db->query("set sql_mode = ''");
 	return $db;
 }
@@ -165,21 +208,34 @@ function mnbt_migrations_ensure($db, &$err)
 		. "`file` varchar(191) NOT NULL DEFAULT '',"
 		. "`applied_at` datetime NOT NULL,"
 		. "PRIMARY KEY (`version`)) ENGINE=MyISAM DEFAULT CHARSET=utf8";
-	if ($db->query($sql) === false) {
-		$err = '创建迁移记录表 MN_dbver 失败：' . $db->error;
+	try {
+		$res = $db->query($sql);
+	} catch (Throwable $e) {
+		$info = mnbt_migrations_exception_info($e);
+		$err = '创建迁移记录表 MN_dbver 失败：' . $info[1];
 		return false;
 	}
+	if ($res === false) {
+		$info = mnbt_migrations_error_info($db);
+		$err = '创建迁移记录表 MN_dbver 失败：' . $info[1];
+		return false;
+	}
+	if ($res instanceof PDOStatement) $res->closeCursor();
 	return true;
 }
 
 /** 当前库已应用到的版本（高水位游标）；无记录返回 0 */
 function mnbt_migrations_cursor($db)
 {
-	$r = $db->query("SELECT MAX(`version`) AS v FROM `MN_dbver`");
+	try {
+		$r = $db->query("SELECT MAX(`version`) AS v FROM `MN_dbver`");
+	} catch (Throwable $e) {
+		return 0;
+	}
 	if (!$r) return 0;
-	$row = $r->fetch_assoc();
-	if (is_object($r)) $r->free();
-	return isset($row['v']) ? (int)$row['v'] : 0;
+	$row = $r->fetch(PDO::FETCH_ASSOC);
+	if ($r instanceof PDOStatement) $r->closeCursor();
+	return is_array($row) && isset($row['v']) ? (int)$row['v'] : 0;
 }
 
 /** 记录某版本已应用（REPLACE 防主键冲突） */
@@ -187,16 +243,31 @@ function mnbt_migrations_record($db, $version, $file)
 {
 	$version = (int)$version;
 	$now = date('Y-m-d H:i:s');
-	$stmt = $db->prepare("REPLACE INTO `MN_dbver`(`version`,`file`,`applied_at`) VALUES(?,?,?)");
-	if ($stmt) {
-		$stmt->bind_param('iss', $version, $file, $now);
-		$stmt->execute();
-		$stmt->close();
-		return;
+	try {
+		$stmt = $db->prepare("REPLACE INTO `MN_dbver`(`version`,`file`,`applied_at`) VALUES(?,?,?)");
+	} catch (Throwable $e) {
+		$stmt = false;
 	}
-	// 兜底：预处理不可用时走转义拼接
-	$safe_file = $db->real_escape_string($file);
-	$db->query("REPLACE INTO `MN_dbver`(`version`,`file`,`applied_at`) VALUES($version,'$safe_file','$now')");
+	if ($stmt) {
+		try {
+			$stmt->bindValue(1, $version, PDO::PARAM_INT);
+			$stmt->bindValue(2, (string)$file, PDO::PARAM_STR);
+			$stmt->bindValue(3, $now, PDO::PARAM_STR);
+			$ok = $stmt->execute();
+		} catch (Throwable $e) {
+			$ok = false;
+		}
+		if ($stmt instanceof PDOStatement) $stmt->closeCursor();
+		if ($ok) return;
+	}
+	// 兜底：预处理不可用时走 quote 转义拼接
+	try {
+		$safe_file = $db->quote((string)$file);
+	} catch (Throwable $e) {
+		$safe_file = false;
+	}
+	if (!is_string($safe_file)) $safe_file = "'" . addslashes((string)$file) . "'";
+	$db->query('REPLACE INTO `MN_dbver`(`version`,`file`,`applied_at`) VALUES(' . $version . ',' . $safe_file . ',\'' . $now . '\')');
 }
 
 /** 顺序执行一组语句；容忍"已存在"类错误，其余即视为致命并停止 */
@@ -205,14 +276,23 @@ function mnbt_migrations_exec($db, $stmts, &$err)
 	$tol = mnbt_migrations_tolerant_errno();
 	foreach ($stmts as $st) {
 		if (trim($st) === '') continue;
-		$res = $db->query($st);
-		if ($res === false) {
-			if (in_array($db->errno, $tol, true)) { continue; }
+		try {
+			$res = $db->query($st);
+		} catch (Throwable $e) {
+			$info = mnbt_migrations_exception_info($e);
+			if (in_array($info[0], $tol, true)) continue;
 			$preview = function_exists('mb_substr') ? mb_substr($st, 0, 140) : substr($st, 0, 420);
-			$err = 'SQL 错误 ' . $db->errno . '：' . $db->error . '（语句：' . $preview . '…）';
+			$err = 'SQL 错误 ' . $info[0] . '：' . $info[1] . '（语句：' . $preview . '…）';
 			return false;
 		}
-		if (is_object($res)) $res->free();
+		if ($res === false) {
+			$info = mnbt_migrations_error_info($db);
+			if (in_array($info[0], $tol, true)) { continue; }
+			$preview = function_exists('mb_substr') ? mb_substr($st, 0, 140) : substr($st, 0, 420);
+			$err = 'SQL 错误 ' . $info[0] . '：' . $info[1] . '（语句：' . $preview . '…）';
+			return false;
+		}
+		if ($res instanceof PDOStatement) $res->closeCursor();
 	}
 	return true;
 }
@@ -261,7 +341,7 @@ function mnbt_migrations_run($dbconfig, $dirs, $target, &$err, $on_progress = nu
 	if (!$files) return $applied; // 无迁移文件视为无需变更
 	$db = mnbt_migrations_db($dbconfig, $conn_err);
 	if ($db === null) { $err = $conn_err; return $applied; }
-	if (!mnbt_migrations_ensure($db, $err)) { $db->close(); return $applied; }
+	if (!mnbt_migrations_ensure($db, $err)) { $db = null; return $applied; }
 	$cursor = mnbt_migrations_cursor($db);
 	$queue = array();
 	foreach ($files as $f) {
@@ -282,7 +362,7 @@ function mnbt_migrations_run($dbconfig, $dirs, $target, &$err, $on_progress = nu
 		mnbt_migrations_record($db, $f['version'], $f['name']);
 		$applied[] = $f['name'];
 	}
-	$db->close();
+	$db = null;
 	if ($err !== '') return array(); // 有错：整链视为失败，交由上层保留文件、提示手工处理
 	if ($on_progress) call_user_func($on_progress, ['type' => 'done', 'applied' => $applied]);
 	return $applied;
@@ -300,11 +380,11 @@ function mnbt_migrations_seed($dbconfig, $version, &$err)
 	if ($version <= 0) { $err = '基线版本号无效'; return false; }
 	$db = mnbt_migrations_db($dbconfig, $conn_err);
 	if ($db === null) { $err = $conn_err; return false; }
-	if (!mnbt_migrations_ensure($db, $err)) { $db->close(); return false; }
+	if (!mnbt_migrations_ensure($db, $err)) { $db = null; return false; }
 	if (mnbt_migrations_cursor($db) < $version) {
 		mnbt_migrations_record($db, $version, '__baseline__');
 	}
-	$db->close();
+	$db = null;
 	return true;
 }
 ?>

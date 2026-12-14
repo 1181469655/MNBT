@@ -32,37 +32,38 @@ final class SchemaStep
 	}
 
 	/** 连接（参数来自安装状态） */
-	private static function db(InstallerState $state): \mysqli
+	private static function db(InstallerState $state): \PDO
 	{
-		return Connection::mysqli($state->dbconfig());
+		return Connection::pdo($state->dbconfig());
 	}
 
 	/** 表是否存在（忽略大小写，兼容跨系统迁移场景） */
-	private static function tableExists(\mysqli $db, string $table): bool
+	private static function tableExists(\PDO $db, string $table): bool
 	{
 		$res = $db->query('SHOW TABLES');
 		if (!$res) return false;
-		while ($row = $res->fetch_assoc()) {
-			if (strcasecmp((string)reset($row), $table) === 0) {
-				$res->free();
-				return true;
+		$found = false;
+		while ($row = $res->fetch(\PDO::FETCH_NUM)) {
+			if (strcasecmp((string)($row[0] ?? ''), $table) === 0) {
+				$found = true;
+				break;
 			}
 		}
-		$res->free();
-		return false;
+		$res->closeCursor();
+		return $found;
 	}
 
 	/** 规范表名 → 实际表名映射（忽略大小写） */
-	private static function tableCaseMap(\mysqli $db, array $canonicalList): array
+	private static function tableCaseMap(\PDO $db, array $canonicalList): array
 	{
 		$map = [];
 		$res = $db->query('SHOW TABLES');
 		if (!$res) return $map;
 		$existing = [];
-		while ($row = $res->fetch_assoc()) {
-			$existing[] = (string)reset($row);
+		while ($row = $res->fetch(\PDO::FETCH_NUM)) {
+			$existing[] = (string)($row[0] ?? '');
 		}
-		$res->free();
+		$res->closeCursor();
 		foreach ($canonicalList as $canon) {
 			foreach ($existing as $real) {
 				if (strcasecmp($real, $canon) === 0) {
@@ -75,15 +76,15 @@ final class SchemaStep
 	}
 
 	/** 读取表的全部列名（小写），表不存在返回空数组 */
-	private static function tableColumns(\mysqli $db, string $table): array
+	private static function tableColumns(\PDO $db, string $table): array
 	{
 		$cols = [];
 		$res = $db->query("SHOW COLUMNS FROM `{$table}`");
 		if (!$res) return $cols;
-		while ($row = $res->fetch_assoc()) {
-			$cols[] = strtolower((string)$row['Field']);
+		while ($row = $res->fetch(\PDO::FETCH_ASSOC)) {
+			$cols[] = strtolower((string)($row['Field'] ?? ''));
 		}
-		$res->free();
+		$res->closeCursor();
 		return $cols;
 	}
 
@@ -113,10 +114,10 @@ final class SchemaStep
 		$res = $db->query('SHOW TABLES');
 		$existing = [];
 		if ($res) {
-			while ($row = $res->fetch_assoc()) {
-				$existing[] = strtolower((string)reset($row));
+			while ($row = $res->fetch(\PDO::FETCH_NUM)) {
+				$existing[] = strtolower((string)($row[0] ?? ''));
 			}
-			$res->free();
+			$res->closeCursor();
 		}
 		foreach (self::standardTables() as $tbl) {
 			if (!in_array(strtolower($tbl), $existing, true)) {
@@ -132,8 +133,8 @@ final class SchemaStep
 		];
 		foreach ($missing as [$sql, $label]) {
 			$res = $db->query($sql);
-			$found = $res instanceof \mysqli_result ? (bool)$res->fetch_assoc() : false;
-			if ($res) $res->free();
+			$found = $res ? (bool)$res->fetch(\PDO::FETCH_NUM) : false;
+			if ($res) $res->closeCursor();
 			if (!$found) {
 				$result['need_upgrade'] = true;
 				$result['missing_columns'][] = $label;
@@ -180,7 +181,8 @@ final class SchemaStep
 						$applied++;
 					} else {
 						$failed++;
-						$error .= $db->error . '<br/>';
+						$info = $db->errorInfo();
+						$error .= (string)($info[2] ?? '') . '<br/>';
 					}
 				}
 			}
@@ -245,7 +247,7 @@ final class SchemaStep
 	 * 顺序执行 SQL 文件；容忍"对象已存在"类错误码（中断重跑幂等），其余按失败累计
 	 * @param callable|null $skipCheck 每条语句的跳过判定（如 CREATE TABLE 已存在）
 	 */
-	private static function execFile(\mysqli $db, string $file, ?callable $skipCheck, int &$applied, int &$failed, string &$error): bool
+	private static function execFile(\PDO $db, string $file, ?callable $skipCheck, int &$applied, int &$failed, string &$error): bool
 	{
 		$sql = @file_get_contents($file);
 		if ($sql === false || trim($sql) === '') {
@@ -256,16 +258,20 @@ final class SchemaStep
 			$q = trim($q);
 			if ($q === '') continue;
 			if ($skipCheck && $skipCheck($q)) continue;
-			if ($db->query($q)) {
+			$res = $db->query($q);
+			if ($res !== false) {
+				if ($res instanceof \PDOStatement) $res->closeCursor();
 				$applied++;
 				continue;
 			}
-			if (in_array($db->errno, self::TOLERANT_ERRNO, true)) {
+			$info = $db->errorInfo();
+			$errno = (int)($info[1] ?? 0);
+			if (in_array($errno, self::TOLERANT_ERRNO, true)) {
 				$applied++; // 幂等：对象已存在，跳过
 				continue;
 			}
 			$failed++;
-			$error .= $db->error . '<br/>';
+			$error .= (string)($info[2] ?? '') . '<br/>';
 		}
 		return $failed === 0;
 	}

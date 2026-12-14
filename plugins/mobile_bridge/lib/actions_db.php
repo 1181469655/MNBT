@@ -13,7 +13,7 @@
  * - db.sql.import 两种形态：① APP 现在的单次 multipart（file 字段）——bridge 把文件落到站点根目录
  *   再交核心 sqldr 导入，导入完删掉自己落的临时文件；② 超大 SQL 的正规姿势：先 file.upload 分片传进
  *   站点目录，再只传 path/filename（免 413）。两种都靠核心做 .sql 校验与数据库空间配额。
- * - db.delete_all 代理核心 Delalldatabase（localhost mysqli 与面板同进程、同可达性），
+ * - db.delete_all 代理核心 Delalldatabase（localhost PDO 与面板同进程、同可达性），
  *   bridge 只额外做一次只读 SHOW TABLES 计数喂 APP 的文案，连不上库就回 0 不影响清空本身。
  * - 日志分工：核心 database.php 的 add/del/download/restore 与 site.php 的 sqldr 自带 logjl，bridge 不重复记；
  *   Delalldatabase 的 logjl 排在 json_exit 之后永远跑不到、databaseaq1 核心压根没记 —— 这两条由 bridge 补。
@@ -138,18 +138,35 @@ if (!function_exists('mnbt_app_db_table_count')) {
 	function mnbt_app_db_table_count()
 	{
 		global $yhc;
-		if (!function_exists('mysqli_connect')) return -1;
+		if (!extension_loaded('pdo_mysql')) return -1;
 		$user = (string)($yhc['sqluser'] ?? '');
 		if ($user === '') return -1;
-		$conn = @mysqli_connect('localhost', $user, (string)mnbt_secret_decrypt($yhc['sqlpass'] ?? ''), $user);
-		if (!$conn) return -1;
-		$count = -1;
-		$res = @mysqli_query($conn, "SHOW TABLES");
-		if ($res) {
-			$count = (int)@mysqli_num_rows($res);
-			if (function_exists('mysqli_free_result')) @mysqli_free_result($res);
+		$conn = null;
+		try {
+			$conn = new \PDO(
+				'mysql:host=localhost;dbname=' . $user . ';charset=utf8',
+				$user,
+				(string)mnbt_secret_decrypt($yhc['sqlpass'] ?? ''),
+				[
+					\PDO::ATTR_ERRMODE => \PDO::ERRMODE_SILENT,
+					\PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_NUM,
+				]
+			);
+		} catch (\Throwable $e) {
+			return -1;
 		}
-		@mysqli_close($conn);
+		$count = -1;
+		try {
+			$res = $conn->query('SHOW TABLES');
+			if ($res instanceof \PDOStatement) {
+				$rows = $res->fetchAll(\PDO::FETCH_NUM);
+				$count = is_array($rows) ? count($rows) : 0;
+				$res->closeCursor();
+			}
+		} catch (\Throwable $e) {
+			$count = -1;
+		}
+		$conn = null;
 		return $count;
 	}
 }

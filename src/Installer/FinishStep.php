@@ -58,13 +58,13 @@ final class FinishStep
 	public static function verify(InstallerState $state, bool $checkCursor = true): array
 	{
 		try {
-			$db = Connection::mysqli($state->dbconfig());
+			$db = Connection::pdo($state->dbconfig());
 		} catch (\RuntimeException $e) {
 			return ['ok' => false, 'msg' => '完成校验失败：' . $e->getMessage()];
 		}
 		$res = $db->query("SELECT `user` FROM `MN_config` WHERE `id`='1'");
-		$admin = $res ? $res->fetch_assoc() : null;
-		if ($res) $res->free();
+		$admin = $res ? $res->fetch(\PDO::FETCH_ASSOC) : false;
+		if ($res) $res->closeCursor();
 		if (!$admin || ($admin['user'] ?? '') === '') {
 			return ['ok' => false, 'msg' => '完成校验失败：MN_config 中没有管理员账号'];
 		}

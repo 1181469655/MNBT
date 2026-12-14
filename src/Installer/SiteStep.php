@@ -34,12 +34,28 @@ final class SiteStep
 	}
 
 	/** 把站点信息写入 MN_config（date 为安装日期） */
-	public static function apply(\mysqli $db, string $siteName, string $siteQq, string $siteGg, string $date): void
+	public static function apply(\PDO $db, string $siteName, string $siteQq, string $siteGg, string $date): void
 	{
-		$st = $db->prepare("UPDATE `MN_config` SET `name`=?, `qqh`=?, `gg`=?, `date`=? WHERE `id`='1'");
-		if (!$st) throw new \RuntimeException('写入站点配置失败：' . $db->error);
-		$st->bind_param('ssss', $siteName, $siteQq, $siteGg, $date);
-		if (!$st->execute()) throw new \RuntimeException('写入站点配置失败：' . $st->error);
-		$st->close();
+		try {
+			$st = $db->prepare("UPDATE `MN_config` SET `name`=?, `qqh`=?, `gg`=?, `date`=? WHERE `id`='1'");
+		} catch (\Throwable $e) {
+			throw new \RuntimeException('写入站点配置失败：' . $e->getMessage());
+		}
+		if (!$st) {
+			$info = $db->errorInfo();
+			throw new \RuntimeException('写入站点配置失败：' . (string)($info[2] ?? ''));
+		}
+		try {
+			$ok = $st->execute([$siteName, $siteQq, $siteGg, $date]);
+		} catch (\Throwable $e) {
+			$st->closeCursor();
+			throw new \RuntimeException('写入站点配置失败：' . $e->getMessage());
+		}
+		if (!$ok) {
+			$info = $st->errorInfo();
+			$st->closeCursor();
+			throw new \RuntimeException('写入站点配置失败：' . (string)($info[2] ?? ''));
+		}
+		$st->closeCursor();
 	}
 }

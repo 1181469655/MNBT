@@ -39,7 +39,7 @@ final class DatabaseStep
 		}
 
 		try {
-			$db = Connection::mysqli($dbconfig);
+			$db = Connection::pdo($dbconfig);
 		} catch (\RuntimeException $e) {
 			$enumMsg = [
 				2002 => '连接数据库失败，数据库地址填写错误！',
@@ -60,14 +60,15 @@ final class DatabaseStep
 		$dbError = '';
 		$res = $db->query('SHOW TABLES');
 		if ($res) {
-			while ($row = $res->fetch_assoc()) {
-				$tbl = (string)reset($row);
+			while ($row = $res->fetch(\PDO::FETCH_NUM)) {
+				$tbl = (string)($row[0] ?? '');
 				$allTables[] = $tbl;
 				if (strcasecmp($tbl, 'MN_config') === 0) $inTable = true;
 			}
-			$res->free();
+			$res->closeCursor();
 		} else {
-			$dbError = $db->error ?: '';
+			$info = $db->errorInfo();
+			$dbError = (string)($info[2] ?? '');
 		}
 
 		return ['ok' => true, 'msg' => '数据库信息保存成功', 'data' => [

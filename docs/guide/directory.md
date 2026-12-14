@@ -52,7 +52,7 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │
 ├── MPHX/                     # 核心框架
 │   ├── common.php            # 全局初始化（数据库/配置/错误日志）
-│   ├── db.class.php          # 三合一 DB 类（MySQLi + MySQL 降级 + SQLite PDO）
+│   ├── db.class.php          # 统一 PDO DB 类（MySQL 复用 Connection::pdo / SQLite）
 │   ├── function.php          # 工具函数（json_exit/daddslashes/logjl/send_post）
 │   ├── Response.php          # 统一响应处理类
 │   ├── member.php            # 登录认证（Cookie Token）
@@ -92,8 +92,7 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 ├── install/                  # 安装向导
 │   ├── index.php             # 安装步骤页面
 │   ├── install.api.php       # 安装接口（检测 PHP 是否已修复 php2shell，未修复需勾选风险确认，不拦截版本）
-│   ├── install.sql           # 完整数据库表结构（含监控表/节点表/违禁词扫描表/插件表）
-│   └── db.class.php          # 安装专用数据库类
+│   └── install.sql           # 完整数据库表结构（含监控表/节点表/违禁词扫描表/插件表）
 │
 ├── jk.php                    # 域名/文件监控
 ├── jk_monitor.php            # 监控计划任务执行脚本（URL检测/资源阈值/到期提醒）

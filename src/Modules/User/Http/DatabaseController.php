@@ -143,21 +143,38 @@ final class DatabaseController
 	{
 		$host = (array)(NodeContext::host() ?? []);
 		$dbUser = (string)($host['sqluser'] ?? '');
-		$conn = mysqli_connect('localhost', $dbUser, mnbt_secret_decrypt((string)($host['sqlpass'] ?? '')), $dbUser);
+		$conn = null;
+		if (extension_loaded('pdo_mysql')) {
+			try {
+				$conn = new \PDO(
+					'mysql:host=localhost;dbname=' . $dbUser . ';charset=utf8',
+					$dbUser,
+					mnbt_secret_decrypt((string)($host['sqlpass'] ?? '')),
+					[
+						\PDO::ATTR_ERRMODE => \PDO::ERRMODE_SILENT,
+						\PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_NUM,
+					]
+				);
+			} catch (\Throwable $e) {
+				$conn = null;
+			}
+		}
 		if (!$conn) {
 			NodeContext::message('数据库连接失败请联系开发人员', ErrorCode::SERVER_ERROR);
 		}
 		$tables = [];
-		$result = mysqli_query($conn, 'SHOW TABLES');
-		if ($result instanceof \mysqli_result) {
-			while ($row = mysqli_fetch_array($result)) {
-				$tables[] = (string)$row[0];
+		$result = $conn->query('SHOW TABLES');
+		if ($result instanceof \PDOStatement) {
+			while ($row = $result->fetch(\PDO::FETCH_NUM)) {
+				$tables[] = (string)($row[0] ?? '');
 			}
+			$result->closeCursor();
 		}
 		// 表名来自 SHOW TABLES，但 MySQL 表名可以包含反引号，统一加引号并转义内部反引号
 		foreach ($tables as $table) {
-			mysqli_query($conn, 'DROP TABLE IF EXISTS `' . str_replace('`', '``', $table) . '`');
+			$conn->query('DROP TABLE IF EXISTS `' . str_replace('`', '``', $table) . '`');
 		}
+		$conn = null;
 		logjl((string)($host['user'] ?? ''), '清空数据库', '清空了所有数据库表（共 ' . count($tables) . ' 张）', '清空成功', Db::instance());
 		return Response::ok(null, '删除成功');
 	}

@@ -111,27 +111,35 @@ function flow_db_snapshot(array $tables): ?array
 {
 	$host = getenv('MNBT_DB_HOST') ?: '';
 	$name = getenv('MNBT_DB_NAME') ?: '';
-	if ($host === '' || $name === '' || !function_exists('mysqli_connect')) {
+	if ($host === '' || $name === '' || !extension_loaded('pdo_mysql')) {
 		return null;
 	}
-	$conn = @mysqli_connect(
-		$host,
-		getenv('MNBT_DB_USER') ?: '',
-		getenv('MNBT_DB_PASS') ?: '',
-		$name,
-		(int)(getenv('MNBT_DB_PORT') ?: 3306)
-	);
-	if (!$conn) {
+	try {
+		$port = (int)(getenv('MNBT_DB_PORT') ?: 3306);
+		$conn = new \PDO(
+			'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $name . ';charset=utf8',
+			getenv('MNBT_DB_USER') ?: '',
+			getenv('MNBT_DB_PASS') ?: '',
+			[
+				\PDO::ATTR_ERRMODE => \PDO::ERRMODE_SILENT,
+				\PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+			]
+		);
+		$snapshot = [];
+		foreach ($tables as $table) {
+			$safeTable = str_replace('`', '', (string)$table);
+			$stmt = $conn->query('SELECT COUNT(*) AS c FROM `' . $safeTable . '`');
+			$row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
+			if ($stmt instanceof \PDOStatement) {
+				$stmt->closeCursor();
+			}
+			$snapshot[$table] = is_array($row) ? (int)$row['c'] : -1;
+		}
+		$conn = null;
+		return $snapshot;
+	} catch (\Throwable $e) {
 		return null;
 	}
-	$snapshot = [];
-	foreach ($tables as $table) {
-		$result = @mysqli_query($conn, 'SELECT COUNT(*) AS c FROM `' . str_replace('`', '', $table) . '`');
-		$row = $result ? mysqli_fetch_assoc($result) : null;
-		$snapshot[$table] = $row ? (int)$row['c'] : -1;
-	}
-	mysqli_close($conn);
-	return $snapshot;
 }
 
 function flow_json(string $body): ?array

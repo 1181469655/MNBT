@@ -164,7 +164,7 @@ mnbt_register_route('POST', '/account/api/register', function ($params, $ctx) {
 		user_info_json('注册失败，请稍后重试');
 	}
 
-	// 取自增 ID（兼容 MySQLi / SQLite）
+	// 取自增 ID（兼容 PDO / SQLite）
 	$new_row = Db::row("SELECT id FROM MN_plugin_user WHERE username=? LIMIT 1", [$username]);
 	$new_id = $new_row ? (int)$new_row['id'] : 0;
 	user_info_auth_login($new_id, $hash);

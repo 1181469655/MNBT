@@ -13,7 +13,7 @@ description: 环境要求、安装部署步骤与快速开始
 | MySQL | 5.6 ~ 8.x（含 MySQL 8.0+） |
 | Web 服务器 | Nginx / Apache |
 | 宝塔面板 | Linux 版 / Windows 版 |
-| PHP 扩展 | curl、mysqli、json、mbstring |
+| PHP 扩展 | curl、pdo_mysql、json、mbstring |
 | Composer | 可选（仅用于 PHPMailer 安装） |
 
 > 已修复 `each()`、`count($string)`、`get_magic_quotes_gpc()` 等 PHP 8 废弃语法；所有 SQL 已迁移至参数化查询。面板代码本身仍兼容 PHP 7.4 ~ 8.4 语法，上面的版本建议是**安全要求**而非语法要求，安装向导只做提示与风险确认，不按版本拒绝安装。

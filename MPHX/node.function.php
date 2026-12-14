@@ -21,8 +21,14 @@ function mnbt_node_random_id($prefix) {
 function mnbt_node_query_ignore_duplicate_column($DB, $sql) {
     try {
         return $DB->query($sql);
-    } catch (mysqli_sql_exception $e) {
-        if ((int)$e->getCode() === 1060 || stripos($e->getMessage(), 'Duplicate column name') !== false) {
+    } catch (Throwable $e) {
+        $errno = 0;
+        if ($e instanceof PDOException && is_array($e->errorInfo) && isset($e->errorInfo[1])) {
+            $errno = (int)$e->errorInfo[1];
+        } elseif (is_numeric($e->getCode())) {
+            $errno = (int)$e->getCode();
+        }
+        if ($errno === 1060 || stripos($e->getMessage(), 'Duplicate column name') !== false) {
             return false;
         }
         throw $e;

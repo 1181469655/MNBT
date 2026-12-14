@@ -15,31 +15,31 @@ function contract_db_counts(array $tables): ?array
 {
 	$host = contract_env('MNBT_DB_HOST');
 	$name = contract_env('MNBT_DB_NAME');
-	if ($host === '' || $name === '' || !function_exists('mysqli_connect')) {
+	if ($host === '' || $name === '' || !extension_loaded('pdo_mysql')) {
 		return null;
 	}
 	try {
-		$conn = @mysqli_connect(
-			$host,
+		$port = (int)(contract_env('MNBT_DB_PORT') ?: 3306);
+		$conn = new \PDO(
+			'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $name . ';charset=utf8',
 			contract_env('MNBT_DB_USER'),
 			contract_env('MNBT_DB_PASS'),
-			$name,
-			(int)(contract_env('MNBT_DB_PORT') ?: 3306)
+			[
+				\PDO::ATTR_ERRMODE => \PDO::ERRMODE_SILENT,
+				\PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+			]
 		);
-		if (!$conn) {
-			return null;
-		}
 		$counts = [];
 		foreach ($tables as $table) {
 			$table = str_replace('`', '', (string)$table);
-			$result = @mysqli_query($conn, 'SELECT COUNT(*) AS c FROM `' . $table . '`');
-			$row = $result ? mysqli_fetch_assoc($result) : null;
-			$counts[$table] = $row ? (int)$row['c'] : -1;
-			if ($result) {
-				mysqli_free_result($result);
+			$stmt = $conn->query('SELECT COUNT(*) AS c FROM `' . $table . '`');
+			$row = $stmt ? $stmt->fetch(\PDO::FETCH_ASSOC) : false;
+			if ($stmt instanceof \PDOStatement) {
+				$stmt->closeCursor();
 			}
+			$counts[$table] = is_array($row) ? (int)$row['c'] : -1;
 		}
-		mysqli_close($conn);
+		$conn = null;
 		return $counts;
 	} catch (\Throwable $e) {
 		return null;
@@ -75,7 +75,7 @@ function contract_run_http_case(array $case, string $root, string $base): array
 	$expect = is_array($case['expect'] ?? null) ? $case['expect'] : [];
 	$dbDelta = is_array($expect['dbDelta'] ?? null) ? $expect['dbDelta'] : [];
 	if ($dbDelta !== []) {
-		if (contract_env('MNBT_DB_HOST') === '' || contract_env('MNBT_DB_NAME') === '' || !function_exists('mysqli_connect')) {
+		if (contract_env('MNBT_DB_HOST') === '' || contract_env('MNBT_DB_NAME') === '' || !extension_loaded('pdo_mysql')) {
 			return ['status' => 'skip', 'detail' => '需要 dbDelta 断言但缺少数据库环境（MNBT_DB_HOST/NAME/USER/PASS）'];
 		}
 	}

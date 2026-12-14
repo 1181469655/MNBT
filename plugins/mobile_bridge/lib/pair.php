@@ -52,7 +52,8 @@ if (!function_exists('mnbt_app_pair_consume')) {
 		// 抢占成功与否以「回读是否为已用」为准，不单独依赖 $DB->affected()：
 		// core 的 query_prepare 执行后立即 close 语句，PDO/SQLite 那支根本不会刷新
 		// $this->result，affected() 会返回上一条查询的旧值甚至 0，把首次配对误判成「已被使用」；
-		// mysqli 支虽然正常，但同样以回读兜底更稳。回读为 1 即视为本请求赢得抢占
+		// 统一 PDO 实现下 query_prepare 已保留语句供 affected() 读取，这里仍以回读兜底更稳。
+		// 回读为 1 即视为本请求赢得抢占
 		// （一张码只对应一台主机 zj_id，即便真并发被抢先，也是同一授权主机，不构成越权）。
 		$check = $DB->get_row_prepare("SELECT `used`,`zj_id` FROM `MN_plugin_app_pair` WHERE `code`=? LIMIT 1", [$code]);
 		if (is_array($check) && (int)$check['used'] === 1) {
