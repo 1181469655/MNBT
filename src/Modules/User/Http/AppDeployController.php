@@ -6,13 +6,15 @@ use MNBT\Database\Db;
 use MNBT\Http\ErrorCode;
 use MNBT\Http\Request;
 use MNBT\Http\Response;
+use MNBT\Modules\Provisioning\Support\DeployStepResolver;
+use MNBT\Modules\Provisioning\Support\FormBuilder;
 use MNBT\Modules\User\NodeContext;
 
 /**
  * 用户端一键部署（R7：原 user/api/deploy.php 的 yjbs / yjbsform）
  *
  * 表单字段名由程序包的安装配置（MN_bs.inp）决定，仍按旧口径从请求里逐个取值；
- * 部署步骤（MN_bs.pz）是可配置的函数名，函数体在 user/fn.php。
+ * 部署步骤（MN_bs.pz）保留历史配置键，由 DeployStepResolver 白名单解析。
  * 响应统一为 MNBT\Http\Response 包络。
  */
 final class AppDeployController
@@ -42,7 +44,6 @@ final class AppDeployController
 			NodeContext::message('您未购买该程序');
 		}
 
-		require_once ROOT . 'user/fn.php';
 		$api = NodeContext::api();
 		$osPrefix = NodeContext::osPrefix();
 		$sitePath = $osPrefix . (string)($host['sqldz'] ?? '');
@@ -57,7 +58,7 @@ final class AppDeployController
 				$submitted[$key][$cz] = $request->input($cz);
 			}
 		}
-		$userform = formcl((string)($program['inp'] ?? ''), $submitted);
+		$userform = FormBuilder::validate((string)($program['inp'] ?? ''), $submitted);
 		if (($userform['code'] ?? '') == '0') {
 			return Response::fail(ErrorCode::VALIDATION_FAILED, (string)($userform['msg'] ?? '安装表单校验失败'));
 		}
@@ -87,7 +88,7 @@ final class AppDeployController
 		$api->setyxml([(string)($host['btid'] ?? ''), '/', $sitePath]);
 		$api->setwjt(['', '/www/server/panel/vhost/rewrite/' . $site . '.conf']);
 
-		// 后续步骤由程序包配置驱动：gettj 只取数据不下发，其余按函数名调用宝塔接口
+		// 后续步骤由程序包配置驱动：gettj 只取数据不下发，其余按配置键调用宝塔接口
 		$steps = json_decode((string)($program['pz'] ?? ''), true) ?: [];
 		$index = 1;
 		foreach ($steps as $step) {
@@ -95,7 +96,14 @@ final class AppDeployController
 			if ($func === '') {
 				continue;
 			}
-			$args = $func($step, $host, $osPrefix, $userform);
+			$handler = DeployStepResolver::resolve($func);
+			if ($handler === null) {
+				return Response::fail(
+					ErrorCode::UPSTREAM_ERROR,
+					'部署失败：第' . $index . '步出错，错误提示：未知的部署步骤'
+				);
+			}
+			$args = $handler($step, $host, $osPrefix, $userform);
 			if ($func !== 'gettj') {
 				$result = $api->$func($args) ?: [];
 				if (empty($result['status'])) {
@@ -117,7 +125,7 @@ final class AppDeployController
 		Db::execute('update `MN_bs` set `tj` =? where `id`=?', [json_encode($buyers, 256), $id]);
 
 		$message = ($program['alet'] ?? null) !== null
-			? tihs((string)$program['alet'], $userform, $host)
+			? FormBuilder::replacePlaceholders((string)$program['alet'], $userform, $host)
 			: '程序部署成功！';
 		return Response::ok(null, $message);
 	}

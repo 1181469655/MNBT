@@ -1,9 +1,7 @@
 {
     "updated_at": "2026-12-14",
     "stats": {
-        "pinyin_files": [
-            "user/fn.php"
-        ],
+        "pinyin_files": [],
         "physical_api_files": [
             "api/api.class.php",
             "api/api.php",
@@ -333,6 +331,8 @@
         "src/Modules/Program/Http/ProgramPackageController.php",
         "src/Modules/Program/ProgramPackage.php",
         "src/Modules/Program/routes.php",
+        "src/Modules/Provisioning/Support/DeployStepResolver.php",
+        "src/Modules/Provisioning/Support/FormBuilder.php",
         "src/Modules/Settings/Http/SettingsController.php",
         "src/Modules/Settings/PanelLogo.php",
         "src/Modules/Settings/PaymentMethods.php",
@@ -413,11 +413,11 @@
         "tools/test-http-p2.php",
         "tools/test-http.php",
         "tools/test-pages.php",
+        "tools/test-provisioning.php",
         "user/ajax.php",
         "user/api/file.php",
         "user/class.php",
         "user/crontab.php",
-        "user/fn.php",
         "user/ftp.php",
         "user/head.php",
         "user/index.php",

@@ -117,9 +117,6 @@ function s4ResolveTarget(string $rel, string $expr): string
  */
 function s4ModuleViolations(): array
 {
-	// P3-4 过渡白名单：P3-4 将 user/fn.php 迁移为 src/Modules/Provisioning/Support/FormBuilder.php
-	// 并移除 AppDeployController 的 require_once ROOT . 'user/fn.php' 后，删除本白名单条目。
-	$transitionalAllow = ['src/Modules/User/Http/AppDeployController.php' => ["require_once ROOT . 'user/fn.php';"]];
 	$violations = [];
 	foreach (phpFiles() as $rel) {
 		if (!str_starts_with($rel, 'src/Modules/')) continue;
@@ -143,7 +140,6 @@ function s4ModuleViolations(): array
 					$reasons[] = '跨模块引用 ' . $tm[1];
 				}
 				if ($reasons === []) continue;
-				if (isset($transitionalAllow[$rel]) && in_array(trim($line), $transitionalAllow[$rel], true)) continue;
 				$violations[] = 'S4 src/Modules 跨目录 require: ' . $rel . ':' . ($i + 1) . '（' . implode('、', $reasons) . '）';
 			}
 		}
