@@ -160,6 +160,18 @@ check('插件安装路由', Router::match('POST', '/v1/admin/plugins/demo/instal
 $pluginDel = Router::match('DELETE', '/v1/admin/plugins/demo');
 check('插件卸载路由', $pluginDel !== null && $pluginDel['params']['slug'] === 'demo');
 
+// ---- 模块路由：系统设置（P1-5）----
+check('网站设置路由', Router::match('POST', '/v1/admin/settings/site') !== null);
+check('API 设置路由', Router::match('POST', '/v1/admin/settings/api') !== null);
+check('控制面板设置路由', Router::match('POST', '/v1/admin/settings/panel') !== null);
+$panelTls = Router::match('GET', '/v1/admin/settings/panel-tls');
+check('面板 TLS 回显路由', $panelTls !== null && $panelTls['route']['method'] === 'GET');
+check('付款方式保存路由', Router::match('POST', '/v1/admin/settings/payment-methods') !== null);
+check('管理账号路由', Router::match('POST', '/v1/admin/settings/admin-account') !== null);
+check('邮箱设置路由', Router::match('POST', '/v1/admin/settings/mail') !== null);
+check('监控设置路由', Router::match('POST', '/v1/admin/settings/monitor') !== null);
+check('主题切换路由', Router::match('POST', '/v1/admin/settings/theme') !== null);
+
 // ---- Scope 网关与基址（R21）----
 $subBase = ScopeGateway::computeBase(
 	['DOCUMENT_ROOT' => '/var/www', 'SCRIPT_NAME' => '/sub/index.php', 'HTTP_HOST' => 'a.com', 'SERVER_PORT' => '80'],

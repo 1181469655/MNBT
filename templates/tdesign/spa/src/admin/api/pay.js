@@ -1,4 +1,4 @@
-import { apiGn } from '@/shared/api/http'
+import { apiGn, apiRequest } from '@/shared/api/http'
 
 const S = { silent: true }
 
@@ -7,7 +7,7 @@ export function listPaymentMethods() {
   return apiGn('list_payment_methods', {}, S)
 }
 
-/** 保存支付方式 */
+/** 保存支付方式(入参为 JSON 字符串,与原 gn=setpaymethods 保持一致) */
 export function savePaymentMethods(methods) {
-  return apiGn('setpaymethods', { methods })
+  return apiRequest('post', '/settings/payment-methods', { methods })
 }
