@@ -1,0 +1,123 @@
+[
+  {
+    "id": "a1-api-freeze-static",
+    "channel": "a1",
+    "note": "A1 外部 API 冻结检查：8 个 gn 动作入口、100/200/300 码值与关键错误文案、mnbt_api_compat_mode、mn_vs 版本检查。文案以当前 api/api.php 实际文本为准。",
+    "static_checks": [
+      {
+        "file": "api/api.php",
+        "contains": [
+          "if($gn=='cfif'){",
+          "}elseif($gn=='kt'){",
+          "}elseif($gn=='zt'){",
+          "}elseif($gn=='xf'){",
+          "}elseif($gn=='jc'){",
+          "}elseif($gn=='tz'){",
+          "}elseif($gn=='czmm'){",
+          "}elseif($gn == 'zjmode'){",
+          "api_json_exit(200, '连接验证成功！');",
+          "api_json_exit(200, '主机开通成功！');",
+          "api_json_exit(200, '主机暂停成功！');",
+          "api_json_exit(200, '主机续费成功！');",
+          "api_json_exit(200, '主机暂停解除成功！');",
+          "api_json_exit(200, '主机删除成功！');",
+          "api_json_exit(200, '主机修改成功');",
+          "api_json_exit(100, '错误！APi已关闭！开启方法：系统后台的系统设置->api密钥处开启即可');",
+          "api_json_exit(100, '错误！表单填写不完整！');",
+          "api_json_exit(100, '错误！您的密钥与网站APi密钥不匹配！请您仔细核对后再试！');",
+          "api_json_exit(100, '错误！该宝塔不存在或该宝塔已经被关闭');",
+          "api_json_exit(100, '错误！该主机已经存在，请重新开通！');",
+          "api_json_exit(100, '主机不属于该节点');",
+          "if($mn_vser<15)api_json_exit(300, '您的版插件本不支持当前MNBT版本！当前MNBT版本：'.intval($WEBQB/100).'，插件所支持的版本'.$mn_vser);",
+          "$mn_vser=$_POST['mn_vs'] ?? 0;",
+          "mnbt_api_compat_mode()",
+          "'success' => ((int)$code === 200),",
+          "'code' => $code,",
+          "'msg' => $msg,"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a1-api-cfif-ok",
+    "channel": "a1",
+    "note": "A1 正例：POST /api/api.php?gn=cfif 连接验证成功。需要目标环境开启外部 API，并提供节点号/系统密钥/节点调用密钥/主机用户名。环境未配置时 SKIP。",
+    "requires": [
+      "MNBT_API_KEY",
+      "MNBT_API_BH",
+      "MNBT_API_KEYE",
+      "MNBT_API_USER"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/api.php?gn=cfif",
+      "form": {
+        "mn_vs": "15",
+        "mn_bh": "${MNBT_API_BH}",
+        "mn_key": "${MNBT_API_KEY}",
+        "mn_keye": "${MNBT_API_KEYE}",
+        "username": "${MNBT_API_USER}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "a1",
+      "fields": {
+        "success": true,
+        "code": 200,
+        "msg": "连接验证成功！"
+      }
+    }
+  },
+  {
+    "id": "a1-api-low-version",
+    "channel": "a1",
+    "note": "A1 失败分支：mn_vs<15 时返回 HTTP 200、code=300。需要目标环境已开启外部 API（MNBT_API_KEY 仅作为环境配置标记）。",
+    "requires": [
+      "MNBT_API_KEY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/api.php?gn=cfif",
+      "form": {
+        "mn_vs": "1"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "a1",
+      "fields": {
+        "success": false,
+        "code": 300
+      },
+      "body_contains": [
+        "您的版插件本不支持当前MNBT版本",
+        "插件所支持的版本1"
+      ]
+    }
+  },
+  {
+    "id": "a1-api-missing-params",
+    "channel": "a1",
+    "note": "A1 失败分支：缺少必填参数时返回 HTTP 200、code=100。需要目标环境已开启外部 API，且 mn_vs>=15。",
+    "requires": [
+      "MNBT_API_KEY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/api.php?gn=cfif",
+      "form": {
+        "mn_vs": "15"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "a1",
+      "fields": {
+        "success": false,
+        "code": 100,
+        "msg": "错误！表单填写不完整！"
+      }
+    }
+  }
+]

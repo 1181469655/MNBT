@@ -1,0 +1,333 @@
+[
+  {
+    "id": "p0-core-admin-login-ok",
+    "channel": "internal",
+    "note": "P0 admin 登录正例：POST /v1/admin/session。阶段 1 登录响应仍为旧形状 {success,code,msg,redirect}，code/msg 为中文文案。需要已登录前会话 Cookie+CSRF（MNBT_ADMIN_LOGIN_COOKIE / MNBT_ADMIN_CSRF），且测试站管理员未开启验证码；开启验证码时需按现有参数补充 captchaVerification/captchaToken。",
+    "requires": [
+      "MNBT_ADMIN_USER",
+      "MNBT_ADMIN_PASS",
+      "MNBT_ADMIN_CSRF",
+      "MNBT_ADMIN_LOGIN_COOKIE"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/admin/session",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_ADMIN_CSRF}"
+      },
+      "cookie": "${MNBT_ADMIN_LOGIN_COOKIE}",
+      "form": {
+        "user": "${MNBT_ADMIN_USER}",
+        "pass": "${MNBT_ADMIN_PASS}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "legacy",
+      "fields": {
+        "success": true,
+        "code": "登陆成功",
+        "msg": "登陆成功",
+        "redirect": null
+      }
+    }
+  },
+  {
+    "id": "p0-core-user-login-ok",
+    "channel": "internal",
+    "note": "P0 user 登录正例：POST /v1/user/session。阶段 1 登录响应仍为旧形状 {success,code,msg,redirect}。需要登录前会话 Cookie+CSRF（MNBT_USER_LOGIN_COOKIE / MNBT_USER_CSRF），且测试站未开启用户登录验证码（yzme=false）；数据库存在对应 MN_zj 主机账号。",
+    "requires": [
+      "MNBT_USER_USERNAME",
+      "MNBT_USER_PASS",
+      "MNBT_USER_CSRF",
+      "MNBT_USER_LOGIN_COOKIE"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/user/session",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_USER_CSRF}"
+      },
+      "cookie": "${MNBT_USER_LOGIN_COOKIE}",
+      "form": {
+        "user": "${MNBT_USER_USERNAME}",
+        "pass": "${MNBT_USER_PASS}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "legacy",
+      "fields": {
+        "success": true,
+        "code": "登陆成功",
+        "msg": "登陆成功",
+        "redirect": null
+      }
+    }
+  },
+  {
+    "id": "p0-core-csrf-reject",
+    "channel": "internal",
+    "note": "P0 CSRF 拒绝：向 /v1/admin/session 发送缺少 CSRF 头/字段且无会话的写请求，Router::validateCsrf 返回 HTTP 403 + 统一包络 code=1100。需要目标环境 CSRF 处于开启状态（MNBT_CSRF_ENABLED 未关闭）。",
+    "request": {
+      "method": "POST",
+      "path": "/v1/admin/session",
+      "form": {
+        "user": "contract-test",
+        "pass": "contract-test"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "msg": "CSRF 验证失败，请刷新页面后重试",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p0-core-admin-hosts-unauth",
+    "channel": "internal",
+    "note": "P0 未认证保护：无 admin_token 访问 GET /v1/admin/hosts 由 ScopeGateway 返回 HTTP 401 + code=1000。无需凭据即可验证路由与统一包络。",
+    "request": {
+      "method": "GET",
+      "path": "/v1/admin/hosts"
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "msg": "请先登录",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p0-core-user-pay-unauth",
+    "channel": "internal",
+    "note": "P0 用户支付未认证：POST /v1/user/pay 无 user_token 返回 HTTP 401 + code=1000（路由来自 src/Modules/Order/routes.php）。",
+    "request": {
+      "method": "POST",
+      "path": "/v1/user/pay",
+      "form": {}
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "msg": "请先登录",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p0-core-user-pay-invalid-type",
+    "channel": "internal",
+    "note": "P0 用户支付失败分支：已登录用户 POST /v1/user/pay 传无效支付方式 type，控制器按旧页面语义输出 HTML alert。需要已登录用户会话 Cookie+CSRF（MNBT_USER_SESSION_COOKIE / MNBT_USER_SESSION_CSRF）。",
+    "requires": [
+      "MNBT_USER_SESSION_COOKIE",
+      "MNBT_USER_SESSION_CSRF"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/user/pay",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_USER_SESSION_CSRF}"
+      },
+      "cookie": "${MNBT_USER_SESSION_COOKIE}",
+      "form": {
+        "type": "contract-invalid-type"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "headers": {
+        "Content-Type": "text/html"
+      },
+      "body_contains": [
+        "alert('请选择有效的支付方式')",
+        "history.go(-1)"
+      ]
+    }
+  },
+  {
+    "id": "p0-core-user-pay-create-order",
+    "channel": "internal",
+    "note": "P0 用户下单/支付正例：已登录用户 POST /v1/user/pay（type={plugin}__{method}、pay_lx=yjbs、id=程序 ID）创建 MN_dd 订单并交给支付插件输出 HTML（响应不是 JSON，故不断言包络形状，仅断言 HTTP 200 与 MN_dd 新增 1 行）。需要有效用户会话 Cookie+CSRF、已上架且当前用户未购买的程序、可用支付方式与数据库环境；测试后需清理订单。",
+    "requires": [
+      "MNBT_USER_SESSION_COOKIE",
+      "MNBT_USER_SESSION_CSRF",
+      "MNBT_PAY_TYPE",
+      "MNBT_PAY_PROGRAM_ID"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/user/pay",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_USER_SESSION_CSRF}"
+      },
+      "cookie": "${MNBT_USER_SESSION_COOKIE}",
+      "form": {
+        "type": "${MNBT_PAY_TYPE}",
+        "pay_lx": "yjbs",
+        "id": "${MNBT_PAY_PROGRAM_ID}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "dbDelta": {
+        "MN_dd": 1
+      }
+    }
+  },
+  {
+    "id": "p0-admin-host-provision-ok",
+    "channel": "internal",
+    "note": "P0 开通主机正例：已登录管理员 POST /v1/admin/hosts（btdh/user/pass/datae/webkj/sqlkj/ll/ymbds/kg）。会在真实宝塔节点建站并写入 MN_zj 一行，响应阶段 1 仍为旧形状 json_exit('添加成功')；需要数据库环境执行 dbDelta（MNBT_DB_*）、有效管理员会话 Cookie+CSRF、可用宝塔节点与唯一新主机账号。",
+    "requires": [
+      "MNBT_ADMIN_SESSION_COOKIE",
+      "MNBT_ADMIN_SESSION_CSRF",
+      "MNBT_BT_NODE_ID",
+      "MNBT_NEW_HOST_USER",
+      "MNBT_NEW_HOST_PASS"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/admin/hosts",
+      "headers": {
+        "X-CSRF-Token": "${MNBT_ADMIN_SESSION_CSRF}"
+      },
+      "cookie": "${MNBT_ADMIN_SESSION_COOKIE}",
+      "form": {
+        "btdh": "${MNBT_BT_NODE_ID}",
+        "user": "${MNBT_NEW_HOST_USER}",
+        "pass": "${MNBT_NEW_HOST_PASS}",
+        "datae": "0000-00-00",
+        "webkj": "1024",
+        "sqlkj": "100",
+        "ll": "10240",
+        "ymbds": "0",
+        "kg": "true"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "legacy",
+      "fields": {
+        "success": true,
+        "code": "添加成功",
+        "msg": "添加成功",
+        "redirect": null
+      },
+      "dbDelta": {
+        "MN_zj": 1
+      }
+    }
+  },
+  {
+    "id": "p0-docker-open-kt-positive",
+    "channel": "a1",
+    "note": "P0 Docker 外部 API 开通正例：POST /api/docker.php?gn=kt。会在 MN_docker_user 插入一行并返回 A1 形状 {success,code,msg}；需要外部 API 开启、有效 Docker 节点与调用密钥（mn_keye=md5(decrypt(ktmy).decrypt(qmk))）、唯一新用户名及数据库环境（dbDelta）。",
+    "requires": [
+      "MNBT_API_KEY",
+      "MNBT_DOCKER_NODE_ID",
+      "MNBT_DOCKER_KEYE",
+      "MNBT_DOCKER_USER",
+      "MNBT_DOCKER_PASS"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/docker.php?gn=kt",
+      "form": {
+        "mn_vs": "15",
+        "mn_bh": "${MNBT_DOCKER_NODE_ID}",
+        "mn_key": "${MNBT_API_KEY}",
+        "mn_keye": "${MNBT_DOCKER_KEYE}",
+        "username": "${MNBT_DOCKER_USER}",
+        "password": "${MNBT_DOCKER_PASS}",
+        "email": "contract-test@example.com",
+        "dqtime": "0",
+        "plan_id": "0"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "a1",
+      "fields": {
+        "success": true,
+        "code": 200,
+        "msg": "Docker 账户开通成功！"
+      },
+      "dbDelta": {
+        "MN_docker_user": 1
+      }
+    }
+  },
+  {
+    "id": "p0-docker-open-kt-low-version",
+    "channel": "a1",
+    "note": "P0 Docker 外部 API 失败分支：api/docker.php?gn=kt 传 mn_vs<15 返回 HTTP 200、code=300、A1 形状。需要目标环境已开启外部 API（MNBT_API_KEY 仅作为环境配置标记）。",
+    "requires": [
+      "MNBT_API_KEY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/docker.php?gn=kt",
+      "form": {
+        "mn_vs": "1"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "a1",
+      "fields": {
+        "success": false,
+        "code": 300,
+        "msg": "插件版本不支持当前 MNBT 版本"
+      }
+    }
+  },
+  {
+    "id": "p0-docker-open-kt-missing-params",
+    "channel": "a1",
+    "note": "P0 Docker 外部 API 失败分支：mn_vs=15 但缺少节点号/密钥/用户，返回 HTTP 200、code=100。需要目标环境已开启外部 API。",
+    "requires": [
+      "MNBT_API_KEY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/api/docker.php?gn=kt",
+      "form": {
+        "mn_vs": "15"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "a1",
+      "fields": {
+        "success": false,
+        "code": 100,
+        "msg": "错误！表单填写不完整！"
+      }
+    }
+  }
+]

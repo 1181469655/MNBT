@@ -1,0 +1,119 @@
+[
+  {
+    "id": "a9-plugin-routes-baseline",
+    "channel": "static",
+    "note": "A9 插件路由基线：plugin-routes-baseline.json 必须存在，register_route 计数在 100~130，register_ajax 计数在 60~90。",
+    "static_checks": [
+      {
+        "file": "tests/contract/plugin-routes-baseline.json"
+      },
+      {
+        "file": "tests/contract/plugin-routes-baseline.json",
+        "json_checks": [
+          {
+            "path": "generated_by",
+            "equals": "tools/route-inventory.php"
+          },
+          {
+            "path": "count.register_route",
+            "min": 100,
+            "max": 130
+          },
+          {
+            "path": "count.register_ajax",
+            "min": 60,
+            "max": 90
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a9-plugin-mobile-bridge-routes",
+    "channel": "static",
+    "note": "A9 基线包含 mobile_bridge 的 /app/v1/{action} 与 /app/v1/pair_page 路由，且与 bootstrap.php 的注册文本一致。",
+    "static_checks": [
+      {
+        "file": "tests/contract/plugin-routes-baseline.json",
+        "json_checks": [
+          {
+            "path": "register_route",
+            "where": {
+              "plugin": "mobile_bridge",
+              "method": "POST",
+              "path": "/app/v1/{action}"
+            },
+            "min": 1
+          },
+          {
+            "path": "register_route",
+            "where": {
+              "plugin": "mobile_bridge",
+              "method": "GET",
+              "path": "/app/v1/pair_page"
+            },
+            "min": 1
+          }
+        ]
+      },
+      {
+        "file": "app_plugins/mobile_bridge/bootstrap.php",
+        "contains": [
+          "mnbt_register_route('POST', '/app/v1/{action}', 'mnbt_app_dispatch', 10, null, true);",
+          "mnbt_register_route('GET', '/app/v1/pair_page', 'mnbt_app_pair_page', 10, null, true);"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a9-core-routes-baseline",
+    "channel": "static",
+    "note": "核心路由基线 routes-core-baseline.json 存在，且 P0 关键路由已登记（路径与现有 src/Modules 路由文件一致）。",
+    "static_checks": [
+      {
+        "file": "tests/contract/routes-core-baseline.json"
+      },
+      {
+        "file": "tests/contract/routes-core-baseline.json",
+        "json_checks": [
+          {
+            "path": "generated_by",
+            "equals": "tools/route-inventory.php"
+          },
+          {
+            "path": "routes",
+            "where": {
+              "method": "POST",
+              "path": "/v1/admin/session"
+            },
+            "min": 1
+          },
+          {
+            "path": "routes",
+            "where": {
+              "method": "POST",
+              "path": "/v1/user/session"
+            },
+            "min": 1
+          },
+          {
+            "path": "routes",
+            "where": {
+              "method": "POST",
+              "path": "/v1/user/pay"
+            },
+            "min": 1
+          },
+          {
+            "path": "routes",
+            "where": {
+              "method": "POST",
+              "path": "/v1/admin/hosts"
+            },
+            "min": 1
+          }
+        ]
+      }
+    ]
+  }
+]

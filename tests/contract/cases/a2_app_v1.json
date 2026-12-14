@@ -1,0 +1,61 @@
+[
+  {
+    "id": "a2-app-v1-envelope-static",
+    "channel": "a2",
+    "note": "A2 /app/v1 统一包络冻结检查：envelope.php 必须输出 success/code/msg/redirect/data/meta 且 meta.api=app/v1；路由来自 mobile_bridge/bootstrap.php。",
+    "static_checks": [
+      {
+        "file": "app_plugins/mobile_bridge/lib/envelope.php",
+        "contains": [
+          "'success' => (bool)$success,",
+          "'code' => (int)$code,",
+          "'msg' => (string)$msg,",
+          "'redirect' => null,",
+          "'data' => $data,",
+          "'meta' => mnbt_app_bridge_meta($GLOBALS['mnbt_app_action'] ?? ''),",
+          "'api' => 'app/v1',",
+          "function mnbt_app_send"
+        ]
+      },
+      {
+        "file": "app_plugins/mobile_bridge/bootstrap.php",
+        "contains": [
+          "mnbt_register_route('POST', '/app/v1/{action}', 'mnbt_app_dispatch', 10, null, true);",
+          "mnbt_register_route('GET', '/app/v1/pair_page', 'mnbt_app_pair_page', 10, null, true);"
+        ]
+      },
+      {
+        "file": "app_plugins/mobile_bridge/lib/actions.php",
+        "contains": [
+          "mnbt_app_err(1007, '服务端未收到配对请求参数，请检查站点是否强制 HTTPS 跳转、防火墙是否拦截 POST，或改用手动配对');"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a2-app-v1-pair-missing-params",
+    "channel": "a2",
+    "note": "A2 失败分支：POST /app/v1/pair 空表单返回 app/v1 包络 code=1007。需要目标环境启用 mobile_bridge 插件；环境未配置 base URL 时 SKIP。",
+    "request": {
+      "method": "POST",
+      "path": "/app/v1/pair",
+      "form": {}
+    },
+    "expect": {
+      "http": 200,
+      "shape": "a2",
+      "fields": {
+        "success": false,
+        "code": 1007,
+        "msg": "服务端未收到配对请求参数，请检查站点是否强制 HTTPS 跳转、防火墙是否拦截 POST，或改用手动配对",
+        "redirect": null,
+        "meta": {
+          "api": "app/v1"
+        }
+      }
+    },
+    "normalize": [
+      "meta.ts"
+    ]
+  }
+]
