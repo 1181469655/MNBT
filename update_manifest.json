@@ -17,6 +17,7 @@
         "mf_modules/",
         "filecx/",
         "MPHX/",
+        "upgrade/1890.php",
         "update/"
     ]
 }

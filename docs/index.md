@@ -43,7 +43,7 @@ features:
 
 ![PHP](https://img.shields.io/badge/PHP-%E2%89%A58.2.35%2F8.3.36%2F8.4.27%2F8.5.12-777BB4?logo=php&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-5.6~8.x-4479A1?logo=mysql&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.85-green)
+![Version](https://img.shields.io/badge/version-1.90-green)
 ![License](https://img.shields.io/badge/license-Commercial-blue)
 
 ---
@@ -52,7 +52,7 @@ features:
 
 | 文档 | 说明 |
 |------|------|
-| [更新日志](/guide/changelog) | 版本更新记录（V1.60 → V1.85） |
+| [更新日志](/guide/changelog) | 版本更新记录（V1.60 → V1.90） |
 | [集成对接](/integration/idcsmart-hosting) | 魔方财务 server module 对接指南 |
 | [插件商店](/store/index) | 插件商店 & 主题商店规格 |
 | [PRD 归档](/prd/docker) | 历史产品需求文档归档 |

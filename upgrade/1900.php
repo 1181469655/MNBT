@@ -1,6 +1,6 @@
 <?php
 /**
- * 升级钩子 V1.89（P4-1b）：把旧 cf_up.php 的 $mn_conf 合并进 config.php。
+ * 升级钩子 V1.90（P4-1b）：把旧 cf_up.php 的 $mn_conf 合并进 config.php。
  *
  * 由 mnbt_updater_run_hook() 在解压后、删除清单前 include 执行，可见 $root（带尾斜杠）与 $version。
  * 自包含、不依赖自动加载：cf_up.php 缺失时直接返回（新站/已迁移，幂等）；
@@ -19,10 +19,10 @@
 	}
 	$configFile = $base . 'config.php';
 	if (!is_file($configFile)) {
-		throw new RuntimeException('V1.89 配置迁移失败：config.php 不存在，无法保留数据库配置与密钥');
+		throw new RuntimeException('V1.90 配置迁移失败：config.php 不存在，无法保留数据库配置与密钥');
 	}
 	if (!is_writable($configFile)) {
-		throw new RuntimeException('V1.89 配置迁移失败：config.php 不可写，请检查文件权限');
+		throw new RuntimeException('V1.90 配置迁移失败：config.php 不可写，请检查文件权限');
 	}
 
 	$readVars = static function (string $file, string $label): array {
@@ -32,7 +32,7 @@
 				return get_defined_vars();
 			})($file);
 		} catch (Throwable $e) {
-			throw new RuntimeException('V1.89 配置迁移失败：读取 ' . $label . ' 出错：' . $e->getMessage(), 0, $e);
+			throw new RuntimeException('V1.90 配置迁移失败：读取 ' . $label . ' 出错：' . $e->getMessage(), 0, $e);
 		}
 		unset($vars['__mnbt_config_file']);
 		return $vars;
@@ -41,7 +41,7 @@
 	$legacyVars = $readVars($legacyFile, 'cf_up.php');
 	$legacy = $legacyVars['mn_conf'] ?? null;
 	if (!is_array($legacy) || $legacy === []) {
-		throw new RuntimeException('V1.89 配置迁移失败：cf_up.php 中未读取到有效的 $mn_conf');
+		throw new RuntimeException('V1.90 配置迁移失败：cf_up.php 中未读取到有效的 $mn_conf');
 	}
 	$configVars = $readVars($configFile, 'config.php');
 
@@ -77,7 +77,7 @@
 		$content .= '$' . $name . '=' . var_export($value, true) . ";\n";
 	}
 	if (@file_put_contents($configFile, $content) === false) {
-		throw new RuntimeException('V1.89 配置迁移失败：写入 config.php 失败，请检查文件权限');
+		throw new RuntimeException('V1.90 配置迁移失败：写入 config.php 失败，请检查文件权限');
 	}
 })($root ?? '');
 
@@ -96,7 +96,7 @@
 		$out = [];
 		$items = @scandir($dir);
 		if ($items === false) {
-			throw new RuntimeException('V1.89 目录迁移失败：无法读取目录 ' . $dir);
+			throw new RuntimeException('V1.90 目录迁移失败：无法读取目录 ' . $dir);
 		}
 		foreach ($items as $item) {
 			if ($item === '.' || $item === '..') {
@@ -121,18 +121,18 @@
 		$dest = $dstRoot . '/' . $rel;
 		if ($isDir) {
 			if (file_exists($dest) && !is_dir($dest)) {
-				throw new RuntimeException('V1.89 目录迁移冲突：' . $rel . ' 目标已存在同名文件，已中止升级');
+				throw new RuntimeException('V1.90 目录迁移冲突：' . $rel . ' 目标已存在同名文件，已中止升级');
 			}
 			continue;
 		}
 		if (is_dir($dest)) {
-			throw new RuntimeException('V1.89 目录迁移冲突：' . $rel . ' 目标已存在同名目录，已中止升级');
+			throw new RuntimeException('V1.90 目录迁移冲突：' . $rel . ' 目标已存在同名目录，已中止升级');
 		}
 		if (is_file($dest)) {
 			$h1 = @hash_file('sha256', $path);
 			$h2 = @hash_file('sha256', $dest);
 			if (!is_string($h1) || !is_string($h2) || !hash_equals($h1, $h2)) {
-				throw new RuntimeException('V1.89 目录迁移冲突：' . $rel . ' 目标已存在且内容不同，已中止升级以保护数据');
+				throw new RuntimeException('V1.90 目录迁移冲突：' . $rel . ' 目标已存在且内容不同，已中止升级以保护数据');
 			}
 		}
 	}
@@ -142,7 +142,7 @@
 			return;
 		}
 		if (!@mkdir($dir, 0755, true) && !is_dir($dir)) {
-			throw new RuntimeException('V1.89 目录迁移失败：无法创建目录 ' . $dir);
+			throw new RuntimeException('V1.90 目录迁移失败：无法创建目录 ' . $dir);
 		}
 	};
 	$ensureDir($dstRoot);
@@ -158,7 +158,7 @@
 		if (is_file($dest)) {
 			// 预检已确认与目标内容一致：移除重复源文件，保留目标
 			if (!@unlink($path)) {
-				throw new RuntimeException('V1.89 目录迁移失败：无法移除重复源文件 ' . $rel);
+				throw new RuntimeException('V1.90 目录迁移失败：无法移除重复源文件 ' . $rel);
 			}
 			continue;
 		}
@@ -166,10 +166,10 @@
 			continue;
 		}
 		if (!@copy($path, $dest)) {
-			throw new RuntimeException('V1.89 目录迁移失败：复制文件失败 ' . $rel);
+			throw new RuntimeException('V1.90 目录迁移失败：复制文件失败 ' . $rel);
 		}
 		if (!@unlink($path)) {
-			throw new RuntimeException('V1.89 目录迁移失败：移除源文件失败 ' . $rel);
+			throw new RuntimeException('V1.90 目录迁移失败：移除源文件失败 ' . $rel);
 		}
 	}
 
@@ -206,11 +206,11 @@
 
 	$copyDir = static function (string $src, string $dst) use (&$copyDir): void {
 		if (!is_dir($dst) && !@mkdir($dst, 0755, true) && !is_dir($dst)) {
-			throw new RuntimeException('V1.89 Logo 迁移失败：无法创建目录 ' . $dst);
+			throw new RuntimeException('V1.90 Logo 迁移失败：无法创建目录 ' . $dst);
 		}
 		$items = @scandir($src);
 		if ($items === false) {
-			throw new RuntimeException('V1.89 Logo 迁移失败：无法读取目录 ' . $src);
+			throw new RuntimeException('V1.90 Logo 迁移失败：无法读取目录 ' . $src);
 		}
 		foreach ($items as $item) {
 			if ($item === '.' || $item === '..') {
@@ -223,10 +223,10 @@
 				continue;
 			}
 			if (is_dir($d)) {
-				throw new RuntimeException('V1.89 Logo 迁移失败：目标存在同名目录 ' . $d);
+				throw new RuntimeException('V1.90 Logo 迁移失败：目标存在同名目录 ' . $d);
 			}
 			if (!@copy($s, $d)) {
-				throw new RuntimeException('V1.89 Logo 迁移失败：复制文件失败 ' . $s);
+				throw new RuntimeException('V1.90 Logo 迁移失败：复制文件失败 ' . $s);
 			}
 		}
 	};

@@ -1,9 +1,25 @@
 ---
 title: 更新日志
-description: MNBT 版本更新记录（V1.89 ~ V1.60）
+description: MNBT 版本更新记录（V1.90 ~ V1.60）
 ---
 
 # 更新日志
+
+## V1.90
+
+**架构重构：单入口、模块化内核与统一 `/v1` API**
+
+- **唯一入口与路由体系**：新增 `index.php` 作为唯一 Web 入口，按「核心 `/v1` 路由 → 插件通用路由 → 未命中 `/v1` 返回 JSON 404 → 首页接管 → 默认跳转用户面板」分发；新增 `src/Http`（`Request` / `Response` / `Router` / `ErrorCode` / `ScopeGateway` / `OpenAuth` / `Idempotency`），业务按 Auth、BtNode、Dashboard、Docker、Files、Host、Node、Ops、Order、Plugin、Program、Settings、Updater、User 等模块拆分到 `src/Modules/*`；内部接口统一为 `success/code/msg/data/meta` 包络与数字错误码，写操作支持 `Request-Id` 幂等键（新增 `MN_idempotency_keys` 表与迁移 `database/migrations/v190_idempotency_keys.sql`），`/v1/open/*` 提供密钥签名鉴权，验证码迁入 `/v1/public/captcha`，SPA AJAX 收敛到 `/v1/{scope}/ajax`
+- **旧物理接口清理与兼容边界**：`admin/ajax.php`、`user/ajax.php` 薄化为插件 AJAX 兼容入口，删除旧 `admin/api/*`、`user/api/*` 物理接口及拼音/泛名别名页；仅保留 A1 外部 API `api/api.php`（响应文案、状态码与 `gn` 协议冻结）、A2 移动端 `/app/v1`、A9 插件既有路由，以及 `api/node.php`、`api/docker.php` 两个 A 类薄入口
+- **内核收敛与 PDO 单一实现**：原 `MPHX/` 全部文件迁入 `src/Kernel`、`src/Database`、`src/Security`、`src/Support` 并删除旧目录；数据库收敛为单一 PDO 实现（`Connection.php` 连接复用、`Database.php` 唯一 `DB` 类），安装器、迁移/升级器与用户数据库管理统一复用；删除 `daddslashes()` 并清零字符串拼接 SQL，全部改为参数化查询/白名单/整型收口；迁移链由 `update/` 迁至 `database/migrations/`
+- **目录整理与残留清理**：`app_plugins/` 更名 `plugins/`、`imsetes/` 更名 `assets/`（旧 `/imsetes/*` 静态资源 URL 通过重写重定向）、`mf_modules/` 更名 `integrations/`、`filecx/` 迁至 `runtime/upload/`；`cf_up.php` 并入 `config.php` 并补 V1.90 升级钩子（`upgrade/1900.php`）；清理重复邮件实现与兼容壳（`class.php`、`mail.php`、`_router.php`、`xy.html` 等）；新增 `update_manifest.json` 删除清单并登记 `MPHX/`、`imsetes/`、`mf_modules/`、`filecx/`、`update/` 等已移除路径
+- **移动端桥接适配**：`plugins/mobile_bridge` 的 `/app/v1` 适配器改走 v1 控制器（新增 `lib/v1_bridge.php`），不再加载旧 `user/api/*.php`；文件路径校验统一至 `src/Modules/User/FileGuard.php`，删除 `user/api/file.php` 兼容层；`/app/v1` 包络与 `pair` 行为保持冻结兼容
+- **门禁、契约与回归**：结构门禁 `tools/check-structure.php` 落地 S1~S24 可检查子集（命名、物理接口、Legacy、兼容壳、删除清单、视图 SQL、旧响应/旧 `gn`、路由元数据与 A1 边界等），`tools/audit-routes.php` 与 `tools/gen-api-docs.php` 负责路由审计和核心 API 文档生成；契约回归覆盖 A1 文案冻结、A2 `/app/v1` 包络与 A9 插件路由基线，并补齐 HTTP、页面、开通及支付/开通/密钥迁移三条关键链路回归脚手架；插件视图重复提示条抽为公共脚本 `assets/js/mnbt-ui-msg.js`
+- **升级须知**：内部系统 AJAX 的旧 `?gn=` 通道不再保留（外部 A1、定时脚本与 A9 插件既有协议除外）；A1/A2/A9 外部对接协议不变；自定义修改若仍引用 `MPHX/`、`imsetes/`、`mf_modules/`、`app_plugins/` 等旧路径，升级前需按新目录迁移；Nginx/Apache 需确认未命中静态文件的动态请求重写到 `index.php`，敏感目录拦截与旧 `/imsetes/*` 重定向配置见 `docs/guide/install.md`
+
+**界面与基础修复**
+
+- **SPA 基址同源化**：后台、用户端与 Docker 控制台注入的 `ajaxBase` / `apiBase` / `captchaUrl` 改用同源路径基址（`ScopeGateway::basePathUrl()` / `base_path_url()`），由浏览器按当前 origin 解析，避免反向代理改写 Host 丢失外部端口导致跨域；验证码组件关闭图标替换为轻量资源
 
 ## V1.89
 

@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-14",
+    "updated_at": "2026-12-15",
     "stats": {
         "pinyin_files": [],
         "physical_api_files": [
@@ -413,7 +413,7 @@
         "tools/test-http.php",
         "tools/test-pages.php",
         "tools/test-provisioning.php",
-        "upgrade/1890.php",
+        "upgrade/1900.php",
         "user/ajax.php",
         "user/crontab.php",
         "user/ftp.php",
