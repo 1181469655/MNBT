@@ -142,7 +142,7 @@ function webscan_white($webscan_white_name,$webscan_white_url=array()) {
 // 配置等内容属正常业务，正则黑名单会误杀（如建站向导、SQL 导入）；按请求路径豁免。
 // 注意：不能用 webscan_white 的 url 白名单——它要求查询串为空，而 API/定时入口几乎都带参数。
 $mnbt_waf_exempt_paths = array(
-  '/api/api.php', '/api/node.php', '/api/docker.php',
+  '/api/api.php', '/api/node.php',
   '/jk.php', '/jk_monitor.php', '/docker_cron.php',
   '/install/index.php', '/install/install.api.php',
 );

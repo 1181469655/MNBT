@@ -29,10 +29,6 @@
                     <i class="mdi mdi-content-copy"></i> 复制
                   </t-button>
                 </div>
-                <div class="td-text-mute td-text-xs">
-                  旧版静态链接（弃用，密钥会暴露在访问日志中）:
-                  <span class="td-mono">{{ m.legacyUrl }}</span>
-                </div>
               </div>
             </div>
           </t-tab-panel>
@@ -123,7 +119,6 @@ const active = ref('monitor')
 const monitorItems = computed(() => {
   if (!apiKey.value) return []
   const my = apiKey.value
-  // V1.87：HMAC 签名命令（密钥不进访问日志）；旧 ?my= 静态链接过渡期仍可用
   const mk = (script, gn, title, desc, freq) => {
     const urlPart = gn ? `${script}.php?gn=${gn}` : `${script}.php`
     const payload = script.replace(/\.php$/, '')
@@ -133,7 +128,6 @@ const monitorItems = computed(() => {
       desc,
       freq,
       cmd,
-      legacyUrl: baseHttpUrl + script + '.php?my=' + my + (gn ? '&gn=' + gn : ''),
     }
   }
   return [

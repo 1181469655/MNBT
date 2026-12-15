@@ -141,7 +141,7 @@ curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-
 
 ## 约定与注意
 
-- `routes-core-baseline.json` 为 P2-0 生成的历史快照（count=189，早于 P2-3 元数据补齐与 P2-4 `/v1/open/ping`）；`tools/route-inventory.php` 已导出 `summary/response/tags/errors/idempotent` 元数据，但当前开发机无 PHP 环境未刷新，需在具备 PHP >= 8.2 的环境执行 `php tools/route-inventory.php --write` 更新（勿手工编辑该基线）。
+- `routes-core-baseline.json` 由 `tools/route-inventory.php --write` 生成，当前为 count=191（已包含 P2-3 元数据补齐与 P2-4 `/v1/open/ping`）；路由或响应元数据变更后，需在具备 PHP >= 8.2 的环境执行 `php tools/route-inventory.php --write` 重新生成（勿手工编辑该基线）。
 - P2-6 前端响应解析：`templates/tdesign/spa/src/shared/api/http.js` 仅接受统一包络 `{success,code,msg,data,meta}`（`code` 为数字），`parseResult` 返回 `{ok,message,data,raw}`；除 `response=text` 原生文本通道（如 `/v1/user/site/rewrite`）外不再兼容旧 `qk`/字符串 `code`/A~E 数据载荷形态。A9 插件 AJAX 由插件页面 iframe 直接调用，不走 SPA `parseResult`。
 - 结构门禁 PHP 复验命令（需 PHP >= 8.2）：`php tools/check-structure.php`、`php tools/audit-routes.php`、`php tools/gen-api-docs.php --check`、`php tools/route-inventory.php --write`、`php tools/run-contracts.php`。
 - 阶段 2 P2-2 之后内部 `/v1` 接口统一返回 `success` 形状（`success/code/msg/data/meta`，`code` 为数字）；A1 `/api/api.php` 与 Docker 外部 API 固定返回 `a1` 形状；`/app/v1` 返回 `a2` 形状；新 `/v1/open` 通道统一 `success` 形状。

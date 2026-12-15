@@ -35,7 +35,7 @@ final class SettingsController
 		return $ok ? Response::ok(null, '修改成功') : Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
 	}
 
-	/** POST /v1/admin/settings/api API 设置：apikey / apiqk / linux / windows / api_compat */
+	/** POST /v1/admin/settings/api API 设置：apikey / apiqk / linux / windows */
 	public function saveApi(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
@@ -51,14 +51,6 @@ final class SettingsController
 		);
 		if (!$ok) {
 			return Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
-		}
-		// 协议模式随保存一并提交；未携带该字段的旧页面不改列，避免把兼容模式误切回严格模式
-		if ($request->input('api_compat') !== null) {
-			$apicompat = ((string)$request->input('api_compat') === '1') ? '1' : '0';
-			if (!Db::execute('update `MN_config` set `api_compat` =? where `id`=?', [$apicompat, $this->siteId()])) {
-				return Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
-			}
-			logjl($this->adminName(), 'API设置', '对外API协议模式切换为' . ($apicompat === '1' ? '兼容1.81' : '新版1.83+'), '修改成功', Db::instance());
 		}
 		logjl($this->adminName(), 'API设置', '对网站的API设置进行了修改', '修改成功', Db::instance());
 		return Response::ok(null, '修改成功');

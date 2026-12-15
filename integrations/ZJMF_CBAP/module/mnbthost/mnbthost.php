@@ -11,8 +11,8 @@ use server\idcsmart_common\model\IdcsmartCommonServerModel;
  * 通过 MNBT 外部 API（api/api.php?gn=...）对接宝塔虚拟主机分销，
  * 开通即建站（站点 + FTP + 数据库），配额随商品配置选项落库。
  *
- * MNBT 接口动作：cfif(验证) / kt(开通) / zt(暂停) / jc(解除暂停) / tz(删除)
- *              xf(续费) / czmm(重置密码) / zjmode(配额) / start / stop / ztcx(状态)
+ * MNBT 接口动作（1.81 契约）：cfif(验证) / kt(开通) / zt(暂停) / jc(解除暂停) / tz(删除)
+ *              xf(续费) / czmm(重置密码) / zjmode(配额)
  * 鉴权：mn_bh(节点代号) + mn_key(系统API密钥) + mn_keye(调用密钥 md5(ktmy.qmk)) + mn_vs>=15
  *
  * 服务器字段映射（MNBT 后台「宝塔列表」可查）：
@@ -145,19 +145,10 @@ function mnbthost_CreateAccount($params)
 {
     $hostid = (int)($params['hostid'] ?? 0);
 
-    // 幂等：本地已有关联时先核实远端是否存在
+    // 幂等：本地已有主机关联时视为已开通
     $linked = mnbthost_GetLinkedUsername($hostid);
     if ($linked !== '') {
-        $remote = mnbthost_RemoteExists($params, $linked);
-        if ($remote === true) {
-            return ['status' => 'success', 'msg' => '主机已存在，无需重复创建'];
-        }
-        if ($remote === null) {
-            // 网络/认证异常，不能贸然重复创建
-            return ['status' => 'error', 'msg' => '查询 MNBT 主机状态失败，请稍后重试'];
-        }
-        // 本地有关联但远端不存在：清理关联后按新开通继续（自愈）
-        mnbthost_ClearLink($hostid);
+        return ['status' => 'success', 'msg' => '主机已存在，无需重复创建'];
     }
 
     list($api_url, $api_key, $node_id) = mnbthost_ResolveParams($params);
@@ -194,23 +185,10 @@ function mnbthost_CreateAccount($params)
         if (mnbthost_IsDuplicateMsg($r['msg'] ?? '')) {
             $fallback = 'mnbt' . str_pad((string)$hostid, 3, '0', STR_PAD_LEFT);
             if ($fallback !== $username) {
-                $exists = mnbthost_RemoteExists($params, $fallback);
-                if ($exists === true) {
-                    // 上次开通已成功但本地关联丢失：直接接管，避免重复建站
-                    mnbthost_SaveLink($hostid, $fallback, $password);
-                    return [
-                        'status'   => 'success',
-                        'msg'      => '主机已存在，已恢复关联',
-                        'username' => $fallback,
-                        'password' => $password,
-                    ];
-                }
-                if ($exists === false) {
-                    $extra['username'] = $fallback;
-                    $r = mnbthost_ApiCall($params, 'kt', $extra);
-                    if (($r['success'] ?? false) && ($r['code'] ?? 0) == 200) {
-                        $username = $fallback;
-                    }
+                $extra['username'] = $fallback;
+                $r = mnbthost_ApiCall($params, 'kt', $extra);
+                if (($r['success'] ?? false) && ($r['code'] ?? 0) == 200) {
+                    $username = $fallback;
                 }
             }
         }
@@ -307,7 +285,7 @@ function mnbthost_ChangePackage($params)
         return ['status' => 'error', 'msg' => '未找到主机关联，请先开通产品'];
     }
 
-    // MNBT zjmode 按传参覆盖对应配额（缺参不覆盖），为保持三项一致这里全量传
+    // MNBT 1.81 zjmode 无条件覆盖三项配额，这里全量传保持三项一致
     // 口径：websize/sqlsize 为 MB，ll 为 GB
     // 默认值与开通保持一致（500/100/0），避免商品未配置该项时升降级把配额清零
     $extra = [
@@ -352,66 +330,6 @@ function mnbthost_CrackPassword($params, $new_pass = '')
 }
 
 // ---------------------------------------------------------------------
-// 站点启动 / 停止
-// ---------------------------------------------------------------------
-function mnbthost_On($params)
-{
-    $linked = mnbthost_GetLinkedUsername((int)($params['hostid'] ?? 0));
-    if ($linked === '') {
-        return ['status' => 'error', 'msg' => '未找到主机关联，请先开通产品'];
-    }
-    $r = mnbthost_ApiCall($params, 'start');
-    if (($r['success'] ?? false) && ($r['code'] ?? 0) == 200) {
-        return ['status' => 'success', 'msg' => '站点已启动'];
-    }
-    return ['status' => 'error', 'msg' => $r['msg'] ?? '站点启动失败，请稍后重试'];
-}
-
-function mnbthost_Off($params)
-{
-    $linked = mnbthost_GetLinkedUsername((int)($params['hostid'] ?? 0));
-    if ($linked === '') {
-        return ['status' => 'error', 'msg' => '未找到主机关联，请先开通产品'];
-    }
-    $r = mnbthost_ApiCall($params, 'stop');
-    if (($r['success'] ?? false) && ($r['code'] ?? 0) == 200) {
-        return ['status' => 'success', 'msg' => '站点已停止'];
-    }
-    return ['status' => 'error', 'msg' => $r['msg'] ?? '站点停止失败，请稍后重试'];
-}
-
-// ---------------------------------------------------------------------
-// 状态查询 / 同步
-// ---------------------------------------------------------------------
-function mnbthost_Status($params)
-{
-    $linked = mnbthost_GetLinkedUsername((int)($params['hostid'] ?? 0));
-    if ($linked === '') {
-        return ['status' => 'success', 'data' => ['status' => 'off', 'des' => '不存在']];
-    }
-
-    $r = mnbthost_ApiCall($params, 'ztcx', [], 15);
-    if (!(($r['success'] ?? false) && ($r['code'] ?? 0) == 200)) {
-        // 远端确认不存在时返回 off，其余查询失败一律 unknown，不阻塞主流程
-        if (mnbthost_IsNotFoundMsg($r['msg'] ?? '')) {
-            return ['status' => 'success', 'data' => ['status' => 'off', 'des' => '不存在']];
-        }
-        return ['status' => 'success', 'data' => ['status' => 'unknown', 'des' => '未知']];
-    }
-
-    $user = $r['data']['user'] ?? [];
-
-    // 状态映射：qk=false → 暂停；到期 → 暂停；否则运行中
-    $mapped = mnbthost_MapStatus($user);
-    return ['status' => 'success', 'data' => $mapped];
-}
-
-function mnbthost_Sync($params)
-{
-    return mnbthost_Status($params);
-}
-
-// ---------------------------------------------------------------------
 // 后台按钮显隐（未关联隐藏生命周期按钮，已关联隐藏开通按钮）
 // ---------------------------------------------------------------------
 function mnbthost_AdminButtonHide($params)
@@ -425,9 +343,6 @@ function mnbthost_AdminButtonHide($params)
         'UnsuspendAccount',
         'TerminateAccount',
         'Renew',
-        'On',
-        'Off',
-        'Sync',
         'CrackPassword',
         'ManagePanel',
     ];
@@ -470,56 +385,14 @@ function mnbthost_ClientAreaOutput($params, $key)
         return '';
     }
 
-    // 查询状态与配额用量（ztcx 读 MNBT 本地表，响应快）
-    $status_text = '未知';
-    $status_class = 'unknown';
-    $quota = [];
-    $r = mnbthost_ApiCall($params, 'ztcx', [], 15);
-    if (($r['success'] ?? false) && ($r['code'] ?? 0) == 200) {
-        $mapped = mnbthost_MapStatus($r['data']['user'] ?? []);
-        $status_text = $mapped['des'];
-        $status_class = $mapped['status'] === 'on' ? 'on' : ($mapped['status'] === 'suspend' ? 'suspend' : 'unknown');
-        $quota = $r['data']['quota'] ?? [];
-    }
-
-    // 配额进度：max<=0 视为不限制
-    // 口径（MNBT 源码）：web/sql 的 used/max 均为 MB；flow 的 max 已是 GB、used 为字节，需 ÷1024³ 换算为 GB
-    $quota_view = [];
-    $items = [
-        ['key' => 'web',  'label' => '网站空间', 'max' => 'web_size_max', 'used' => 'web_size_used', 'unit' => 'MB', 'factor' => 1],
-        ['key' => 'sql',  'label' => '数据库',   'max' => 'sql_size_max', 'used' => 'sql_size_used', 'unit' => 'MB', 'factor' => 1],
-        ['key' => 'flow', 'label' => '月流量',   'max' => 'flow_max',     'used' => 'flow_used',     'unit' => 'GB', 'factor' => 1024 * 1024 * 1024],
-    ];
-    foreach ($items as $item) {
-        $max  = (float)($quota[$item['max']] ?? 0);
-        $used = (float)($quota[$item['used']] ?? 0);
-        if ($item['factor'] > 1) {
-            // 流量用量按字节回传，统一折算为 GB 后再与 GB 上限比较
-            $used = $used / $item['factor'];
-        }
-        $pct = $max > 0 ? min(100, (int)round($used / $max * 100)) : 0;
-        $quota_view[] = [
-            'label'    => $item['label'],
-            'used'     => mnbthost_FormatQuota($used),
-            'max'      => mnbthost_FormatQuota($max),
-            'unit'     => $item['unit'],
-            'pct'      => $pct,
-            'cls'      => $pct >= 90 ? 'danger' : ($pct >= 70 ? 'warn' : ''),
-            'unlimit'  => $max <= 0,
-        ];
-    }
-
     list(, , , , $console_url) = mnbthost_ResolveParams($params);
 
     return [
         'template' => 'templates/console.html',
         'vars'     => [
-            'username'     => htmlspecialchars($username, ENT_QUOTES, 'UTF-8'),
-            'password'     => htmlspecialchars((string)($params['password'] ?? ''), ENT_QUOTES, 'UTF-8'),
-            'status_text'  => htmlspecialchars($status_text, ENT_QUOTES, 'UTF-8'),
-            'status_class' => htmlspecialchars($status_class, ENT_QUOTES, 'UTF-8'),
-            'console_url'  => htmlspecialchars($console_url, ENT_QUOTES, 'UTF-8'),
-            'quota'        => $quota_view,
+            'username'    => htmlspecialchars($username, ENT_QUOTES, 'UTF-8'),
+            'password'    => htmlspecialchars((string)($params['password'] ?? ''), ENT_QUOTES, 'UTF-8'),
+            'console_url' => htmlspecialchars($console_url, ENT_QUOTES, 'UTF-8'),
         ],
     ];
 }
@@ -657,7 +530,7 @@ function mnbthost_ResolveParams($params, $is_test = false)
  * 调用 MNBT 虚拟主机 API
  *
  * @param array  $params  业务参数
- * @param string $gn      动作（cfif/kt/zt/jc/tz/xf/czmm/zjmode/start/stop/ztcx）
+ * @param string $gn      动作（cfif/kt/zt/jc/tz/xf/czmm/zjmode）
  * @param array  $extra   额外 POST 字段（业务参数）
  * @param int    $timeout 请求总超时（秒）
  * @return array MNBT 响应（success/code/msg/data）或本地错误结构
@@ -774,25 +647,6 @@ function mnbthost_CurlErrMsg($errno)
 }
 
 /**
- * 将 ztcx 返回的 user 字段映射为框架状态
- * 状态约定：qk=false → 暂停；到期 → 暂停；否则运行中
- * @return array ['status' => on|suspend, 'des' => 描述]
- */
-function mnbthost_MapStatus($user)
-{
-    $qk    = (string)($user['qk'] ?? 'true');
-    $datae = (string)($user['datae'] ?? '0000-00-00');
-
-    if ($qk === 'false') {
-        return ['status' => 'suspend', 'des' => '已暂停'];
-    }
-    if ($datae !== '0000-00-00' && $datae !== '0' && strtotime($datae) !== false && strtotime($datae) < time()) {
-        return ['status' => 'suspend', 'des' => '已到期'];
-    }
-    return ['status' => 'on', 'des' => '运行中'];
-}
-
-/**
  * 判断错误信息是否为“主机不存在”类业务提示（幂等删除/状态判定用）
  */
 function mnbthost_IsNotFoundMsg($msg)
@@ -826,22 +680,6 @@ function mnbthost_IsDuplicateMsg($msg)
         }
     }
     return false;
-}
-
-/**
- * 查询远端主机是否存在
- * @return bool true 存在 / false 不存在 / null 查询失败（网络/认证异常）
- */
-function mnbthost_RemoteExists($params, $username)
-{
-    $r = mnbthost_ApiCall($params, 'ztcx', ['username' => $username], 15);
-    if (($r['success'] ?? false) && ($r['code'] ?? 0) == 200) {
-        return true;
-    }
-    if (mnbthost_IsNotFoundMsg($r['msg'] ?? '')) {
-        return false;
-    }
-    return null;
 }
 
 /**

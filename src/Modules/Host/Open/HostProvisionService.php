@@ -1,0 +1,225 @@
+<?php
+
+namespace MNBT\Modules\Host\Open;
+
+use MNBT\Database\Db;
+use MNBT\Modules\Host\NodeApi;
+
+/**
+ * 虚拟主机生命周期业务实现（A1 1.81 契约与后续 /v1/open 共用）。
+ * 返回 code/msg 由调用方按各自协议输出。
+ */
+final class HostProvisionService
+{
+	private array $node;
+	private array $conf;
+	private string $date;
+	private string $bh;
+
+	public function __construct(array $node, array $conf, string $date)
+	{
+		$this->node = $node;
+		$this->conf = $conf;
+		$this->date = $date;
+		$this->bh = (string)($node['btdh'] ?? '');
+	}
+
+	/** @return array{code:int,msg:string} */
+	public function provision(string $user, array $input, ?array $existing): array
+	{
+		$pass = (string)($input['password'] ?? '');
+		$flowmax = json_encode(['max' => (int)($input['sizemax'] ?? 0), 'dq' => 0, 'statistics' => false]);
+		$rawDq = $input['dqtime'] ?? '0';
+		$datae = ((string)$rawDq == '0') ? '0000-00-00' : (string)$rawDq;
+		$webdx = json_encode(['max' => (int)($input['webdx'] ?? 0), 'dq' => 0]);
+		$sqldx = json_encode(['max' => (int)($input['sqldx'] ?? 0), 'dq' => 0]);
+		$ymbds = (int)($input['ymbds'] ?? 0);
+
+		if ($existing !== null) {
+			$this->log($user, 'API开通主机', '开通' . $user . '失败：主机已存在', '开通失败');
+			return $this->result(100, '错误！该主机已经存在，请重新开通！');
+		}
+
+		$api = NodeApi::fromRow($this->node);
+		$phpVersion = (string)($this->node['mrbts_php'] ?? '');
+		if ($phpVersion === '' || $phpVersion === '00') {
+			$phpList = $api->btapi_listphp();
+			if (is_array($phpList)) {
+				$versions = [];
+				foreach ($phpList as $v) {
+					if (($v['status'] ?? false) && ($v['version'] ?? '') !== '00') {
+						$versions[] = (string)$v['version'];
+					}
+				}
+				if ($versions) {
+					usort($versions, static fn ($a, $b) => strcmp($b, $a));
+					$phpVersion = $versions[0];
+					Db::execute('UPDATE MN_bt SET mrbts_php=? WHERE btdh=? LIMIT 1', [$phpVersion, $this->bh]);
+				}
+			}
+		}
+		if ($phpVersion === '' || $phpVersion === '00') {
+			$this->log($user, 'API开通主机', '开通' . $user . '失败：无法获取节点PHP版本', '开通失败');
+			return $this->result(100, '错误！无法获取该节点的 PHP 版本，请先在宝塔面板安装 PHP 或联系管理员设置节点默认 PHP 版本');
+		}
+		if (mb_strlen($user) < 6 || mb_strlen($pass) < 6) {
+			$this->log($user, 'API开通主机', '开通' . $user . '失败：账号或密码过短', '开通失败');
+			return $this->result(100, '错误！账号和密码位数均不能小于6位！');
+		}
+		if (Db::row('SELECT id FROM MN_zj WHERE user=? limit 1', [$user])) {
+			$this->log($user, 'API开通主机', '开通' . $user . '失败：账号重复', '开通失败');
+			return $this->result(100, '错误！该账号已存在！请更换账号！');
+		}
+
+		$last = Db::row('SELECT id FROM MN_zj WHERE 1 order by id desc limit 1');
+		$id = (int)(is_array($last) ? ($last['id'] ?? 0) : 0) + 1;
+		$suffix = substr(md5($this->date . $user), mt_rand(4, 10), 3);
+		$site = 'mnbt.' . $id . mt_rand(1, 999) . $suffix;
+		$root = (string)($this->node['btos'] ?? '') === '1'
+			? (string)($this->conf['hxi'] ?? '') . '/' . $site
+			: (string)($this->conf['hxo'] ?? '') . '/' . $site;
+
+		$rData = $api->webkt($user, $pass, $site, '主机', 'true', 'true', $phpVersion, $root);
+		$cjqk = $rData['siteStatus'] ?? false;
+		$siteId = $rData['siteId'] ?? 0;
+		if (!($cjqk == '1' || $cjqk == 'true' || $cjqk === true)) {
+			$msg = (string)($rData['msg'] ?? '未知错误');
+			$this->log($user, 'API开通主机', '开通' . $user . '失败：' . ($rData['msg'] ?? '宝塔创建失败'), '开通失败');
+			return $this->result(100, '错误！网站创建失败！宝塔返回信息：' . $msg);
+		}
+		if (($input['dqtime'] ?? '0') != '0') {
+			$rDate = $api->setdqsj($siteId, $datae);
+			$de = $rDate['status'] ?? false;
+			if (!($de == '1' || $de == 'true' || $de === true)) {
+				$this->log($user, 'API开通主机', '开通' . $user . '失败：到期时间设置失败', '开通失败');
+				return $this->result(100, '错误！网站创建成功但到期时间设置失败！');
+			}
+		}
+
+		$ftpId = $api->sjid('ftps', $user);
+		$sqlId = $api->sjid('databases', $user);
+		$encPass = mnbt_secret_encrypt($pass);
+		$sql = 'INSERT INTO `MN_zj` (`id`, `ssbt`, `user`, `pass`, `sqluser`, `sqlpass`, `data`, `datae`, `qk`, `btid`, `sqldz`, `ftpid`, `ymbds`, `hxa`, `hxb`, `hxc`, `hxd`, `llmax`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)';
+		$ok = Db::execute($sql, [$id, $this->bh, $user, $encPass, $user, $encPass, $this->date, $datae, 'true', $siteId, $site, $ftpId, $ymbds, $webdx, $sqldx, '2', $sqlId, $flowmax]);
+		if (!$ok) {
+			$api->delsite($siteId, $site);
+			$this->log($user, 'API开通主机', '开通' . $user . '失败：数据库写入失败', '开通失败');
+			return $this->result(100, '错误！网站添加失败(数据写入数据库失败)！请尝试重试或加官Q群询问！');
+		}
+
+		$this->log($user, 'API开通主机', '开通' . $user . '成功，站点' . $site, '开通成功');
+		$row = Db::row('SELECT * FROM MN_zj WHERE id=? limit 1', [$id]);
+		$this->action('host.created', is_array($row) ? $row : ['id' => $id, 'user' => $user, 'ssbt' => $this->bh, 'btid' => $siteId, 'sqldz' => $site], ['source' => 'api']);
+		return $this->result(200, '主机开通成功！');
+	}
+
+	public function pause(string $user, array $host): array
+	{
+		$api = NodeApi::fromRow($this->node);
+		$api->siteqt($host['btid'], $host['sqldz'], false);
+		$api->setftpzt($host['ftpid'], $host['user'], '0');
+		Db::execute('update `MN_zj` set `qk` =? where `user`=?', ['false', $user]);
+		$this->action('host.paused', $host, ['source' => 'api']);
+		return $this->result(200, '主机暂停成功！');
+	}
+
+	public function renew(string $user, array $input, array $host): array
+	{
+		$raw = (string)($input['setdate'] ?? '0');
+		$newDate = ($raw == '0') ? '0000-00-00' : (string)($input['setdate'] ?? '');
+		$oldDate = (string)($host['datae'] ?? '');
+		$api = NodeApi::fromRow($this->node);
+		$api->setdqsj($host['btid'], $newDate);
+		if (strtotime($this->date) - strtotime($newDate) < 0 && $newDate !== '0000-00-00' && !empty($host['qk'])) {
+			$api->siteqt($host['btid'], $host['sqldz'], true);
+			$api->setftpzt($host['ftpid'], $host['user'], '1');
+		}
+		if (Db::execute('update `MN_zj` set `datae` =? where `user`=?', [$newDate, $user])) {
+			$this->log($user, 'API续费主机', '续费' . $user . ' ' . $oldDate . '=>' . $newDate, '续费成功');
+			$row = Db::row('SELECT * FROM MN_zj WHERE user=? limit 1', [$user]);
+			$this->action('host.renewed', is_array($row) ? $row : array_merge($host, ['datae' => $newDate]), ['source' => 'api', 'old_date' => $oldDate, 'new_date' => $newDate]);
+			return $this->result(200, '主机续费成功！');
+		}
+		$this->log($user, 'API续费主机', '续费' . $user . '数据库写入失败', '续费失败');
+		return $this->result(100, '主机续费失败，数据库写入失败！');
+	}
+
+	public function unpause(string $user, array $host): array
+	{
+		$api = NodeApi::fromRow($this->node);
+		$api->siteqt($host['btid'], $host['sqldz'], true);
+		$api->setftpzt($host['ftpid'], $host['user'], '1');
+		if (Db::execute('update `MN_zj` set `qk` =? where `user`=?', ['true', $user])) {
+			$this->action('host.unpaused', $host, ['source' => 'api']);
+			return $this->result(200, '主机暂停解除成功！');
+		}
+		return $this->result(100, '主机暂停解除成功！但是写入数据库时出现错误！请站长排查！');
+	}
+
+	public function terminate(string $user, array $host): array
+	{
+		$api = NodeApi::fromRow($this->node);
+		$rData = $api->delsite($host['btid'], $host['sqldz']);
+		$ok = (bool)($rData['status'] ?? false);
+		if (!$ok) {
+			$msg = (string)($rData['msg'] ?? '未知错误');
+			$this->log($user, 'API删除主机', '删除' . $user . '失败：' . $msg, '删除失败');
+			return $this->result(100, '主机删除失败！因为' . $msg);
+		}
+		if (Db::execute('DELETE FROM MN_zj WHERE user=? limit 1', [$user])) {
+			$this->log($user, 'API删除主机', '删除' . $user . '成功', '删除成功');
+			Db::execute('DELETE FROM MN_plugin_hosting_asset WHERE host_id=?', [$host['id'] ?? 0]);
+			$this->action('host.deleted', $host, ['source' => 'api']);
+			return $this->result(200, '主机删除成功！');
+		}
+		$this->log($user, 'API删除主机', '删除' . $user . '数据库写入失败', '删除失败');
+		return $this->result(100, '主机删除成功，但是写入数据库失败，请站长排查！');
+	}
+
+	public function resetPassword(string $user, array $input, array $host): array
+	{
+		if (!isset($input['password']) || $input['password'] === '') {
+			return $this->result(100, '错误！缺少新密码参数 password！');
+		}
+		$pass = (string)$input['password'];
+		$api = NodeApi::fromRow($this->node);
+		$api->setftppass($host['ftpid'], $user, $pass);
+		if (Db::execute('update `MN_zj` set `pass` =? where `user`=?', [mnbt_secret_encrypt($pass), $user])) {
+			return $this->result(200, '主机FTP及控制面板登陆密码重置成功！');
+		}
+		return $this->result(100, '主机FTP密码重置成功！但是控制面板登陆密码重置失败，因为数据写入数据库失败！请站长排查');
+	}
+
+	public function changeQuota(string $user, array $input, array $host): array
+	{
+		$hxa = json_decode((string)$host['hxa'], true) ?: [];
+		$hxb = json_decode((string)$host['hxb'], true) ?: [];
+		$llmax = json_decode((string)$host['llmax'], true) ?: [];
+		$hxa['max'] = $input['websize'] ?? null;
+		$hxb['max'] = $input['sqlsize'] ?? null;
+		$llmax['max'] = $input['ll'] ?? null;
+		$ok = Db::execute(
+			'UPDATE `MN_zj` SET `hxa` = ?, `hxb` = ?, `llmax` = ? WHERE `user` = ?',
+			[json_encode($hxa), json_encode($hxb), json_encode($llmax), $user]
+		);
+		return $ok ? $this->result(200, '主机修改成功') : $this->result(100, '主机修改失败我也不知道什么问题，请联系开发者');
+	}
+
+	/** @return array{code:int,msg:string} */
+	private function result(int $code, string $msg): array
+	{
+		return ['code' => $code, 'msg' => $msg];
+	}
+
+	private function log(string $user, string $type, string $content, string $status): void
+	{
+		mnbt_log($user ?: '外部API', $type, 'API-' . $this->bh . ' ' . $content, $status, Db::instance());
+	}
+
+	private function action(string $hook, array $payload, array $context): void
+	{
+		if (function_exists('mnbt_do_action')) {
+			mnbt_do_action($hook, $payload, $context);
+		}
+	}
+}

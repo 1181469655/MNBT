@@ -87,7 +87,6 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 │   ├── Http/                 # 统一 HTTP 层（Router / Response / ErrorCode / Idempotency / OpenAuth / ScopeGateway）
 │   ├── Modules/              # /v1 业务模块（按域划分，各含 routes.php 与 Http 控制器）
 │   ├── Installer/            # 安装向导后端步骤
-│   └── Legacy/               # A1/A2/A9 兼容适配层（仅存量冻结契约）
 │
 ├── templates/                # 前端主题（用户端 + 管理端视图）
 │   ├── README.md             # 主题系统说明

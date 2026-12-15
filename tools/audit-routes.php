@@ -16,7 +16,7 @@
  *   4. scope 与 auth 组合（admin/user/docker/public/open/ext）
  *   5. 核心路由不得出现 ?gn=（路由路径与 routes.php 源码）
  *   6. src/Modules 不得残留旧响应写法（json_exit/mnbt_json_encode/exit(json_encode/字符串码值），
- *      白名单：A1/A9 冻结文件 Docker/Open/**、Plugin/PluginAjax.php
+ *      白名单：A9 冻结文件 Plugin/PluginAjax.php
  *   7. 插件路由基线（tests/contract/plugin-routes-baseline.json）：计数 110/71、规范哈希不变、路径前缀白名单
  */
 

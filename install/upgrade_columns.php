@@ -33,8 +33,6 @@ return function (string $config, string $zj, string $bt, string $dplan, string $
 			'wjscqzcs' => "ALTER TABLE `{$config}` ADD `wjscqzcs` VARCHAR(50) NOT NULL DEFAULT '0 3 * * *'",
 			'wjscqzcskg' => "ALTER TABLE `{$config}` ADD `wjscqzcskg` VARCHAR(20) NOT NULL DEFAULT 'true'",
 			'pay_methods' => "ALTER TABLE `{$config}` ADD `pay_methods` TEXT NOT NULL DEFAULT ''",
-			// V1.85 对外 API 协议模式开关（0=1.83+ 严格，1=1.81 兼容）
-			'api_compat' => "ALTER TABLE `{$config}` ADD `api_compat` varchar(10) NOT NULL DEFAULT '0'",
 		],
 		$zj => [
 			'backup' => "ALTER TABLE `{$zj}` ADD `backup` VARCHAR(50) NOT NULL DEFAULT '{\"max\":\"3\",\"dq\":0}'",

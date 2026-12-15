@@ -91,7 +91,7 @@ function mnbt_secret_columns()
  * 写入前把上面这些列加宽到 500。连接层是 sql_mode=''，varchar 超长不报错只静默截断，
  * 截断后的 enc1: 永远解不开——新库的 MN_zj.pass 原本只有 varchar(50)，等于一装好就把主机密码写坏。
  * 同一次请求内只探测一次；没 DDL 权限时安静跳过，
- * 由 admin/migrate_secrets.php 或 update/ 增量 SQL 负责正式加宽。
+ * 由安装建表或数据库迁移负责正式加宽。
  */
 function mnbt_secret_ensure_columns()
 {

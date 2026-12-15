@@ -129,7 +129,6 @@ final class SchemaStep
 		$missing = [
 			["SHOW COLUMNS FROM `MN_config` LIKE 'pay_methods'", 'MN_config.pay_methods'],
 			["SHOW COLUMNS FROM `MN_bt` LIKE 'mrbts_php'", 'MN_bt.mrbts_php'],
-			["SHOW COLUMNS FROM `MN_config` LIKE 'api_compat'", 'MN_config.api_compat'],
 		];
 		foreach ($missing as [$sql, $label]) {
 			$res = $db->query($sql);

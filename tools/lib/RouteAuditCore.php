@@ -25,7 +25,7 @@ final class RouteAuditCore
 		'POST /v1/docker/session',
 	];
 	/** 旧响应写法扫描白名单（A1/A9 冻结文件） */
-	private const LEGACY_ALLOWLIST = ['src/Modules/Docker/Open/', 'src/Modules/Plugin/PluginAjax.php'];
+	private const LEGACY_ALLOWLIST = ['src/Modules/Plugin/PluginAjax.php'];
 
 	/**
 	 * 执行核心路由审计，返回统计与问题列表。

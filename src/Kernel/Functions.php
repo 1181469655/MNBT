@@ -344,13 +344,6 @@ function mnbt_curl_ssl_verify($ch, $scope = 'public', $force_verify = false)
 	curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $verify ? 2 : 0);
 }
 
-function mnbt_api_compat_mode()
-{
-	$conf = &$GLOBALS['conf'];
-	// api_compat='1' 时对外主机 API 还原 1.81 老协议行为，供未升级对接模块的客户过渡使用
-	return isset($conf['api_compat']) && (string)$conf['api_compat'] === '1';
-}
-
 /** 控制面板 Logo 上传单张大小上限（MB）：后端校验与设置页提示共用同一取值 */
 function mnbt_panel_logo_max_mb()
 {
@@ -413,9 +406,7 @@ function mnbt_sys_info()
 
 // ---------------------------------------------------------------------------
 //  监控/定时入口鉴权（jk.php / jk_monitor.php / docker_cron.php）
-//  新方式：?t=<unix秒>&sign=hash_hmac('sha256', '<脚本名>|<t>', API密钥)，±300 秒有效
-//  过渡期：旧 ?my=<API密钥> 仍接受，但记录弃用日志并回显 X-MNBT-Auth-Deprecated
-//  背景：查询串里的密钥会落进访问日志/代理，务必引导切换
+//  ?t=<unix秒>&sign=hash_hmac('sha256', '<脚本名>|<t>', API密钥)，±300 秒有效
 // ---------------------------------------------------------------------------
 function mnbt_cron_signature($script, $time)
 {
@@ -431,18 +422,9 @@ function mnbt_cron_auth_check($script)
 
 	$t = isset($_GET['t']) ? (int)$_GET['t'] : 0;
 	$sign = isset($_GET['sign']) ? (string)$_GET['sign'] : '';
-	if ($t > 0 && $sign !== '') {
-		if (abs(time() - $t) > 300) return false;
-		return hash_equals(mnbt_cron_signature($script, $t), $sign);
-	}
-
-	$legacy = isset($_GET['my']) ? (string)$_GET['my'] : '';
-	if ($legacy !== '' && hash_equals($secret, $legacy)) {
-		error_log('[MNBT cron] ' . $script . ' 仍在使用 ?my= 查询串鉴权（密钥已暴露在访问日志中），请尽快切换为 ?t=<unix>&sign=<hmac> 方式');
-		if (!headers_sent()) @header('X-MNBT-Auth-Deprecated: legacy-query-key');
-		return true;
-	}
-	return false;
+	if ($t <= 0 || $sign === '') return false;
+	if (abs(time() - $t) > 300) return false;
+	return hash_equals(mnbt_cron_signature($script, $t), $sign);
 }
 
 // ---------------------------------------------------------------------------
@@ -469,18 +451,13 @@ function mnbt_admin_password_verify($plain, $stored)
 	return hash_equals($stored, $plain) || hash_equals($stored, addslashes($plain));
 }
 
-/** BT 面板 cookie jar 路径：runtime/bt_cookie（web 根下的 api/cookie 会话 cookie 可被直读；含旧目录一次性迁移）
+/** BT 面板 cookie jar 路径：runtime/bt_cookie
  *  按节点 URL 各存一个文件，A 节点的面板凭据不会被带到 B 节点（curl 侧再按域名匹配发送） */
 function mnbt_bt_cookie_file($panel_url)
 {
 	$dir = ROOT . 'runtime/bt_cookie/';
 	if (!is_dir($dir)) @mkdir($dir, 0755, true);
-	$file = $dir . md5((string)$panel_url) . '.cookie';
-	if (!is_file($file)) {
-		$legacy = ROOT . 'api/cookie/' . md5((string)$panel_url) . '.cookie';
-		if (is_file($legacy)) @rename($legacy, $file);
-	}
-	return $file;
+	return $dir . md5((string)$panel_url) . '.cookie';
 }
 
 function send_post($url, $post_data) {
@@ -493,7 +470,7 @@ function send_post($url, $post_data) {
       'content' => $postdata,
       'timeout' => 4,
       // stream wrapper 默认跟随重定向（上限 20 跳），302 会把 POST 正文转发到异源目标；
-      // 唯一调用点（admin/api/gg.php 广告拉取）的接口应直接返回 200，故整体关闭跟随，
+      // 唯一调用点（广告拉取）的接口应直接返回 200，故整体关闭跟随，
       // max_redirects 仅作兜底上限（若 3xx 到来按请求失败处理，调用方已兼容 false）
       'follow_location' => 0,
       'max_redirects' => 3,

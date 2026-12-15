@@ -56,7 +56,7 @@
 # 4. 后台 → 宝塔管理 → 添加宝塔（填写面板地址、端口、API 密钥）
 #    宝塔面板需开启 API 接口：面板设置 → API 接口 → 开启
 
-# 5. 配置默认建站目录与监控计划任务（每分钟访问 /jk_monitor.php?t=<unix>&sign=<HMAC签名>，命令见后台「教程与监控」；兼容旧 ?my= 但已弃用）
+# 5. 配置默认建站目录与监控计划任务（每分钟访问 /jk_monitor.php?t=<unix>&sign=<HMAC签名>，命令见后台「教程与监控」）
 ```
 
 详细安装步骤见 **完整文档** 中的「使用指南 → 安装部署」。
@@ -78,8 +78,7 @@ src/
 ├── Modules/      Auth / BtNode / Docker / Files / Host / Node / Ops / Order / Plugin / Program / Settings / Updater / User
 ├── Security/     敏感字段密文、登录态、WAF
 ├── Support/      宝塔 API、监控、主题、插件引擎、更新器、支付等支撑库
-├── Installer/    安装向导后端步骤
-└── Legacy/       A 类冻结契约适配（仅存量）
+└── Installer/    安装向导后端步骤
 plugins/            PHP 业务插件（原 app_plugins/）
 templates/tdesign/  默认主题（Vue 3 SPA，免构建）
 assets/             公共静态资源（原 imsetes/，旧 /imsetes/* 自动重定向）

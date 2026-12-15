@@ -55,3 +55,10 @@ admin/mnbt/*.zip
 
 # tesseract.js OCR 资产改浏览器直连 CDN，不再入库（见 realname/views/apply.php 与 _spa_boot.php）
 plugins/realname/assets/ocr/
+
+# 节点连接器运行时数据
+bt_plugins/mnbt_connector/*.db
+bt_plugins/mnbt_connector/*.db-wal
+bt_plugins/mnbt_connector/*.db-shm
+__pycache__/
+*.pyc

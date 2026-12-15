@@ -1,5 +1,5 @@
 # 拒绝一切 Web 访问（BT 面板 cookie jar / 日志 / 临时文件）
-# nginx 请在站点配置追加：location ~* ^/(runtime|api/cookie)/ { deny all; }
+# nginx 请在站点配置追加：location ~* ^/runtime/ { deny all; }
 <IfModule mod_authz_core.c>
 Require all denied
 </IfModule>

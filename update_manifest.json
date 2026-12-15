@@ -18,6 +18,16 @@
         "filecx/",
         "MPHX/",
         "upgrade/1890.php",
-        "update/"
+        "update/",
+        "integrations/servers/",
+        "api/cookie/",
+        "admin/migrate_secrets.php",
+        "api/docker.php",
+        "src/Modules/Docker/Open/",
+        "integrations/ZJMF_CBAP/module/mnbtdocker/",
+        "integrations/zjmf_finance/mnbtdocker/",
+        "database/migrations/v185_api_compat.sql",
+        "docs/api/docker-mofang.md",
+        "docs/integration/idcsmart-docker.md"
     ]
 }

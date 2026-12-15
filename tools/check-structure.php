@@ -308,7 +308,7 @@ $isFrozen = static function (string $rel, array $list): bool {
 
 // ---- S21 src/Modules 禁止旧响应助手（仅 A1/A9 冻结文件白名单）----
 $legacyHelperPattern = '#\b(?:json_exit_success|json_exit_error|json_exit|mnbt_json_encode)\s*\(|exit\s*\(\s*json_encode\s*\(#';
-$legacyHelperAllowlist = ['src/Modules/Docker/Open/', 'src/Modules/Plugin/PluginAjax.php'];
+$legacyHelperAllowlist = ['src/Modules/Plugin/PluginAjax.php'];
 foreach (phpFiles() as $rel) {
 	if (!str_starts_with($rel, 'src/Modules/') || $isFrozen($rel, $legacyHelperAllowlist)) {
 		continue;

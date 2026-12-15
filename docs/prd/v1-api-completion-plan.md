@@ -1,6 +1,6 @@
 # V1 接口完善开发计划
 
-> 目标：在不破坏 A 类冻结契约（A1 `api/api.php`、A2 `/app/v1`、A9 插件路由）的前提下，把外部对接所需的 `/v1/open` 通道补齐为可正式承载魔方财务（idcsmart_common）虚拟主机与 Docker 子模块的开放 API，并同步完成契约文档、回归用例与子模块迁移。
+> 目标：在不破坏 A 类冻结契约（A1 `api/api.php`、A2 `/app/v1`、A9 插件路由）的前提下，把外部对接所需的 `/v1/open` 通道补齐为可正式承载魔方财务（idcsmart_common）虚拟主机与 Docker 子模块的开放 API，并同步完成契约文档、回归用例与子模块迁移。Docker 在 MNBT 1.81 中不存在，`api/docker.php` 不属于冻结契约，不保留兼容壳。
 
 ## 文档信息
 
@@ -28,7 +28,7 @@
 | scope 网关 | `admin/user/docker/open/ext/public` 路径推断与鉴权入口 | `src/Http/ScopeGateway.php` |
 | 路由文档生成 | `tools/gen-api-docs.php`，`--check` 校验 100% 覆盖 | `docs/api/generated/overview.md` |
 | 契约回归 | A1/A2/A9 冻结用例、内部链路、open ping、幂等用例 | `tests/contract/cases/` |
-| A 类兼容 | `api/api.php`（A1 永久保留）、`api/docker.php` 薄入口转发旧实现 | `api/api.php`、`src/Modules/Docker/Open/ProvisionEndpoint.php` |
+| A 类兼容 | `api/api.php`（A1 永久保留，兼容 MNBT 1.81）；`api/docker.php` 为旧 Docker 入口，非 1.81 契约，计划随迁移下线 | `api/api.php`、`src/Modules/Docker/Open/ProvisionEndpoint.php` |
 
 ### 1.2 缺口清单
 
@@ -36,17 +36,19 @@
 | --- | --- | --- |
 | G1 | `/v1/open` 无任何业务接口（仅 ping） | 魔方子模块只能继续调用 `api/api.php` / `api/docker.php`，无法使用新通道 |
 | G2 | open 密钥只有环境变量 / `config.php` 静态配置，无节点绑定、无后台管理、无轮换 | 无法给不同节点/渠道发放独立凭据，泄露后只能改配置重启 |
-| G3 | 业务逻辑与旧响应耦合 | 虚拟主机业务内联在 `api/api.php`；Docker 的 `AccountActions`/`QueryActions` 直接 `respond()+exit`，无法复用为返回 `Response` 的控制器 |
+| G3 | 业务逻辑与旧响应耦合 | 虚拟主机业务内联在 `api/api.php`；Docker 的 `AccountActions`/`QueryActions` 直接 `respond()+exit`；缺少统一业务服务层，A1 兼容壳与 Docker 新通道尚未收口 |
 | G4 | open 契约覆盖不足 | 只有 ping 的鉴权用例；无业务成功/失败、幂等、脱敏、越权用例；`routes-core-baseline.json` 仍是旧快照（189 条） |
 | G5 | 子模块未适配新通道 | `integrations/ZJMF_CBAP/module/{mnbthost,mnbtdocker}` 无签名、无 `request_id`、按旧 `code=200/100` 分支 |
 | G6 | `/v1/ext` 未落地（Q9） | 新插件公开接口尚无内核托管能力（独立工作流，不阻塞 G1~G5） |
 
 ### 1.3 约束
 
-1. **A1/A2/A9 只加不改**：`api/api.php` 与 `api/docker.php` 的路径、参数、`code`（`100/200/300`）、错误文案、`mn_vs` 校验、1.81 兼容模式保持冻结；Q8 明确 `api/api.php` 永久保留，新能力只进 `/v1/open`。
-2. **路由表是唯一事实来源**：新增接口必须登记路由元数据，由 `tools/gen-api-docs.php` 生成文档，不手工维护第二份清单。
-3. **新通道包络唯一**：`/v1/open/*` 只输出统一 JSON 包络，不输出 `qk`、字符串 `code` 或裸 JSON。
-4. **不新增 `?gn=` 业务接口**：新接口一律 REST 风格路径 + HTTP 方法语义。
+1. **A1（`api/api.php`）对外契约冻结，但不保留旧业务实现**：`api/api.php` 的路径、参数、`code`（`100/200/300`）、错误文案、`mn_vs` 校验、1.81 兼容模式对外表现保持冻结；但它只作为**兼容性外壳**保留，内部把 `gn` 与参数映射到与新 `/v1/open` 接口相同的统一业务服务，**不保留第二套旧业务实现**。新能力只进 `/v1/open`（Q8）。
+2. **`api/docker.php` 不保留兼容壳**：Docker 在 MNBT 1.81 中不存在，该入口不属于 1.81 兼容契约，也不纳入 A1 冻结范围；Docker 只保留新的 `/v1/open/docker/*` 接口，`api/docker.php` 与旧 `ProvisionEndpoint` 兼容输出在 Docker 子模块 v2 切换时删除。
+3. **A1/A2/A9 对外契约冻结**：A1 仅指 `api/api.php`（含 MNBT 1.81 兼容）；Docker 旧入口 `api/docker.php` 不在冻结范围。
+4. **路由表是唯一事实来源**：新增接口必须登记路由元数据，由 `tools/gen-api-docs.php` 生成文档，不手工维护第二份清单。
+5. **新通道包络唯一**：`/v1/open/*` 只输出统一 JSON 包络，不输出 `qk`、字符串 `code` 或裸 JSON。
+6. **不新增 `?gn=` 业务接口**：新接口一律 REST 风格路径 + HTTP 方法语义。
 
 ---
 
@@ -57,12 +59,12 @@
 - `/v1/open` 提供虚拟主机（11 个动作）与 Docker（13 个动作）的完整开源生命周期接口，共 **24 条新核心路由**（加现有 ping 共 25 条 open 路由）。
 - 全部 open 写接口接入统一幂等键；成功/失败均返回统一包络与数值错误码；错误信息脱敏。
 - open 密钥支持「渠道 + 节点」绑定、后台管理、轮换与启停，兼容现有 `MNBT_OPEN_KEYS` / `config['open_keys']`。
-- 路由文档 100% 自动覆盖；A1/A2/A9 回归零失败；新通道契约用例覆盖鉴权、校验、业务错误、幂等与越权。
+- 路由文档 100% 自动覆盖；A1（主机）/A2/A9 回归零失败；Docker 仅以 `/v1/open` 新通道验收；新通道契约用例覆盖鉴权、校验、业务错误、幂等与越权。
 - 两个魔方子模块升级到可走 `/v1/open` 的版本（v2.x），旧版 v1.x 仍可通过 A1 正常工作。
 
 ### 2.2 非目标
 
-- 不删除、不改写 A1/A2/A9 既有入口与错误文案。
+- 不删除、不改写 A1 `api/api.php` 与 A2/A9 既有入口及错误文案；`api/docker.php` 不属于 A1 冻结范围，按下线方案处理。
 - 不重构内部 `/v1` 已有 191 条路由（仅按需抽取可复用辅助类）。
 - 不新增虚拟主机/Docker 之外的外部业务能力。
 - `/v1/ext`（Q9）不在本期交付内，列为后续独立计划（见 §8）。
@@ -129,14 +131,31 @@
    - `DELETE /v1/admin/open-keys/{id}` 删除
 5. **过渡兼容**：若某版本暂不做数据库密钥管理，可用 config 方式维护「key → {secret, channel, node_ref}」；迁移模块前必须切换为正式密钥管理。
 
-### 3.4 服务层复用与 A1 隔离
+### 3.4 A1 兼容壳：行为映射到新接口，不保留旧实现
+
+原则：**兼容性保留在入口映射层，业务行为只实现一份**。A1 `api/api.php` 不再是独立实现，而是把旧的 `gn` + 旧参数映射为新 open 操作（进程内调用同一服务/处理器，不再走一次 HTTP 自请求），再把统一结果映射回 A1 旧响应。**Docker 侧不设兼容壳**：1.81 没有 Docker，`api/docker.php` 不属于兼容契约，Docker 只保留 `/v1/open/docker/*` 新接口。
+
+```
+A1 主机客户端 ──> api/api.php（A1 兼容壳，保留 1.81 行为）
+                   ├─ 旧鉴权 / mn_vs / 1.81 兼容判断
+                   ├─ 旧 gn + 参数 ──映射──> 统一业务操作（与 /v1/open 相同）
+                   └─ 统一结果 ──适配──> 旧 {success, code:100|200|300, msg, data}
+/v1/open 客户端 ──> OpenController（签名鉴权）
+                   └─ 新参数 ──> 同一业务操作 ──> 统一包络 {success, code, msg, data, meta}
+
+Docker 客户端 ──> /v1/open/docker/*（唯一通道，无 A1 兼容壳）
+```
 
 | 模块 | 现状 | 改造方案 |
 | --- | --- | --- |
-| Host | 业务逻辑全部内联在 `api/api.php`（313 行，含 1.81 兼容分支） | 抽取 `HostProvisionService`（建议 `src/Modules/Host/Open/HostProvisionService.php`），对外返回结构化结果 `{code, msg, data}`；`api/api.php` 保留为 A1 适配层，只负责旧鉴权、旧文案/旧码值转换；新增 `OpenHostController` 返回 `Response` |
-| Docker | `AccountActions` / `QueryActions` 直接 `ctx->respond()` 并 `exit` | 先抽出纯业务返回（成功/失败码、msg、data），由 `OpenContext` 负责输出；`ProvisionEndpoint` 继续作为 A1 适配器输出旧形状；新增 `DockerOpenController` 把业务结果映射为 `Response` 包络 |
+| Host | 业务逻辑全部内联在 `api/api.php`（313 行，含 1.81 兼容分支） | 将业务抽取为 `HostProvisionService`（建议 `src/Modules/Host/Open/HostProvisionService.php`），作为 `/v1/open` 与 A1 的唯一实现；`api/api.php` 缩减为兼容壳，只保留旧鉴权、`gn` 映射、1.81 兼容差异适配（如 `mnbt_api_compat_mode()` 控制的判断/提示差异）与旧响应码/文案转换，不再承载独立业务流程 |
+| Docker | `AccountActions` / `QueryActions` 直接 `ctx->respond()` 并 `exit` | 抽出 Docker 统一业务服务，作为 `/v1/open` 的唯一实现；新增 `DockerOpenController` 输出 `Response` 包络；删除 `ProvisionEndpoint` 旧兼容输出与 `api/docker.php`，子模块 v2 同步切换至 `/v1/open`，不做旧形状兼容 |
 
-要求：抽取过程中不得改变 A1 现状（含 1.81 兼容模式对重复提示、站点名、配额覆盖、`qk` 判断的差异），每次抽取后跑 `a1_api_freeze.json` 与 `p0_core_flows.json` 回归。
+约束：
+
+- **不得出现双实现**：A1 兼容壳内不得复制业务分支；发现旧逻辑与新逻辑不一致时，以业务服务为准，在壳层做参数/结果映射（包括 1.81 兼容差异），不能靠修改 A1 壳内的业务流程解决。Docker 侧直接删除旧输出适配，避免保留影子实现。
+- **对外行为等价**：A1（主机）的旧 `code`、错误文案、`mn_vs` 校验、1.81 兼容表现由契约用例锁定，映射后必须全部等价；Docker 旧入口无等价性兼容要求。
+- **校验顺序**：每次抽取/映射后必须跑 `a1_api_freeze.json`、`p0_core_flows.json`，并确保 `api/api.php` 中不再残留业务实现（可通过静态检查限制新增业务分支）；Docker 以 `/v1/open/docker/*` 契约用例验收，并移除依赖 `api/docker.php` 的旧静态检查。
 
 ### 3.5 幂等性
 
@@ -184,7 +203,7 @@
 
 单位口径与旧接口一致：`webdx`/`sqldx`/`websize`/`sqlsize` 为 MB，`sizemax`/`ll` 为 GB，`dqtime`/`setdate` 为 `Y-m-d` 或 `0`（永久）。
 
-### 4.2 Docker（mnbtdocker，对应 `api/docker.php?gn=`）
+### 4.2 Docker（mnbtdocker，历史对应 `api/docker.php?gn=`，迁移后不再保留旧入口）
 
 | # | Method | Path | 旧 gn | 请求体字段 | 成功 `data` | 幂等 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -223,17 +242,17 @@
 
 | 编号 | 任务 | 主要文件/产物 | 依赖 | 预估 |
 | --- | --- | --- | --- | --- |
-| T0-1 | 固化旧行为基线：运行并确认 A1/Docker 契约与核心链路用例 | `tests/contract/cases/a1_api_freeze.json`、`p0_core_flows.json` | — | 0.5 人日 |
+| T0-1 | 固化旧行为基线（含 1.81 兼容差异用例）：运行并确认 A1/Docker 契约与核心链路用例 | `tests/contract/cases/a1_api_freeze.json`、`p0_core_flows.json` | — | 0.5 人日 |
 | T0-2 | 刷新路由基线并补旧 open 契约说明 | `tests/contract/routes-core-baseline.json`（`route-inventory.php --write`） | PHP 8.2 环境 | 0.5 人日 |
 | T1-1 | 扩展 `OpenAuth` 鉴权上下文（key → channel/node 绑定），保留 `verify/failure` 与 ping 行为 | `src/Http/OpenAuth.php`、`src/Http/ScopeGateway.php` | — | 1 人日 |
 | T1-2 | 新增 open 密钥表与迁移/首装/修复 SQL | `database/schema.sql`、`install/repair_tables.sql`、`database/migrations/v191_open_keys.sql`（编号按发版确定） | T1-1 | 0.5 人日 |
 | T1-3 | 后台密钥管理接口与路由 | `src/Modules/OpenKey/Http/OpenKeyController.php`、`src/Modules/OpenKey/routes.php`、`src/Modules/routes.php` | T1-2 | 1.5 人日 |
 | T1-4 | open 通道公共辅助（节点/账号校验、错误映射、脱敏、日志） | `src/Modules/Host/Open/`、`src/Modules/Docker/Open/` 公共方法 | T1-1 | 1 人日 |
-| T2-1 | 抽取 Host 生命周期业务为宿主服务，A1 保持原输出 | `src/Modules/Host/Open/HostProvisionService.php`、`api/api.php` | T1-4 | 2 人日 |
-| T2-2 | 实现 11 条虚拟主机 open 路由与控制器 | `src/Modules/Host/Http/OpenHostController.php`、`src/Modules/Host/routes.php` | T2-1 | 1.5 人日 |
+| T2-1 | 实现 Host 统一业务服务，并将 `api/api.php` 改为 A1 兼容壳（旧 `gn`/参数/响应映射 + 1.81 兼容差异适配，不保留旧业务实现） | `src/Modules/Host/Open/HostProvisionService.php`、`api/api.php` | T1-4 | 2 人日 |
+| T2-2 | 实现 11 条虚拟主机 open 路由与控制器（与 A1 兼容壳共用 T2-1 服务） | `src/Modules/Host/Http/OpenHostController.php`、`src/Modules/Host/routes.php` | T2-1 | 1.5 人日 |
 | T2-3 | Host open 契约用例（鉴权/成功/校验/不存在/冲突/幂等/脱敏） | `tests/contract/cases/p3_open_hosts.json` | T2-2 | 1.5 人日 |
-| T3-1 | 重构 Docker `AccountActions`/`QueryActions` 返回结构化结果，旧入口适配不变 | `src/Modules/Docker/Open/*.php`、`api/docker.php` | T1-4 | 2 人日 |
-| T3-2 | 实现 13 条 Docker open 路由与控制器 | `src/Modules/Docker/Http/OpenDockerController.php`、`src/Modules/Docker/routes.php` | T3-1 | 1.5 人日 |
+| T3-1 | 抽出 Docker 统一业务服务，删除 `AccountActions`/`QueryActions` 的 `respond()+exit` 耦合与 `ProvisionEndpoint` 旧兼容输出，下线 `api/docker.php`（不保留兼容壳） | `src/Modules/Docker/Open/*.php`、`api/docker.php` | T1-4 | 2 人日 |
+| T3-2 | 实现 13 条 Docker open 路由与控制器（Docker 唯一入口） | `src/Modules/Docker/Http/OpenDockerController.php`、`src/Modules/Docker/routes.php` | T3-1 | 1.5 人日 |
 | T3-3 | Docker open 契约用例 | `tests/contract/cases/p3_open_docker.json` | T3-2 | 1.5 人日 |
 | T4-1 | 重新生成 API 文档与路由基线，跑完整门禁 | `docs/api/generated/*.md`、`tests/contract/routes-core-baseline.json` | T2/T3 | 0.5 人日 |
 | T4-2 | 文档补充：`docs/integration/idcsmart-*.md` 增加 open 通道与密钥配置说明 | `docs/integration/idcsmart-hosting.md`、`idcsmart-docker.md` | T4-1 | 0.5 人日 |
@@ -251,8 +270,8 @@
 | --- | --- | --- | --- |
 | M0 基线 | T0-1、T0-2 | 旧契约全绿、基线快照更新 | `run-contracts.php` 无 FAIL；A1 文案/码值零变化 |
 | M1 开放通道底座 | T1-1 ~ T1-4 | OpenAuth 上下文、密钥表与管理 API、公共校验 | 旧 ping 用例仍通过；密钥 CRUD/轮换可用；错误脱敏用例通过 |
-| M2 虚拟主机 open | T2-1 ~ T2-3 | 11 条 host 路由与测试 | host open 契约全绿；A1 host 回归通过 |
-| M3 Docker open | T3-1 ~ T3-3 | 13 条 docker 路由与测试 | docker open 契约全绿；`api/docker.php` 回归通过 |
+| M2 虚拟主机 open | T2-1 ~ T2-3 | 11 条 host 路由与测试 | host open 契约全绿；`api/api.php` 已切为兼容映射壳且 A1 host 回归通过 |
+| M3 Docker open | T3-1 ~ T3-3 | 13 条 docker 路由与测试，旧入口下线 | docker open 契约全绿；`api/docker.php` 旧入口已移除且无遗留静态检查；Docker 子模块 v2 同步切换 |
 | M4 文档与门禁 | T4-1、T4-2 | 自动生成文档、门禁通过、集成文档 | `gen-api-docs.php --check`、`check-structure.php`、`audit-routes.php` 全绿 |
 | M5 子模块迁移 | T5-1、T5-2 | 子模块 v2 + 文档 | v2 走 open 全链路通过；v1 走 A1 仍可用 |
 
@@ -286,7 +305,7 @@ php tools/audit-routes.php
 php tools/check-structure.php
 ```
 
-- A1 `api/api.php`（主机）、`api/docker.php`（Docker）、A2 `/app/v1`、A9 插件路由回归零失败。
+- A1 `api/api.php`（主机）、A2 `/app/v1`、A9 插件路由回归零失败；Docker 旧入口 `api/docker.php` 已删除，仅以 `/v1/open/docker/*` 契约用例验证。
 - `docs/api/generated/*.md` 覆盖率 100%，与路由表无漂移。
 - `check-structure.php` S1~S24 全绿（含路由元数据、文档覆盖、旧兼容残留检查）。
 
@@ -296,7 +315,8 @@ php tools/check-structure.php
 - [ ] 所有写接口声明 `idempotent=true` 并通过重放/冲突用例。
 - [ ] open 密钥支持绑定渠道与节点，后台可创建/轮换/启停，secret 不明文回显。
 - [ ] 所有失败响应符合错误码命名空间；响应与日志无 secret/密码泄露。
-- [ ] A1/A2/A9 契约用例全部 PASS；`api/api.php` 不再承载新增能力。
+- [ ] A1（`api/api.php`）/A2/A9 契约用例全部 PASS；`api/api.php` 仅作为 A1 兼容壳完成 `gn`/参数/响应映射（含 1.81 兼容差异），内部不保留独立旧业务实现，且与新 `/v1/open` 共用同一业务服务。
+- [ ] Docker 不保留 `api/docker.php` 兼容壳，旧入口已删除；Docker 仅通过 `/v1/open/docker/*` 验收，子模块 v2 已同步切换。
 - [ ] 自动生成路由文档已更新，基线已刷新，全部门禁通过。
 - [ ] `mnbthost`、`mnbtdocker` v2 可通过 `/v1/open` 完成开通/暂停/恢复/续费/改密/状态/删除全链路。
 
@@ -317,8 +337,9 @@ php tools/check-structure.php
 
 | 风险 | 影响 | 对策 |
 | --- | --- | --- |
-| 抽取 Host/Docker 业务时改坏 A1 文案或 1.81 兼容分支 | 魔方旧模块中断 | A1 适配层保留原分支；先固化 `a1_api_freeze.json` 回归再重构 |
-| Docker `respond()+exit` 改造遗漏旧入口适配 | `api/docker.php` 输出变化 | `ProvisionEndpoint` 作为唯一旧出口；新旧路径共享服务，用契约用例锁定旧形状 |
+| 抽取 Host 业务时改坏 A1 对外行为或 1.81 兼容差异 | 魔方旧模块中断 | 先固化 `a1_api_freeze.json` 等回归再重构；1.81 兼容差异集中收敛在 A1 兼容壳的输入/输出映射层，并通过契约用例锁定等价性 |
+| Docker `respond()+exit` 改造遗漏或旧入口下线不同步 | Docker 子模块 v1 短暂不可用 | Docker 子模块 v2 与 `api/docker.php` 删除同版本发布；移除依赖旧入口的静态/契约检查，改为新通道契约用例 |
+| A1 兼容壳内回流旧业务分支，形成双实现 | 新旧行为漂移、修复遗漏 | 代码评审禁止在 `api/api.php` 内复制业务逻辑；静态检查限制新增业务分支；差异只在映射层处理；Docker 直接删除旧输出适配 |
 | open 密钥泄露或越权 | 跨节点操作 | secret 加密存储、仅创建时回显一次、key 绑定 channel+node、错误脱敏、轮换即失效 |
 | 幂等键与上游副作用不一致 | 重复开通/删除 | 所有写接口声明幂等；上游失败 5xx 不缓存；子模块重试复用同一 `X-Request-Id` |
 | 路由静态段/动态段冲突 | 路由匹配错误 | 静态路径优先或区分 HTTP 方法；补 `Router::match` 单测与文档生成校验 |
@@ -345,6 +366,7 @@ php tools/check-structure.php
 - API 总览与路由：`docs/api/generated/overview.md`、`docs/api/generated/routes.md`
 - 鉴权与网关：`src/Http/OpenAuth.php`、`src/Http/ScopeGateway.php`
 - 路由与幂等：`src/Http/Router.php`、`src/Http/Idempotency.php`
-- 遗留实现：`api/api.php`、`api/docker.php`、`src/Modules/Docker/Open/`
+- A1 主机兼容入口：`api/api.php`
+- Docker 旧入口（计划下线，不保留兼容壳）：`api/docker.php`、`src/Modules/Docker/Open/ProvisionEndpoint.php`
 - 子模块源码：`integrations/ZJMF_CBAP/module/mnbthost/`、`integrations/ZJMF_CBAP/module/mnbtdocker/`
 - 契约测试：`tests/contract/README.md`、`tests/contract/cases/`

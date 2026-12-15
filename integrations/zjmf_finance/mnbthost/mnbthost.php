@@ -5,7 +5,7 @@
  * 通过 MNBT 外部 API（api/api.php）对接宝塔虚拟主机分销。
  * 开通即建站（FTP + MySQL + 配额），配额随产品配置选项落库。
  *
- * 关联：api/api.php（cfif/kt/zt/jc/tz/xf/czmm/zjmode/start/stop + ztcx）
+ * 关联：api/api.php（cfif/kt/zt/jc/tz/xf/czmm/zjmode）
  */
 
 // ========================================================================
@@ -355,75 +355,6 @@ function mnbthost_CrackPassword($params, $new_pass = '')
 }
 
 // ========================================================================
-//  站点启停
-// ========================================================================
-
-/** 开机（启动站点） */
-function mnbthost_On($params)
-{
-    $r = _mnbthost_api_call($params, 'start');
-    return _mnbthost_return($r);
-}
-
-/** 关机（停止站点） */
-function mnbthost_Off($params)
-{
-    $r = _mnbthost_api_call($params, 'stop');
-    return _mnbthost_return($r);
-}
-
-// ========================================================================
-//  状态 & 同步
-// ========================================================================
-
-/**
- * 获取主机状态（调 gn=ztcx：状态 + 配额用量）
- */
-function mnbthost_Status($params)
-{
-    $r = _mnbthost_api_call($params, 'ztcx', [], 60);
-    if (!($r['success'] ?? false) || ($r['code'] ?? 0) != 200) {
-        return [
-            'status' => 'error',
-            'msg'    => $r['msg'] ?? '状态查询失败',
-        ];
-    }
-
-    $data = $r['data'] ?? [];
-    $user = $data['user'] ?? [];
-    $qk = $user['qk'] ?? 'true';
-    $datae = $user['datae'] ?? '0000-00-00';
-
-    // 状态映射：qk=false → 暂停；到期 → 暂停；否则运行中
-    $today = date('Y-m-d');
-    if ($qk == 'false') {
-        $status = 'suspend';
-        $des = '已暂停';
-    } elseif ($datae != '0000-00-00' && strtotime($today) > strtotime($datae)) {
-        $status = 'suspend';
-        $des = '已到期';
-    } else {
-        $status = 'on';
-        $des = '运行中';
-    }
-
-    return [
-        'status' => 'success',
-        'data'   => [
-            'status' => $status,
-            'des'    => $des,
-            'quota'  => $data['quota'] ?? null,
-        ],
-    ];
-}
-
-/** 同步 */
-function mnbthost_Sync($params)
-{
-    return mnbthost_Status($params);
-}
-
-// ========================================================================
 //  ClientArea 前台自定义输出
 // ========================================================================
 
@@ -440,39 +371,17 @@ function mnbthost_ClientAreaOutput($params, $key)
         return '';
     }
 
-    // 查询最新状态
-    $status_data = mnbthost_Status($params);
-    $status_info = $status_data['data'] ?? ['status' => 'unknown', 'des' => '未知'];
-    $status_class = $status_info['status'] ?? 'unknown';
-    $quota = $status_info['quota'] ?? null;
-
-    // 预计算配额进度百分比（0-100）
-    $quota_pct = null;
-    if (is_array($quota)) {
-        $quota_pct = [];
-        foreach (['web_size', 'sql_size', 'flow'] as $k) {
-            $max = (int)($quota[$k . '_max'] ?? 0);
-            $used = (int)($quota[$k . '_used'] ?? 0);
-            $pct = $max > 0 ? min(100, (int)round($used / $max * 100)) : 0;
-            $cls = $max > 0 ? ($pct >= 90 ? 'danger' : ($pct >= 70 ? 'warn' : 'ok')) : 'ok';
-            $quota_pct[$k] = ['pct' => $pct, 'cls' => $cls];
-        }
-    }
-
     list(, , , , $console_url) = _mnbthost_resolve_params($params);
+    $username = $params['domain'] ?? ($params['username'] ?? '');
 
     return [
         'template' => 'templates/console.html',
         'vars'     => [
-            'status_text'  => htmlspecialchars($status_info['des'] ?? '', ENT_QUOTES),
-            'status_class' => htmlspecialchars($status_class, ENT_QUOTES),
-            'console_url'  => htmlspecialchars($console_url ?? '', ENT_QUOTES),
-            'username'     => htmlspecialchars($params['domain'] ?? ($params['username'] ?? ''), ENT_QUOTES),
-            'password'     => htmlspecialchars($params['password'] ?? '', ENT_QUOTES),
+            'console_url'   => htmlspecialchars($console_url ?? '', ENT_QUOTES),
+            'username'      => htmlspecialchars($username, ENT_QUOTES),
+            'password'      => htmlspecialchars($params['password'] ?? '', ENT_QUOTES),
             // 密码默认展示掩码，点击"显示"后再展示明文
             'password_mask' => !empty($params['password']) ? str_repeat('•', 8) : '',
-            'quota'        => $quota,
-            'quota_pct'    => $quota_pct,
         ],
     ];
 }

@@ -7,7 +7,7 @@ export function setWebsite(data) {
   return apiRequest('post', '/settings/site', data)
 }
 
-/** API 设置: apikey / apiqk / linux / windows / api_compat */
+/** API 设置: apikey / apiqk / linux / windows */
 export function setApi(data) {
   return apiRequest('post', '/settings/api', data)
 }

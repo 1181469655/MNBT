@@ -119,7 +119,7 @@ SELECT id, user, LENGTH(pass) AS lp, LEFT(pass,5) AS h FROM MN_zj WHERE LEFT(pas
 
 V1.89 起建表/`repair_tables.sql` 直接给到 `VARCHAR(500)`，`update/update_v189_secret_width.sql` 让存量站随在线更新自动加宽，`mnbt_secret_ensure_columns()` 还会在首次加密写入前补一次检查。**已经被截断的行无法还原**（缺的字节没存过），只能由管理员重新设置主机密码 / 邮箱授权码；列表会显示「密码不可用」（`pass_unreadable` / `sqlpass_unreadable`）而不是空白。
 
-恢复顺序：**优先从备份拿回原 `config.php`（或只把原来那行 `$mnbt_secret_key='64位hex';` 补回当前 config.php）**，密钥找回后所有密文自动重新可读，无需迁移。确实找不回来时，只能逐个重录：宝塔/Docker 节点密钥（宝塔面板 → 面板设置 → API接口 里能看到接口密钥；`ktmy/qmk` 由宝塔侧重新生成或手工填一组并同步到魔方财务），主机密码（重设后走面板的改密流程），邮箱授权码，DNS 服务商密钥，资源池密码。重录前别跑 `admin/migrate_secrets.php`，也别在后台保存任何节点/主机表单。
+恢复顺序：**优先从备份拿回原 `config.php`（或只把原来那行 `$mnbt_secret_key='64位hex';` 补回当前 config.php）**，密钥找回后所有密文自动重新可读，无需迁移。确实找不回来时，只能逐个重录：宝塔/Docker 节点密钥（宝塔面板 → 面板设置 → API接口 里能看到接口密钥；`ktmy/qmk` 由宝塔侧重新生成或手工填一组并同步到魔方财务），主机密码（重设后走面板的改密流程），邮箱授权码，DNS 服务商密钥，资源池密码。重录前别在后台保存任何节点/主机表单。
 
 ## 客户/运维升级动作清单
 
@@ -128,7 +128,7 @@ V1.89 起建表/`repair_tables.sql` 直接给到 `VARCHAR(500)`，`update/update
 3. 按上文「缓解」第 3 条的循环，在每个节点上给存量池与共享池追加 `php_admin_value[session.upload_progress.enabled] = 0`，再逐版本 reload php-fpm——面板当前不会自动下发该指令，新建站点也一样不带它。
 4. 升级后在后台「宝塔列表 → 状态列 → 点我检测」逐节点复测通信。节点这一档默认不校验证书，自签节点不会报错；如果你在 `public` 档链路（更新下载、支付回调、监控探活）遇到 `unable to get local issuer certificate`，那是缺 CA bundle，装 `ca-certificates` 并配 `curl.cainfo` 解决，不要开 `ssl_insecure`。
 5. 节点证书换成可信证书后，把 `panel/ssl_strict` 置 1 并再复测一轮；Docker 节点、魔方财务对接的 `mnbthost`/`mnbtdocker`、支付宝回调、`curl_get` 相关取回、监控计划任务与邮件发送一并回归。
-6. 配置与凭据变更后重新登录管理后台；同版本还包含库内凭据密文迁移，执行 `admin/migrate_secrets.php` 后所有管理员需重新登录。
+6. 配置与凭据变更后重新登录管理后台。
 7. 仍停留在 7.4 / 8.0 / 8.1 的服务器：面板允许你在显式确认后继续安装/运行，但这些分支拿不到官方补丁，php2shell 只能靠下文 ini 缓解 + 前置拦截压住风险，请把它当成排期项而不是长期状态。
 
 ## 敏感文件清单

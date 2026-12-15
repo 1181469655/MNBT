@@ -444,7 +444,7 @@ status=running → container_status=running（同步到 MN_docker_user）
 
 ```bash
 # 建议每 30 分钟执行
-// 推荐：HMAC 签名（±300 秒有效；兼容旧 ?my=，已弃用）
+// HMAC 签名（±300 秒有效）
 php -r '$t=time();echo file_get_contents("http://your-domain/docker_cron.php?t=".$t."&sign=".hash_hmac("sha256","docker_cron|".$t,"YOUR_API_KEY"));'
 ```
 
