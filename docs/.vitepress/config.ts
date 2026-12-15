@@ -119,6 +119,7 @@ export default defineConfig({
           { text: 'Docker 测试文档', link: '/prd/docker-test' },
           { text: 'docker_shop Docker 售卖 PRD', link: '/prd/docker-shop' },
           { text: '结构性重构 PRD', link: '/prd/architecture-restructure' },
+          { text: 'V1 接口完善开发计划', link: '/prd/v1-api-completion-plan' },
         ]},
       ],
       '/store/': [

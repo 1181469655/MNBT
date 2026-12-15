@@ -1,0 +1,252 @@
+<style>
+  .mnbthost-console {
+    padding: 4px 2px;
+    font-size: 14px;
+    color: #333;
+  }
+
+  .mnbthost-console .tips {
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    background: #e6f2ff;
+    border: 1px solid #cce5fe;
+    color: #606266;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .mnbthost-console .item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border: 1px solid #ebeef5;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+
+  .mnbthost-console .item .label {
+    width: 88px;
+    flex: none;
+    color: #7c7c7c;
+  }
+
+  .mnbthost-console .item .value {
+    flex: 1;
+    word-break: break-all;
+    font-family: Consolas, Monaco, monospace;
+  }
+
+  .mnbthost-console .item .copy {
+    flex: none;
+    margin-left: 10px;
+    padding: 4px 10px;
+    border: 1px solid #dcdfe4;
+    border-radius: 4px;
+    color: #333;
+    cursor: pointer;
+    user-select: none;
+    transition: all .2s;
+  }
+
+  .mnbthost-console .item .copy:hover {
+    border-color: #1677ff;
+    color: #1677ff;
+  }
+
+  .mnbthost-console .status-tag {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .mnbthost-console .status-on {
+    background: #e8f7ee;
+    border: 1px solid #bfe8cd;
+    color: #18a058;
+  }
+
+  .mnbthost-console .status-suspend {
+    background: #fdf0e9;
+    border: 1px solid #f8d8c4;
+    color: #d46b08;
+  }
+
+  .mnbthost-console .status-unknown {
+    background: #f2f3f5;
+    border: 1px solid #e0e2e6;
+    color: #86909c;
+  }
+
+  .mnbthost-console .quota-group {
+    border: 1px solid #ebeef5;
+    border-radius: 6px;
+    padding: 4px 16px;
+    margin-bottom: 10px;
+  }
+
+  .mnbthost-console .quota-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+  }
+
+  .mnbthost-console .quota-row + .quota-row {
+    border-top: 1px dashed #f0f1f3;
+  }
+
+  .mnbthost-console .quota-row .label {
+    width: 88px;
+    flex: none;
+    color: #7c7c7c;
+  }
+
+  .mnbthost-console .quota-row .bar {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: #f2f3f5;
+    overflow: hidden;
+    margin: 0 14px;
+  }
+
+  .mnbthost-console .quota-row .bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    background: #1677ff;
+    transition: width .3s;
+  }
+
+  .mnbthost-console .quota-row .bar .fill.warn {
+    background: #f59e0b;
+  }
+
+  .mnbthost-console .quota-row .bar .fill.danger {
+    background: #e5484d;
+  }
+
+  .mnbthost-console .quota-row .text {
+    flex: none;
+    width: 150px;
+    text-align: right;
+    color: #606266;
+    font-size: 13px;
+    font-family: Consolas, Monaco, monospace;
+  }
+
+  .mnbthost-console .btn-login {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 10px 24px;
+    border-radius: 6px;
+    background: #1677ff;
+    color: #fff;
+    cursor: pointer;
+    user-select: none;
+    border: none;
+    font-size: 14px;
+    text-decoration: none;
+    transition: all .2s;
+  }
+
+  .mnbthost-console .btn-login:hover {
+    background: #4096ff;
+  }
+</style>
+
+<div class="mnbthost-console">
+  <div class="tips">控制面板与 FTP 使用同一套账号密码，使用下方信息即可登录；请勿将账号密码透露给他人。</div>
+
+  <div class="item">
+    <div class="label">主机状态</div>
+    <div class="value">
+      <span class="status-tag status-{$status_class}">{$status_text}</span>
+    </div>
+  </div>
+
+  <div class="item">
+    <div class="label">FTP 账号</div>
+    <div class="value" id="mnbthost-username">{$username}</div>
+    <div class="copy" onclick="mnbthostCopy('mnbthost-username', this)">复制</div>
+  </div>
+
+  <div class="item">
+    <div class="label">FTP 密码</div>
+    <div class="value">
+      <input type="password" id="mnbthost-password" value="{$password}" readonly style="border:0;outline:0;background:transparent;font-family:Consolas,Monaco,monospace;font-size:14px;color:#333;width:100%;">
+    </div>
+    <div class="copy" onclick="mnbthostTogglePwd(this)">显示</div>
+    <div class="copy" onclick="mnbthostCopy('mnbthost-password', this)">复制</div>
+  </div>
+
+  {if condition="!empty($console_url)"}
+  <div class="item">
+    <div class="label">控制台</div>
+    <div class="value" id="mnbthost-panel">{$console_url}</div>
+    <div class="copy" onclick="mnbthostCopy('mnbthost-panel', this)">复制</div>
+  </div>
+  {/if}
+
+  {if condition="!empty($quota)"}
+  <div class="quota-group">
+    {volist name="quota" id="q"}
+    <div class="quota-row">
+      <div class="label">{$q.label}</div>
+      {if condition="$q.unlimit"}
+      <div class="bar"><div class="fill" style="width:0;"></div></div>
+      <div class="text">{$q.used} {$q.unit} / 不限</div>
+      {else /}
+      <div class="bar"><div class="fill {$q.cls}" style="width:{$q.pct}%;"></div></div>
+      <div class="text">{$q.used} / {$q.max} {$q.unit}（{$q.pct}%）</div>
+      {/if}
+    </div>
+    {/volist}
+  </div>
+  {/if}
+
+  {if condition="!empty($console_url)"}
+  <a class="btn-login" href="{$console_url}" target="_blank" rel="noopener noreferrer">进入控制面板</a>
+  {/if}
+</div>
+
+<script>
+{literal}
+  function mnbthostTogglePwd(btn) {
+    var input = document.getElementById('mnbthost-password');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '隐藏';
+    } else {
+      input.type = 'password';
+      btn.textContent = '显示';
+    }
+  }
+
+  function mnbthostCopy(id, btn) {
+    var el = document.getElementById(id);
+    var text = el.tagName === 'INPUT' ? el.value : el.innerText;
+    var ok = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        ok = true;
+      }).catch(function() {});
+    }
+    if (!ok) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+      } catch (e) {}
+      document.body.removeChild(ta);
+      ok = true;
+    }
+    var old = btn.textContent;
+    btn.textContent = '已复制';
+    setTimeout(function() { btn.textContent = old; }, 1200);
+  }
+{/literal}
+</script>
