@@ -395,6 +395,9 @@ check('公开通道放行', ScopeGateway::check(null) === true && ScopeGateway::
 check('后台未登录拒绝', ScopeGateway::check('admin') === false);
 check('base_url 默认站点根', ScopeGateway::baseUrl('') === rtrim(ScopeGateway::siteUrl(), '/') . '/');
 check('base_url(admin) 走 _r 形态', ScopeGateway::baseUrl('admin') === rtrim(ScopeGateway::siteUrl(), '/') . '/index.php?_r=/v1/admin');
+check('base_path_url 不含 scheme/host', strpos(ScopeGateway::basePathUrl('public') . '/captcha', '://') === false);
+check('base_path_url(public) 走 _r 形态', ScopeGateway::basePathUrl('public') === ScopeGateway::sitePath() . '/index.php?_r=/v1/public');
+check('base_path_url 默认站点根', ScopeGateway::basePathUrl('') === ScopeGateway::sitePath() . '/');
 
 require __DIR__ . '/test-http-p2.php';
 

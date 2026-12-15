@@ -143,6 +143,14 @@ function base_url($scope = '')
 {
 	return \MNBT\Http\ScopeGateway::baseUrl((string)$scope);
 }
+/**
+ * 浏览器端同源基址（仅路径，不含 scheme/host/port）：SPA 注入前端基址用，
+ * 避免反向代理改写 Host 丢端口导致跨域
+ */
+function base_path_url($scope = '')
+{
+	return \MNBT\Http\ScopeGateway::basePathUrl((string)$scope);
+}
 function curl_get($url)
 {
 $ch=curl_init($url);

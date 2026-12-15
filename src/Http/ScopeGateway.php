@@ -173,6 +173,21 @@ final class ScopeGateway
 	}
 
 	/**
+	 * 浏览器端同源基址（仅路径，不含 scheme/host/port）。
+	 * 反向代理改写 Host 时可能丢弃外部端口，绝对基址会把浏览器请求打到别的端口/站点；
+	 * 页面注入给前端的基址一律用这里的结果，由浏览器按当前 origin 解析。
+	 */
+	public static function basePathUrl(string $scope = ''): string
+	{
+		$root = self::sitePath();
+		$scope = strtolower(trim($scope));
+		if ($scope === '') {
+			return $root . '/';
+		}
+		return $root . '/index.php?_r=/v1/' . $scope;
+	}
+
+	/**
 	 * 计算基址：优先用 DOCUMENT_ROOT 与项目物理根推导，推导不出时回退到入口目录。
 	 *
 	 * @param array<string,mixed> $server
