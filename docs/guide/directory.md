@@ -121,7 +121,7 @@ MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户
 ├── composer.json             # Composer（vendor-dir: mail/vendor）
 ├── mail/                     # PHPMailer 6.x 邮件库
 ├── assets/                   # 公共静态资源（CSS/JS/字体/图标/CodeMirror/FullCalendar/上传 logo/xy.html 用户协议页）
-├── integrations/             # 第三方对接模块（魔方财务 servers/mnbthost、mnbtdocker）
+├── integrations/             # 第三方对接模块（魔方财务新老系统各一份 mnbthost：ZJMF_CBAP/module、zjmf_finance）
 ├── tools/                    # 开发与门禁脚本（router.php 为 PHP 内置服务器开发路由）
 ├── plugins/                  # MNBT 节点插件（宝塔侧 Python）
 ├── runtime/                  # 运行时文件

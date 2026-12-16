@@ -623,7 +623,7 @@ function docker_shop_open_account($order_id)
 		[(int)$order['user_id'], $order_id, $docker_user_id, (int)$plan['id'], $plan['name'], $docker_username, $docker_password, $datae, 'active', $now]
 	);
 
-	// 触发 docker.user.created 钩子（与 api/docker.php kt 保持一致）
+	// 触发 docker.user.created 钩子（与外部开通流程保持一致）
 	if (function_exists('mnbt_do_action')) {
 		mnbt_do_action('docker.user.created', [
 			'username' => $docker_username,
@@ -856,7 +856,7 @@ function docker_shop_renew_order_create($user, $asset, $period)
  * 应用续费：延长 MN_docker_user.datae、按原状态恢复（expired → active 并尝试启动容器；
  * pruned → active 且提示重建容器；paused → 仅延长，解停走 jc 恢复接口）、
  * 同步资产表并完结订单。由 order.paid 钩子在续费单支付完成后调用。
- * 状态恢复语义与 api/docker.php gn=xf 保持一致。
+ * 状态恢复语义与外部续费流程保持一致。
  * @return array ['ok'=>bool, 'msg'=>string, 'old_date'=>string, 'new_date'=>string]
  */
 function docker_shop_renew_apply($order_id)
@@ -911,7 +911,7 @@ function docker_shop_renew_apply($order_id)
 			$updates .= ", qk='active', container_status='none', prune_due=NULL, expired_at=NULL";
 			$renew_msg = '续费成功，原容器已被清理，请重新创建容器';
 		}
-		// paused：仅延长到期时间，不解除暂停（解停走 api/docker.php jc 恢复接口，交由管理员处理）
+		// paused：仅延长到期时间，不解除暂停（解停走恢复接口，交由管理员处理）
 	}
 	$bind[] = (int)$duser['id'];
 	if (!$DB->query_prepare("UPDATE MN_docker_user SET " . $updates . " WHERE id=?", $bind)) {

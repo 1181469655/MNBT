@@ -8,7 +8,7 @@ description: Docker 容器售卖插件（docker_shop）与 tdesign 用户中心 
 > 版本：v0.1（初稿）
 > 日期：2026-08-10
 > 状态：评审中
-> 关联文档：[插件开发手册](../development/plugin/guide.md)、[hosting_shop 主机售卖插件](../development/plugin/builtin/hosting-shop.md)、[Docker 集成 PRD](./docker.md)、[Docker 魔方财务对接](../integration/idcsmart-docker.md)
+> 关联文档：[插件开发手册](../development/plugin/guide.md)、[hosting_shop 主机售卖插件](../development/plugin/builtin/hosting-shop.md)、[Docker 集成 PRD](./docker.md)、Docker 魔方财务对接（1.84 外部接口已移除，PRD 归档）
 
 ## 1. 背景与目标
 

@@ -10,8 +10,8 @@ use MNBT\Modules\Program\ProgramPackage;
  * 后台文件下载（R7：原 admin/wjxz.php）
  *
  * 三个下载源：一键部署程序包（MN_bs.cxwz，经 ProgramPackage 解析历史/当前路径）、
- * 文件导出包（runtime/upload/export_file.zip）、魔方对接插件包（integrations/servers
- * 源码目录动态打包，失败回退静态包）。
+ * 文件导出包（runtime/upload/export_file.zip）、魔方对接插件包（integrations 下两份
+ * mnbthost 源码目录动态打包，失败回退静态包）。
  * 输出是二进制流而非 JSON，故由控制器直接写响应头后 return true。
  */
 final class DownloadController
@@ -42,14 +42,14 @@ final class DownloadController
 		if ((string)$request->input('ne', '') === 'sw') {
 			return $this->download(ROOT . 'admin/mnbt/mnbt.sw.zip', 'mnbt_swapidc.zip');
 		}
-		// 魔方对接插件：优先从源码目录动态打包（mnbthost 虚拟主机 + mnbtdocker Docker），
+		// 魔方对接插件：优先从源码目录动态打包（新老魔方各一份 mnbthost），
 		// 保证下载到的始终是当前版本；ZipArchive 不可用或打包失败时回退旧静态包
 		$zipPath = ProgramPackage::baseDir() . 'mnbt_mofang.zip';
 		$built = $this->buildMofangPackage($zipPath);
 		return $this->download($built ? $zipPath : ROOT . 'admin/mnbt/mnbt.mr.zip', 'mnbt_mofang.zip');
 	}
 
-	/** 把 integrations/servers 下的两个对接模块打成 zip */
+	/** 把 integrations 下新老魔方两份 mnbthost 模块打成 zip */
 	private function buildMofangPackage(string $zipPath): bool
 	{
 		if (!class_exists('ZipArchive')) {
@@ -63,9 +63,12 @@ final class DownloadController
 		if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
 			return false;
 		}
+		$sources = [
+			'zjmf_finance/mnbthost' => ROOT . 'integrations/zjmf_finance/mnbthost',
+			'ZJMF_CBAP/module/mnbthost' => ROOT . 'integrations/ZJMF_CBAP/module/mnbthost',
+		];
 		$hasFile = false;
-		foreach (['mnbthost', 'mnbtdocker'] as $top) {
-			$dir = ROOT . 'integrations/servers/' . $top;
+		foreach ($sources as $top => $dir) {
 			if (!is_dir($dir)) {
 				continue;
 			}

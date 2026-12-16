@@ -72,7 +72,7 @@ MNBT 长期以“能跑优先”的方式迭代，V1.79 至 V1.89 期间提交 2
 补充事实：
 
 - `admin/ajax.php` 会在每个请求中 `require_once` 全部 13 个 api 文件，任一分支都可能执行；`user/ajax.php` 同理。
-- 外部 API（`api/api.php`）使用独立的 `api_json_exit()` 包络与 `100/200/300` 错误码，且魔方对接模块按错误文案分支，1.81 起已有 `mnbt_api_compat_mode()` 兼容层。
+- 外部 API（`api/api.php`）使用独立的 `api_json_exit()` 包络与 `100/200/300` 错误码，且魔方对接模块按错误文案分支；1.81 起的 `mnbt_api_compat_mode()` 兼容层与 1.84 动作已在 V1.90 清理移除，现仅固定保留 1.81 契约。
 - `mobile_bridge` 已经定义了较完整的契约（`/app/v1`、Bearer、`meta`、数值错误码），但它只是插件私有实现，没有成为全站标准。
 
 ### 1.4 根因

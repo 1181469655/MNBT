@@ -217,7 +217,7 @@ description: admin/ajax.php 后台管理 AJAX 接口（登录、宝塔节点、�
 | `gn` | 功能 | 必需参数 | 返回要点 |
 |------|------|----------|----------|
 | `setwz` | 修改网站设置 | `gg`、`qq`、`yzm`、`zjyx` | `code`、`msg` |
-| `setapi` | 修改 API 设置 | `apikey`、`apiqk`、`linux`、`windows`；可选 `api_compat`（`0`/`1`，不传则不改协议模式） | `code`、`msg` |
+| `setapi` | 修改 API 设置 | `apikey`、`apiqk`、`linux`、`windows` | `code`、`msg` |
 | `setkzmb` | 修改控制面板 | `name`（必填）、`yzm`、`kg`、`bq`；可选 multipart 文件 `loa`/`lob`/`loc`（登录页/侧栏/浏览器图标 Logo，PNG·JPG 且 ≤2MB）；可选 `ssl_strict`、`ssl_insecure`（`'true'`/`'false'`，存 `MN_plugin_option` 的 `panel` 键，见 `docs/guide/security.md`「出站 TLS 校验」） | `code`、`msg` |
 | `getpaneltls` | 读取出站 TLS 两枚开关当前值（回显控制面板页用） | 无 | `{ssl_strict, ssl_insecure}`，值 `'true'`/`'false'` |
 | `setpaymethods` | 设置支付方式 | `methods`（JSON） | `code`、`msg` |

@@ -7,6 +7,10 @@ description: 将梦奈宝塔虚拟主机作为标准服务器产品接入魔方�
 
 将梦奈宝塔虚拟主机作为标准服务器产品接入魔方财务（idcsmart），实现"产品 → 自动开通 → 前台管理 → 到期续费/删除"的完整闭环。
 
+> 仓库保留两套魔方财务对接模块，分别对应新老系统，功能与对接契约一致，按宿主机选择其一部署：
+> - 新版（ZJMF-CBAP / idcsmart_common 插件体系）：`integrations/ZJMF_CBAP/module/mnbthost/`
+> - 旧版（idcsmart server module）：`integrations/zjmf_finance/mnbthost/`
+>
 > 详见 PRD：[虚拟主机×魔方财务对接 PRD](../prd/hosting-idcsmart.md)
 
 ---
@@ -15,20 +19,22 @@ description: 将梦奈宝塔虚拟主机作为标准服务器产品接入魔方�
 
 ```
 魔方财务（idcsmart）
-  前台用户 ──下单/续费/删除──▶ shd_host / 订单体系
+  前台用户 ──下单/续费/删除──▶ 产品生命周期
       │
       ▼
 /modules/servers/mnbthost/mnbthost.php
-  (server module：CreateAccount/Renew/Status/...)
+  (server module：CreateAccount/Renew/...)
       │ HTTPS POST（mn_bh/mn_key/mn_keye 鉴权）
       ▼
-MNBT 外部 API：api/api.php (gn=cfif/kt/zt/xf/jc/tz/czmm/zjmode/ztcx/start/stop)
+MNBT 外部 API：api/api.php (gn=cfif/kt/zt/jc/tz/xf/czmm/zjmode)
       │
       ▼
 MN_bt（节点）/ MN_zj（主机/站点）
 ```
 
 **核心模型**：虚拟主机 = 宝塔站点。`CreateAccount` 调 `kt` **立即建站**（含 FTP、数据库），配额（网站空间/数据库空间/流量）随产品配置选项落库。
+
+> MNBT `api/api.php` 固定保留 1.81 的 8 个动作，1.83/1.84 新增的 `start/stop/ztcx` 与 Docker 外部 API 已下线；新的对接能力统一走 `/v1/open/*`。
 
 ---
 
@@ -55,7 +61,7 @@ MNBT 后台「宝塔列表」→ 找到节点 → **ktmy 列**点击图标，显
 |-----|------|------|------|
 | `webdx` | text | 500 | 网站空间（MB） |
 | `sqldx` | text | 100 | 数据库空间（MB） |
-| `sizemax` | text | 0 | 流量上限（MB，0=不限） |
+| `sizemax` | text | 0 | 流量上限（0=不限） |
 | `ymbds` | text | 1 | 域名绑定上限 |
 | `console_url` | text | 空 | 用户控制台地址 |
 
@@ -69,38 +75,25 @@ MNBT 后台「宝塔列表」→ 找到节点 → **ktmy 列**点击图标，显
 | 暂停 | `zt` | 停站点+FTP，qk=false |
 | 恢复 | `jc` | qk=true，恢复站点+FTP |
 | 删除 | `tz` | 删站点+删 `MN_zj` 行 |
-| 续费 | `xf` | 更新到期时间（setdate=nextduedate） |
-| 升降级 | `zjmode` | 更新空间/数据库/流量配额（仅传变更项） |
+| 续费 | `xf` | 更新到期时间（setdate=nextduedate；未来日期自动解停） |
+| 升降级 | `zjmode` | 更新空间/数据库/流量配额（三项全量覆盖） |
 | 改密 | `czmm` | 重置 FTP+控制面板密码 |
-| 开机 | `start` | 站点启动（SiteStart），不改 qk |
-| 关机 | `stop` | 站点停止（SiteStop），不改 qk |
-| 状态/同步 | `ztcx` | 状态+配额用量查询 |
-
----
-
-## 状态映射
-
-| MNBT 状态 | 魔方 status | 说明 |
-|-----------|-------------|------|
-| `qk=true` 且未到期 | `on` | 运行中 |
-| `qk=false`（暂停） | `suspend` | 已暂停 |
-| `datae` 已过 | `suspend` | 已到期 |
-| 用户不存在 | `unknown` | — |
+| 测试连接 | `cfif` | 验证域名与密钥连通性 |
 
 ---
 
 ## 前台功能
 
-- **主机信息** 选项卡：控制台地址/账号/密码（一键复制）+ 主机状态 + 配额用量进度条（空间/数据库/流量）
+- **主机信息** 选项卡：控制台地址/账号/密码（一键复制）
 - **打开主机控制台** 按钮：跳转用户控制台
+
+> MNBT 1.81 契约不提供状态查询/站点启停动作；模块不展示主机状态/配额用量，也不提供开机/关机按钮，暂停与解除暂停统一通过 `zt`/`jc` 完成。
 
 ---
 
 ## 注意事项
 
 - 用户名使用魔方 `domain`（随机主机名），与 MNBT 现有用户不冲突
-- `ztcx` 直接读 MNBT 本地 `MN_zj` 表配额字段，不调宝塔，响应快
 - 虚拟主机开通为**同步建站**，无 `creating/waiting` 中间态（与 Docker 不同）
-- 配额单位为 MB
-
-> 完整部署说明见 `integrations/servers/mnbthost/README.md`
+- 配额单位为 MB（月流量口径以 MNBT 源码为准）
+- 部署说明见各模块自带文档：`integrations/ZJMF_CBAP/module/mnbthost/使用说明.md`、`integrations/zjmf_finance/mnbthost/README.md`

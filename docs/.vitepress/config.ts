@@ -63,7 +63,6 @@ export default defineConfig({
           { text: '数据库表速查', link: '/api/database' },
           { text: 'Docker API', link: '/api/docker' },
           { text: 'Docker 宝塔封装', link: '/api/docker-console' },
-          { text: 'Docker 魔方财务对接', link: '/api/docker-mofang' },
         ]},
       ],
       '/development/theme/': [
@@ -104,7 +103,6 @@ export default defineConfig({
       '/integration/': [
         { text: '集成对接', items: [
           { text: '魔方财务 × 虚拟主机', link: '/integration/idcsmart-hosting' },
-          { text: '魔方财务 × Docker', link: '/integration/idcsmart-docker' },
           { text: 'MNBT 节点连接器', link: '/integration/node-connector' },
           { text: '域名注册 API 对接', link: '/integration/qmzl-domain' },
         ]},
@@ -114,7 +112,7 @@ export default defineConfig({
           { text: 'Docker 集成 PRD', link: '/prd/docker' },
           { text: 'Docker PRD 附录', link: '/prd/docker-appendix' },
           { text: '主页系统 PRD', link: '/prd/home' },
-          { text: 'Docker × 魔方财务 PRD', link: '/prd/docker-idcsmart' },
+          { text: 'Docker × 魔方财务 PRD（已归档）', link: '/prd/docker-idcsmart' },
           { text: '虚拟主机 × 魔方财务 PRD', link: '/prd/hosting-idcsmart' },
           { text: 'Docker 测试文档', link: '/prd/docker-test' },
           { text: 'docker_shop Docker 售卖 PRD', link: '/prd/docker-shop' },

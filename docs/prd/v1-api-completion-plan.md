@@ -1,6 +1,6 @@
 # V1 接口完善开发计划
 
-> 目标：在不破坏 A 类冻结契约（A1 `api/api.php`、A2 `/app/v1`、A9 插件路由）的前提下，把外部对接所需的 `/v1/open` 通道补齐为可正式承载魔方财务（idcsmart_common）虚拟主机与 Docker 子模块的开放 API，并同步完成契约文档、回归用例与子模块迁移。Docker 在 MNBT 1.81 中不存在，`api/docker.php` 不属于冻结契约，不保留兼容壳。
+> 目标：在不破坏 A 类冻结契约（A1 `api/api.php`、A2 `/app/v1`、A9 插件路由）的前提下，把外部对接所需的 `/v1/open` 通道补齐为可正式承载魔方财务（idcsmart_common）虚拟主机与 Docker 对接的开放 API，并同步完成契约文档、回归用例与子模块迁移。Docker 在 MNBT 1.81 中不存在，1.84 的 `api/docker.php` 与 Docker 对接子模块已移除，不保留兼容壳。
 
 ## 文档信息
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | 文档版本 | v0.1 |
 | 创建日期 | 2026-12-15 |
-| 状态 | 规划中（待评审） |
+| 状态 | 实施中（HostProvisionService 抽取与 1.84 外部兼容清理已完成；`/v1/open` 业务路由待落地） |
 | 关联架构决策 | `docs/prd/architecture-restructure.md`：R13、R15、R16、R17、R21，Q8、Q9 |
 | 关联规范 | `docs/api/generated/overview.md`、`tests/contract/README.md` |
 | 当前基线 | 内部 `/v1` 已收敛（191 条核心路由）；`/v1/open` 仅 `GET /v1/open/ping`；`/v1/ext` 仅有路径映射、尚无内核路由 |
@@ -28,24 +28,24 @@
 | scope 网关 | `admin/user/docker/open/ext/public` 路径推断与鉴权入口 | `src/Http/ScopeGateway.php` |
 | 路由文档生成 | `tools/gen-api-docs.php`，`--check` 校验 100% 覆盖 | `docs/api/generated/overview.md` |
 | 契约回归 | A1/A2/A9 冻结用例、内部链路、open ping、幂等用例 | `tests/contract/cases/` |
-| A 类兼容 | `api/api.php`（A1 永久保留，兼容 MNBT 1.81）；`api/docker.php` 为旧 Docker 入口，非 1.81 契约，计划随迁移下线 | `api/api.php`、`src/Modules/Docker/Open/ProvisionEndpoint.php` |
+| A 类兼容 | `api/api.php`（A1 永久保留，固定 MNBT 1.81 的 8 个动作）；业务已抽至 `HostProvisionService`；1.84 的 `api/docker.php`、`src/Modules/Docker/Open/`、`mnbtdocker` 子模块与 `api_compat` 开关已删除 | `api/api.php`、`src/Modules/Host/Open/HostProvisionService.php` |
 
 ### 1.2 缺口清单
 
 | 编号 | 缺口 | 影响 |
 | --- | --- | --- |
-| G1 | `/v1/open` 无任何业务接口（仅 ping） | 魔方子模块只能继续调用 `api/api.php` / `api/docker.php`，无法使用新通道 |
+| G1 | `/v1/open` 无任何业务接口（仅 ping） | 魔方子模块只能继续调用 1.81 `api/api.php`，无法使用新通道 |
 | G2 | open 密钥只有环境变量 / `config.php` 静态配置，无节点绑定、无后台管理、无轮换 | 无法给不同节点/渠道发放独立凭据，泄露后只能改配置重启 |
-| G3 | 业务逻辑与旧响应耦合 | 虚拟主机业务内联在 `api/api.php`；Docker 的 `AccountActions`/`QueryActions` 直接 `respond()+exit`；缺少统一业务服务层，A1 兼容壳与 Docker 新通道尚未收口 |
+| G3 | 业务逻辑与旧响应耦合 | 虚拟主机业务已抽至 `HostProvisionService` 并有 A1 薄壳；Docker 旧 Open 实现已删除，待补齐新通道业务服务 |
 | G4 | open 契约覆盖不足 | 只有 ping 的鉴权用例；无业务成功/失败、幂等、脱敏、越权用例；`routes-core-baseline.json` 仍是旧快照（189 条） |
-| G5 | 子模块未适配新通道 | `integrations/ZJMF_CBAP/module/{mnbthost,mnbtdocker}` 无签名、无 `request_id`、按旧 `code=200/100` 分支 |
+| G5 | 子模块未适配新通道 | `integrations/ZJMF_CBAP/module/mnbthost` 已收敛到 1.81 的 8 个动作，但无签名、无 `request_id`、按旧 `code=200/100` 分支；1.84-only `mnbtdocker` 已删除 |
 | G6 | `/v1/ext` 未落地（Q9） | 新插件公开接口尚无内核托管能力（独立工作流，不阻塞 G1~G5） |
 
 ### 1.3 约束
 
 1. **A1（`api/api.php`）对外契约冻结，但不保留旧业务实现**：`api/api.php` 的路径、参数、`code`（`100/200/300`）、错误文案、`mn_vs` 校验、1.81 兼容模式对外表现保持冻结；但它只作为**兼容性外壳**保留，内部把 `gn` 与参数映射到与新 `/v1/open` 接口相同的统一业务服务，**不保留第二套旧业务实现**。新能力只进 `/v1/open`（Q8）。
-2. **`api/docker.php` 不保留兼容壳**：Docker 在 MNBT 1.81 中不存在，该入口不属于 1.81 兼容契约，也不纳入 A1 冻结范围；Docker 只保留新的 `/v1/open/docker/*` 接口，`api/docker.php` 与旧 `ProvisionEndpoint` 兼容输出在 Docker 子模块 v2 切换时删除。
-3. **A1/A2/A9 对外契约冻结**：A1 仅指 `api/api.php`（含 MNBT 1.81 兼容）；Docker 旧入口 `api/docker.php` 不在冻结范围。
+2. **`api/docker.php` 不保留兼容壳**：Docker 在 MNBT 1.81 中不存在，该入口不属于 1.81 兼容契约，也不纳入 A1 冻结范围；该文件、旧 `ProvisionEndpoint` 与 1.84 的 `mnbtdocker` 子模块已删除，Docker 对接只走新的 `/v1/open/docker/*` 接口。
+3. **A1/A2/A9 对外契约冻结**：A1 仅指 `api/api.php`（固定 MNBT 1.81 的 8 个动作）；1.84 的 Docker 旧入口已移除。
 4. **路由表是唯一事实来源**：新增接口必须登记路由元数据，由 `tools/gen-api-docs.php` 生成文档，不手工维护第二份清单。
 5. **新通道包络唯一**：`/v1/open/*` 只输出统一 JSON 包络，不输出 `qk`、字符串 `code` 或裸 JSON。
 6. **不新增 `?gn=` 业务接口**：新接口一律 REST 风格路径 + HTTP 方法语义。
@@ -56,15 +56,15 @@
 
 ### 2.1 目标
 
-- `/v1/open` 提供虚拟主机（11 个动作）与 Docker（13 个动作）的完整开源生命周期接口，共 **24 条新核心路由**（加现有 ping 共 25 条 open 路由）。
+- `/v1/open` 提供虚拟主机（8 个 1.81 动作 + 状态/站点启停等 v1 新增能力）与 Docker（13 个动作）的完整开放生命周期接口，共 **24 条新核心路由**（加现有 ping 共 25 条 open 路由）。
 - 全部 open 写接口接入统一幂等键；成功/失败均返回统一包络与数值错误码；错误信息脱敏。
 - open 密钥支持「渠道 + 节点」绑定、后台管理、轮换与启停，兼容现有 `MNBT_OPEN_KEYS` / `config['open_keys']`。
 - 路由文档 100% 自动覆盖；A1（主机）/A2/A9 回归零失败；Docker 仅以 `/v1/open` 新通道验收；新通道契约用例覆盖鉴权、校验、业务错误、幂等与越权。
-- 两个魔方子模块升级到可走 `/v1/open` 的版本（v2.x），旧版 v1.x 仍可通过 A1 正常工作。
+- 虚拟主机魔方子模块升级到可走 `/v1/open` 的版本（v2.x），旧版 v1.x 仍可通过 A1 正常工作；Docker 无旧 1.84 入口需要兼容。
 
 ### 2.2 非目标
 
-- 不删除、不改写 A1 `api/api.php` 与 A2/A9 既有入口及错误文案；`api/docker.php` 不属于 A1 冻结范围，按下线方案处理。
+- 不删除、不改写 A1 `api/api.php` 与 A2/A9 既有入口及错误文案；1.84 的 `api/docker.php` 已下线。
 - 不重构内部 `/v1` 已有 191 条路由（仅按需抽取可复用辅助类）。
 - 不新增虚拟主机/Docker 之外的外部业务能力。
 - `/v1/ext`（Q9）不在本期交付内，列为后续独立计划（见 §8）。
@@ -136,7 +136,7 @@
 原则：**兼容性保留在入口映射层，业务行为只实现一份**。A1 `api/api.php` 不再是独立实现，而是把旧的 `gn` + 旧参数映射为新 open 操作（进程内调用同一服务/处理器，不再走一次 HTTP 自请求），再把统一结果映射回 A1 旧响应。**Docker 侧不设兼容壳**：1.81 没有 Docker，`api/docker.php` 不属于兼容契约，Docker 只保留 `/v1/open/docker/*` 新接口。
 
 ```
-A1 主机客户端 ──> api/api.php（A1 兼容壳，保留 1.81 行为）
+A1 主机客户端 ──> api/api.php（A1 薄壳，固定 1.81 行为）
                    ├─ 旧鉴权 / mn_vs / 1.81 兼容判断
                    ├─ 旧 gn + 参数 ──映射──> 统一业务操作（与 /v1/open 相同）
                    └─ 统一结果 ──适配──> 旧 {success, code:100|200|300, msg, data}
@@ -148,8 +148,8 @@ Docker 客户端 ──> /v1/open/docker/*（唯一通道，无 A1 兼容壳）
 
 | 模块 | 现状 | 改造方案 |
 | --- | --- | --- |
-| Host | 业务逻辑全部内联在 `api/api.php`（313 行，含 1.81 兼容分支） | 将业务抽取为 `HostProvisionService`（建议 `src/Modules/Host/Open/HostProvisionService.php`），作为 `/v1/open` 与 A1 的唯一实现；`api/api.php` 缩减为兼容壳，只保留旧鉴权、`gn` 映射、1.81 兼容差异适配（如 `mnbt_api_compat_mode()` 控制的判断/提示差异）与旧响应码/文案转换，不再承载独立业务流程 |
-| Docker | `AccountActions` / `QueryActions` 直接 `ctx->respond()` 并 `exit` | 抽出 Docker 统一业务服务，作为 `/v1/open` 的唯一实现；新增 `DockerOpenController` 输出 `Response` 包络；删除 `ProvisionEndpoint` 旧兼容输出与 `api/docker.php`，子模块 v2 同步切换至 `/v1/open`，不做旧形状兼容 |
+| Host | 业务已抽至 `src/Modules/Host/Open/HostProvisionService.php`，`api/api.php` 仅保留 1.81 鉴权、`gn` 映射与响应输出 | 以 `HostProvisionService` 作为 `/v1/open` 与 A1 的唯一实现；`/v1/open` 后续直接接入该服务，A1 不再引入 1.84/`api_compat` 分支 |
+| Docker | 旧 `AccountActions`/`QueryActions`/`ProvisionEndpoint`、`api/docker.php` 与 `mnbtdocker` 子模块已删除 | 抽出 Docker 统一业务服务，作为 `/v1/open` 的唯一实现；新增 `DockerOpenController` 输出 `Response` 包络；无旧形状兼容 |
 
 约束：
 
@@ -191,19 +191,19 @@ Docker 客户端 ──> /v1/open/docker/*（唯一通道，无 A1 兼容壳）
 | --- | --- | --- | --- | --- | --- | --- |
 | H1 | POST | `/v1/open/hosts/verify` | `cfif` | 无 | `{"connected":true,"node":"..."}` | 是 |
 | H2 | POST | `/v1/open/hosts` | `kt` | `username`、`password`、`dqtime`、`webdx`、`sqldx`、`sizemax`、`ymbds` | `{"username":"..."}` | 是 |
-| H3 | GET | `/v1/open/hosts/{username}` | `ztcx` | — | `{"user":{...},"quota":{...},"node":{...}}`（字段与旧 ztcx 一致） | 否 |
+| H3 | GET | `/v1/open/hosts/{username}` | —（v1 新增状态查询） | — | `{"user":{...},"quota":{...},"node":{...}}` | 否 |
 | H4 | POST | `/v1/open/hosts/{username}/suspend` | `zt` | 无 | `{"status":"suspended"}` | 是 |
 | H5 | POST | `/v1/open/hosts/{username}/unsuspend` | `jc` | 无 | `{"status":"active"}` | 是 |
 | H6 | DELETE | `/v1/open/hosts/{username}` | `tz` | 无 | `{"deleted":true}` | 是 |
 | H7 | POST | `/v1/open/hosts/{username}/renew` | `xf` | `setdate` | `{"datae":"Y-m-d 或 0000-00-00"}` | 是 |
-| H8 | PUT | `/v1/open/hosts/{username}/quota` | `zjmode` | `websize`、`sqlsize`、`ll`（均为可选，缺省不覆盖） | `{"updated":true}` | 是 |
+| H8 | PUT | `/v1/open/hosts/{username}/quota` | `zjmode` | `websize`、`sqlsize`、`ll`（可选，缺省不覆盖；1.81 旧接口为全量覆盖） | `{"updated":true}` | 是 |
 | H9 | POST | `/v1/open/hosts/{username}/password` | `czmm` | `password`（>=6 位） | `{"updated":true}` | 是 |
-| H10 | POST | `/v1/open/hosts/{username}/start` | `start` | 无 | `{"running":true}` | 是 |
-| H11 | POST | `/v1/open/hosts/{username}/stop` | `stop` | 无 | `{"running":false}` | 是 |
+| H10 | POST | `/v1/open/hosts/{username}/start` | —（v1 新增站点启停） | 无 | `{"running":true}` | 是 |
+| H11 | POST | `/v1/open/hosts/{username}/stop` | —（v1 新增站点启停） | 无 | `{"running":false}` | 是 |
 
 单位口径与旧接口一致：`webdx`/`sqldx`/`websize`/`sqlsize` 为 MB，`sizemax`/`ll` 为 GB，`dqtime`/`setdate` 为 `Y-m-d` 或 `0`（永久）。
 
-### 4.2 Docker（mnbtdocker，历史对应 `api/docker.php?gn=`，迁移后不再保留旧入口）
+### 4.2 Docker（开放接口；历史 1.84 的 `api/docker.php` 与 `mnbtdocker` 子模块已删除）
 
 | # | Method | Path | 旧 gn | 请求体字段 | 成功 `data` | 幂等 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -222,7 +222,7 @@ Docker 客户端 ──> /v1/open/docker/*（唯一通道，无 A1 兼容壳）
 | D13 | POST | `/v1/open/docker/accounts/{username}/container/restart` | `restart` | 无 | `{"container_status":"running"}` | 是 |
 
 说明：
-- D3/D10 返回字段保持与旧 `ztcx`/`sy` 一致，降低子模块迁移成本。
+- D3/D10 返回字段按 v1 开放契约定义（历史 1.84 `ztcx`/`sy` 动作已下线，不作为兼容目标）。
 - Docker 账户状态机与旧实现一致：暂停失败不改 `qk`；恢复仅允许 `paused`；删除先删容器再删用户行；续费按 `expired`/`pruned`/`paused` 分支处理。
 
 ### 4.3 公共与密钥管理
@@ -251,12 +251,12 @@ Docker 客户端 ──> /v1/open/docker/*（唯一通道，无 A1 兼容壳）
 | T2-1 | 实现 Host 统一业务服务，并将 `api/api.php` 改为 A1 兼容壳（旧 `gn`/参数/响应映射 + 1.81 兼容差异适配，不保留旧业务实现） | `src/Modules/Host/Open/HostProvisionService.php`、`api/api.php` | T1-4 | 2 人日 |
 | T2-2 | 实现 11 条虚拟主机 open 路由与控制器（与 A1 兼容壳共用 T2-1 服务） | `src/Modules/Host/Http/OpenHostController.php`、`src/Modules/Host/routes.php` | T2-1 | 1.5 人日 |
 | T2-3 | Host open 契约用例（鉴权/成功/校验/不存在/冲突/幂等/脱敏） | `tests/contract/cases/p3_open_hosts.json` | T2-2 | 1.5 人日 |
-| T3-1 | 抽出 Docker 统一业务服务，删除 `AccountActions`/`QueryActions` 的 `respond()+exit` 耦合与 `ProvisionEndpoint` 旧兼容输出，下线 `api/docker.php`（不保留兼容壳） | `src/Modules/Docker/Open/*.php`、`api/docker.php` | T1-4 | 2 人日 |
+| T3-1 | 删除旧 Docker Open 实现与 `api/docker.php`（已完成）；抽出 Docker 统一业务服务供 `/v1/open` 使用 | `src/Modules/Docker/Open/`（已删除）、`api/docker.php`（已删除） | T1-4 | 2 人日 |
 | T3-2 | 实现 13 条 Docker open 路由与控制器（Docker 唯一入口） | `src/Modules/Docker/Http/OpenDockerController.php`、`src/Modules/Docker/routes.php` | T3-1 | 1.5 人日 |
 | T3-3 | Docker open 契约用例 | `tests/contract/cases/p3_open_docker.json` | T3-2 | 1.5 人日 |
 | T4-1 | 重新生成 API 文档与路由基线，跑完整门禁 | `docs/api/generated/*.md`、`tests/contract/routes-core-baseline.json` | T2/T3 | 0.5 人日 |
-| T4-2 | 文档补充：`docs/integration/idcsmart-*.md` 增加 open 通道与密钥配置说明 | `docs/integration/idcsmart-hosting.md`、`idcsmart-docker.md` | T4-1 | 0.5 人日 |
-| T5-1 | 子模块 v2：签名请求、`X-Request-Id`、`/v1/open` 路径映射、包络解析与错误码映射 | `integrations/ZJMF_CBAP/module/mnbthost/`、`mnbtdocker/` | T2/T3 | 2 人日 |
+| T4-2 | 文档补充：`docs/integration/idcsmart-hosting.md` 增加 open 通道与密钥配置说明 | `docs/integration/idcsmart-hosting.md` | T4-1 | 0.5 人日 |
+| T5-1 | 子模块 v2：签名请求、`X-Request-Id`、`/v1/open` 路径映射、包络解析与错误码映射 | `integrations/ZJMF_CBAP/module/mnbthost/`、`integrations/zjmf_finance/mnbthost/` | T2/T3 | 2 人日 |
 | T5-2 | 子模块 v2 使用说明与升级/回滚指引（旧 v1 继续走 A1） | 各模块 `使用说明.md`、`docs/integration/` | T5-1 | 0.5 人日 |
 | T6-1 | `/v1/ext` 内核支持（独立后续计划）：ext 路由注册契约、ScopeGateway ext 鉴权、审计与文档 | `src/Http/Router.php`、`ScopeGateway.php`、`src/Modules/Plugin/` | 另行排期 | 另计 |
 
@@ -271,9 +271,9 @@ Docker 客户端 ──> /v1/open/docker/*（唯一通道，无 A1 兼容壳）
 | M0 基线 | T0-1、T0-2 | 旧契约全绿、基线快照更新 | `run-contracts.php` 无 FAIL；A1 文案/码值零变化 |
 | M1 开放通道底座 | T1-1 ~ T1-4 | OpenAuth 上下文、密钥表与管理 API、公共校验 | 旧 ping 用例仍通过；密钥 CRUD/轮换可用；错误脱敏用例通过 |
 | M2 虚拟主机 open | T2-1 ~ T2-3 | 11 条 host 路由与测试 | host open 契约全绿；`api/api.php` 已切为兼容映射壳且 A1 host 回归通过 |
-| M3 Docker open | T3-1 ~ T3-3 | 13 条 docker 路由与测试，旧入口下线 | docker open 契约全绿；`api/docker.php` 旧入口已移除且无遗留静态检查；Docker 子模块 v2 同步切换 |
+| M3 Docker open | T3-1 ~ T3-3 | 13 条 docker 路由与测试 | docker open 契约全绿；旧入口与 1.84 Docker 子模块已移除且无遗留静态检查 |
 | M4 文档与门禁 | T4-1、T4-2 | 自动生成文档、门禁通过、集成文档 | `gen-api-docs.php --check`、`check-structure.php`、`audit-routes.php` 全绿 |
-| M5 子模块迁移 | T5-1、T5-2 | 子模块 v2 + 文档 | v2 走 open 全链路通过；v1 走 A1 仍可用 |
+| M5 子模块迁移 | T5-1、T5-2 | 虚拟主机子模块 v2 + 文档 | v2 走 open 全链路通过；v1 走 A1 仍可用 |
 
 ---
 
@@ -318,7 +318,7 @@ php tools/check-structure.php
 - [ ] A1（`api/api.php`）/A2/A9 契约用例全部 PASS；`api/api.php` 仅作为 A1 兼容壳完成 `gn`/参数/响应映射（含 1.81 兼容差异），内部不保留独立旧业务实现，且与新 `/v1/open` 共用同一业务服务。
 - [ ] Docker 不保留 `api/docker.php` 兼容壳，旧入口已删除；Docker 仅通过 `/v1/open/docker/*` 验收，子模块 v2 已同步切换。
 - [ ] 自动生成路由文档已更新，基线已刷新，全部门禁通过。
-- [ ] `mnbthost`、`mnbtdocker` v2 可通过 `/v1/open` 完成开通/暂停/恢复/续费/改密/状态/删除全链路。
+- [ ] `mnbthost` v2 可通过 `/v1/open` 完成开通/暂停/恢复/续费/改密/删除全链路。
 
 ---
 
@@ -338,7 +338,7 @@ php tools/check-structure.php
 | 风险 | 影响 | 对策 |
 | --- | --- | --- |
 | 抽取 Host 业务时改坏 A1 对外行为或 1.81 兼容差异 | 魔方旧模块中断 | 先固化 `a1_api_freeze.json` 等回归再重构；1.81 兼容差异集中收敛在 A1 兼容壳的输入/输出映射层，并通过契约用例锁定等价性 |
-| Docker `respond()+exit` 改造遗漏或旧入口下线不同步 | Docker 子模块 v1 短暂不可用 | Docker 子模块 v2 与 `api/docker.php` 删除同版本发布；移除依赖旧入口的静态/契约检查，改为新通道契约用例 |
+| Docker 旧入口遗留静态/契约检查引用已删除文件 | 门禁失败 | 已同步移除 `api/docker.php`、`mnbtdocker` 相关检查与文档，统一以 `/v1/open/docker/*` 契约用例验收 |
 | A1 兼容壳内回流旧业务分支，形成双实现 | 新旧行为漂移、修复遗漏 | 代码评审禁止在 `api/api.php` 内复制业务逻辑；静态检查限制新增业务分支；差异只在映射层处理；Docker 直接删除旧输出适配 |
 | open 密钥泄露或越权 | 跨节点操作 | secret 加密存储、仅创建时回显一次、key 绑定 channel+node、错误脱敏、轮换即失效 |
 | 幂等键与上游副作用不一致 | 重复开通/删除 | 所有写接口声明幂等；上游失败 5xx 不缓存；子模块重试复用同一 `X-Request-Id` |
@@ -366,7 +366,6 @@ php tools/check-structure.php
 - API 总览与路由：`docs/api/generated/overview.md`、`docs/api/generated/routes.md`
 - 鉴权与网关：`src/Http/OpenAuth.php`、`src/Http/ScopeGateway.php`
 - 路由与幂等：`src/Http/Router.php`、`src/Http/Idempotency.php`
-- A1 主机兼容入口：`api/api.php`
-- Docker 旧入口（计划下线，不保留兼容壳）：`api/docker.php`、`src/Modules/Docker/Open/ProvisionEndpoint.php`
-- 子模块源码：`integrations/ZJMF_CBAP/module/mnbthost/`、`integrations/ZJMF_CBAP/module/mnbtdocker/`
+- A1 主机兼容入口与业务服务：`api/api.php`、`src/Modules/Host/Open/HostProvisionService.php`
+- 子模块源码：`integrations/ZJMF_CBAP/module/mnbthost/`、`integrations/zjmf_finance/mnbthost/`
 - 契约测试：`tests/contract/README.md`、`tests/contract/cases/`

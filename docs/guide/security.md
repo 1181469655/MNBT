@@ -64,7 +64,7 @@ description: PHP 运行环境安全基线（php2shell）、同批次 CVE 影响�
 
 | 档位 | 调用点 | 缺省行为 | 可调开关 |
 |-----|-------|---------|---------|
-| `node`（自管机器） | 宝塔节点 API `src/Support/BtApi.php` 的 `HttpPostCookie()`、Docker 节点 `src/Support/BtDocker.php`、反向代理节点 `src/Support/BtProxy.php`、魔方财务 server module `integrations/servers/mnbthost`、`mnbtdocker`、预约网关 `plugins/zjmfmanager_reserve/lib/CubeFinanceClient.php` | **不校验证书**（宝塔面板与自架魔方财务默认就是自签证书，一刀切强校验会让存量客户的节点对接当场失败） | `panel/ssl_strict=1` 收紧 |
+| `node`（自管机器） | 宝塔节点 API `src/Support/BtApi.php` 的 `HttpPostCookie()`、Docker 节点 `src/Support/BtDocker.php`、反向代理节点 `src/Support/BtProxy.php`、魔方财务 server module `integrations/ZJMF_CBAP/module/mnbthost`、`integrations/zjmf_finance/mnbthost`、预约网关 `plugins/zjmfmanager_reserve/lib/CubeFinanceClient.php` | **不校验证书**（宝塔面板与自架魔方财务默认就是自签证书，一刀切强校验会让存量客户的节点对接当场失败） | `panel/ssl_strict=1` 收紧 |
 | `public`（公网服务） | 通用取回 `src/Kernel/Functions.php` 的 `curl_get()`、插件与更新下载 `src/Support/Plugin.php`、`src/Support/Updater.php`、监控探活 `src/Support/Monitor.php`、聚名网域名 API `plugins/qmzl_domain/lib/api.php`、支付宝官方插件 | **强校验**（这些站点有公网 CA 签发的证书，校验零成本） | `panel/ssl_insecure=1` 放宽 |
 
 - 两个开关都存既有键值表 `MN_plugin_option`（`plugin_slug=panel`，`k=ssl_insecure` / `ssl_strict`，值 `1` 或 `true` 生效），没有新增表也没有新增列。**后台已有开关**：系统设置 → 控制面板页面的「自管节点强制证书校验」「全局关闭证书校验(紧急退路)」两行（读取用 `gn=getpaneltls`，随该页保存走 `gn=setkzmb` 的 `ssl_strict` / `ssl_insecure` 字段）。改完当次请求不生效——两个判定各自在进程内缓存，下一次请求才读到新值。需要直接操作数据库时：
@@ -127,7 +127,7 @@ V1.89 起建表/`repair_tables.sql` 直接给到 `VARCHAR(500)`，`update/update
 2. 复核面板 `php.ini` 的 `session.upload_progress.enabled`，升级后建议仍保持 `0`。
 3. 按上文「缓解」第 3 条的循环，在每个节点上给存量池与共享池追加 `php_admin_value[session.upload_progress.enabled] = 0`，再逐版本 reload php-fpm——面板当前不会自动下发该指令，新建站点也一样不带它。
 4. 升级后在后台「宝塔列表 → 状态列 → 点我检测」逐节点复测通信。节点这一档默认不校验证书，自签节点不会报错；如果你在 `public` 档链路（更新下载、支付回调、监控探活）遇到 `unable to get local issuer certificate`，那是缺 CA bundle，装 `ca-certificates` 并配 `curl.cainfo` 解决，不要开 `ssl_insecure`。
-5. 节点证书换成可信证书后，把 `panel/ssl_strict` 置 1 并再复测一轮；Docker 节点、魔方财务对接的 `mnbthost`/`mnbtdocker`、支付宝回调、`curl_get` 相关取回、监控计划任务与邮件发送一并回归。
+5. 节点证书换成可信证书后，把 `panel/ssl_strict` 置 1 并再复测一轮；Docker 节点、魔方财务对接的 `mnbthost`、支付宝回调、`curl_get` 相关取回、监控计划任务与邮件发送一并回归。
 6. 配置与凭据变更后重新登录管理后台。
 7. 仍停留在 7.4 / 8.0 / 8.1 的服务器：面板允许你在显式确认后继续安装/运行，但这些分支拿不到官方补丁，php2shell 只能靠下文 ini 缓解 + 前置拦截压住风险，请把它当成排期项而不是长期状态。
 

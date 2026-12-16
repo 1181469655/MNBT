@@ -5,10 +5,9 @@ description: 魔方财务 server module 对接 MNBT 宝塔虚拟主机产品的�
 
 # MNBT 虚拟主机 × 魔方财务（idcsmart）server module 对接插件 PRD
 
-> 版本：v1.0（M1-M3 已交付，待联调验证）
-> 日期：2026-08-07
+> 版本：v2.0（对齐 MNBT 1.81 固定外部契约）
 > 状态：已实现
-> 关联文档：[Docker×魔方财务 PRD](./docker-idcsmart.md)、[API 总览](../api/overview.md)、`api/api.php` 实现、魔方财务《[服务器模块（server module）开发文档](https://docs.idcsmart.com/docs/%E8%B4%A2%E5%8A%A1%E7%B3%BB%E7%BB%9F%E5%BC%80%E5%8F%91%E6%96%87%E6%A1%A3/%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%A8%A1%E5%9D%97%EF%BC%88server%20module%EF%BC%89)》
+> 关联文档：[虚拟主机 × 魔方财务对接指南](../integration/idcsmart-hosting.md)、[外部 API](../api/external.md)、[V1 接口完善开发计划](./v1-api-completion-plan.md)
 
 ---
 
@@ -16,185 +15,112 @@ description: 魔方财务 server module 对接 MNBT 宝塔虚拟主机产品的�
 
 ### 1.1 背景
 
-MNBT（梦奈宝塔主机系统，V1.83）的核心产品线是**宝塔虚拟主机分销**：通过 `api/api.php` 外部 API 完成开通（`kt`）、暂停（`zt`）、续费（`xf`）、恢复（`jc`）、删除（`tz`）、重置密码（`czmm`）、修改配额（`zjmode`）等生命周期动作，数据落库 `MN_bt`（节点）/ `MN_zj`（主机）。
+MNBT 的核心产品线是**宝塔虚拟主机分销**：通过 `api/api.php` 外部 API 完成开通（`kt`）、暂停（`zt`）、恢复（`jc`）、删除（`tz`）、续费（`xf`）、重置密码（`czmm`）、修改配额（`zjmode`）与连接测试（`cfif`），数据落库 `MN_bt`（节点）/ `MN_zj`（主机/站点）。
 
-此前已完成 **Docker 容器**与魔方财务的对接插件（`mnbtdocker`），验证了 server module 对接模式可行。现需将 **虚拟主机**同样接入魔方财务，作为标准服务器产品对外销售。
+本 PRD 将虚拟主机作为标准服务器产品接入魔方财务（idcsmart），实现「下单 → 自动开通建站 → 前台管理 → 到期续费/暂停/删除」的完整闭环。
 
-### 1.2 与 Docker 对接的核心差异
+> 兼容性边界：MNBT 1.81 外部契约固定为 `api/api.php` 的 8 个动作，不再保留 1.83/1.84 新增的 `start/stop/ztcx` 与 Docker 外部 API。新的开放能力统一走 `/v1/open/*`。
 
-| 维度 | Docker 对接（已完成） | 虚拟主机对接（本 PRD） |
-|------|----------------------|------------------------|
+### 1.2 两套魔方对接模块
+
+仓库保留两份 `mnbthost` 模块，对应魔方新老两套系统，功能与 1.81 契约一致，按宿主机选择其一部署：
+
+| 魔方系统 | 源码目录 | 部署目标 |
+|---|---|---|
+| 新版（ZJMF-CBAP / idcsmart_common 插件体系） | `integrations/ZJMF_CBAP/module/mnbthost/` | `public/plugins/server/idcsmart_common/module/mnbthost/` |
+| 旧版（idcsmart server module） | `integrations/zjmf_finance/mnbthost/` | `/modules/servers/mnbthost/` |
+
+### 1.3 与 Docker 对接的差异
+
+| 维度 | Docker 容器 | 虚拟主机（本 PRD） |
+|------|-------------|--------------------|
 | 业务模型 | 容器（单容器/应用商店） | 宝塔站点（FTP + MySQL + 配额） |
-| 开通语义 | 仅建账号，容器后建 | **开通即建站**（`webkt`） |
-| 配额管理 | create_app 时 cpus/mem | **空间/数据库/流量三级配额**（hxa/hxb/llmax） |
-| 状态查询 | 需新增 `ztcx` | **需新增 `ztcx`/`sy`**（现无状态查询 gn） |
-| 容器启停 | start/stop/restart | 站点启停（siteqt），魔方 On/Off 可选 |
-| 对外 API | `api/docker.php`（M1 扩展） | `api/api.php`（生命周期已成熟，仅补查询） |
+| 开通语义 | 异步 `creating/waiting` | **同步建站**（`kt` 立即创建站点/FTP/数据库） |
+| 配额管理 | cpus/mem | 空间/数据库/流量三级配额（`hxa`/`hxb`/`llmax`） |
+| 状态能力 | Docker 控制台与 `/v1` 管理 | 1.81 契约无状态/启停动作，不展示状态与用量 |
+| 对外 API | `/v1/open/docker/*`（旧 `api/docker.php` 已移除） | `api/api.php`（固定 1.81 的 8 个动作） |
 | 节点标识 | `MN_docker_node.id` | **`MN_bt.btdh`**（宝塔开通代号） |
-
-### 1.3 范围
-
-| 期次 | 内容 |
-|------|------|
-| **P0（本期）** | 魔方侧：`mnbthost` 模块骨架 + 生命周期闭环（CreateAccount/Suspend/Unsuspend/Terminate/Renew/ChangePackage/CrackPassword）+ **站点启停（On/Off）** + TestLink + ClientArea（登录信息+配额用量展示）。MNBT 侧：`api/api.php` 新增 `ztcx`（状态+配额用量查询）、`start`/`stop`（站点启停） |
-| **P1（下期）** | `sy` 用量单独接口 + UsageUpdate 批量定时上报 + 前台图表（空间/流量占用） |
 
 ---
 
 ## 2. 总体架构
 
-### 2.1 架构图
-
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    魔方财务（idcsmart）                        │
-│  前台用户 ──下单/续费/删除/控制台──▶ shd_host / 订单体系          │
-│                                       │                      │
-│                                       ▼                      │
-│         /modules/servers/mnbthost/mnbthost.php                │
-│         (server module：CreateAccount/Renew/Status/...)       │
-└──────────────────────────────────┬──────────────────────────┘
-                                   │ HTTPS POST（mn_bh/mn_key/mn_keye 鉴权）
-                                   ▼
-┌─────────────────────────────────────────────────────────────┐
-│             MNBT 外部 API：api/api.php                        │
-│  cfif/kt/zt/xf/jc/tz/czmm/zjmode（已成熟）                     │
-│  + ztcx（本期新增：状态 + 配额用量）                             │
-└──────────────────────────────────┬──────────────────────────┘
-                                   │
-              ┌────────────────────┼────────────────────┐
-              ▼                    ▼                    ▼
-        MN_bt（节点）       MN_zj（主机/站点）      MPHX/bt_api.php
-      btdh/btmy/ktmy/qmk   hxa/hxb/llmax 配额      （宝塔站点 API）
+魔方财务（idcsmart 新/旧版）
+  前台用户 ──下单/续费/删除──▶ 产品生命周期
+      │
+      ▼
+mnbthost 模块（CreateAccount/Renew/Suspend/...）
+      │ HTTPS POST（mn_bh/mn_key/mn_keye 鉴权）
+      ▼
+MNBT 外部 API：api/api.php?gn=cfif/kt/zt/jc/tz/xf/czmm/zjmode
+      │
+      ▼
+HostProvisionService → MN_bt（节点）/ MN_zj（主机/站点）/ 宝塔 API
 ```
 
-**核心模型**：虚拟主机 = 宝塔站点。`CreateAccount` 调 `kt` **立即建站**（含 FTP、数据库），配额（网站空间 hxa / 数据库空间 hxb / 流量 llmax）随产品配置选项落库，魔方侧负责计费与生命周期管理。
-
-### 2.2 模块命名
-
-| 项 | 值 |
-|----|----|
-| 模块目录 | `/modules/servers/mnbthost/` |
-| 主文件 | `mnbthost.php` |
-| 显示名 | 梦奈宝塔虚拟主机 |
-
-> ⚠️ 不使用 `mnbt_host`（含下划线，不符合魔方"仅小写字母和数字"命名约束）。
+**核心模型**：虚拟主机 = 宝塔站点。`CreateAccount` 调 `kt` **立即建站**（含 FTP、数据库），配额随产品配置选项落库；业务实现集中在 `src/Modules/Host/Open/HostProvisionService.php`。
 
 ---
 
-## 3. 魔方侧：server module 设计
+## 3. 魔方侧：模块设计
 
-### 3.1 目录结构
+### 3.1 商品配置项
 
-```
-modules/servers/mnbthost/
-├── mnbthost.php          # 模块主文件（全部方法）
-├── templates/
-│   └── console.html      # ClientAreaOutput 登录信息页（P0）
-└── README.md             # 安装/配置说明
-```
+| key | 类型 | 默认 | 单位 | 说明 |
+|-----|------|------|------|------|
+| `webdx` | text | 500 | MB | 网站空间 |
+| `sqldx` | text | 100 | MB | 数据库空间 |
+| `sizemax` | text | 0 | GB（0=不限） | 月流量上限，下发 `sizemax` / `ll` |
+| `ymbds` | text | 1 | 个 | 域名绑定上限 |
+| `console_url` | text | 空 | — | 用户控制台地址，留空按服务器地址拼接 `/user/login.php` |
 
-### 3.2 MetaData
+> 新版模块会读取配置项单位并自动换算为 MNBT 口径（空间 MB、流量 GB）。
 
-```php
-function mnbthost_MetaData() {
-    return [
-        'DisplayName' => '梦奈宝塔虚拟主机',
-        'APIVersion'  => '1.1',
-        'HelpDoc'     => 'https://github.com/1181469655/MNBT', // 指向 MNBT 仓库
-    ];
-}
-```
-
-### 3.3 ConfigOptions（产品级配额配置）
-
-> 与 noKVM 相同模式：**连接信息全部走服务器字段**（§3.4），ConfigOptions 只承载产品配额与展示项，开通时通过 `$params['configoptions']` 读取。
-
-| # | key | 类型 | 必填 | 默认 | 说明 |
-|---|-----|------|------|------|------|
-| 1 | `webdx` | text | 否 | `500` | 网站空间（MB），即 `kt` 的 `webdx` |
-| 2 | `sqldx` | text | 否 | `100` | 数据库空间（MB），即 `kt` 的 `sqldx` |
-| 3 | `sizemax` | text | 否 | `0` | 流量上限（MB，0=不限），即 `kt` 的 `sizemax` |
-| 4 | `ymbds` | text | 否 | `1` | 域名绑定上限（个），即 `kt` 的 `ymbds` |
-| 5 | `console_url` | text | 否 | 空 | 虚拟主机用户控制台地址（如 `https://mnbt.example.com/user/login.php`） |
-
-### 3.4 服务器字段映射（连接信息）
+### 3.2 服务器字段映射
 
 | 魔方服务器字段 | 用途 | MNBT 侧 |
-|----------------|------|---------|
+|---|---|---|
 | `server_ip` / `server_host` | API 主机 | MNBT 站点域名 |
 | `port` | API 端口 | 80/443 |
 | `secure` | HTTPS | 按站点是否 HTTPS |
-| `server_username` | 节点编号 | **`MN_bt.btdh`**（⚠️ 注意：虚拟主机节点标识是 `btdh` 开通代号，不是自增 `id`，与 Docker 的 `MN_docker_node.id` 不同） |
-| `server_password` | 调用密钥 | `md5(节点ktmy . 节点qmk)`，空则自动兜底 `md5('')` |
+| `server_username` | 节点编号 | **`MN_bt.btdh`**（宝塔开通代号，非自增 id） |
+| `server_password` | 调用密钥 | `md5(ktmy . qmk)`（后台「宝塔列表」ktmy 列查看） |
 | `accesshash` | 系统 API 密钥 | `$conf['api']` |
 
-API 地址 = `{scheme}://{host}[:port]/api/api.php`，由模块自动拼装，无需单独配置。
+API 地址 = `{scheme}://{host}[:port]/api/api.php`，由模块自动拼装。
 
-### 3.5 内置方法实现规格
-
-通用约定（与 Docker 模块一致）：
-- `POST {api_url}?gn=<动作>`，表单携带 `mn_bh`（btdh）、`mn_key`、`mn_keye`、`mn_vs=15`、`username`。
-- 成功判定：MNBT 返回 `code==200` 且 `success==true`（对齐 `api/api.php` 现有 `api_json_exit` 风格）。
-- 失败返回 `['status'=>'error','msg'=>...]`；成功返回 `'success'` 或 `['status'=>'success']`。
-- 用户名：**使用魔方 `$params['domain']`**（主机名，随机唯一），空时兜底 `zh_{hostid}`。密码用 `$params['password']`，空时随机生成。
+### 3.3 方法映射
 
 | 魔方方法 | MNBT gn | 关键入参 | 说明 |
 |----------|---------|----------|------|
-| `TestLink` | `cfif` | username=`test` | 校验连接与鉴权（返回 `['status'=>200,'data'=>['server_status'=>1|0,'msg'=>...]]`） |
-| `CreateAccount` | `kt` | username、password、`webdx`/`sqldx`/`sizemax`/`ymbds`（取自 configoptions）、`dqtime`=nextduedate（永久/空传 `0`） | **开通即建站**（FTP+数据库+站点） |
+| `TestLink` | `cfif` | username=`test` | 验证域名连通性与两组密钥 |
+| `CreateAccount` | `kt` | username、password、`webdx`/`sqldx`/`sizemax`/`ymbds`、`dqtime`=nextduedate（永久传 `0`） | **开通即建站**（FTP+数据库+站点） |
 | `SuspendAccount` | `zt` | username | 停站点+FTP，`qk=false` |
 | `UnsuspendAccount` | `jc` | username | `qk=true`，恢复站点+FTP |
-| `TerminateAccount` | `tz` | username | 删站点 → 删 `MN_zj` 行 |
-| `Renew` | `xf` | username、`setdate`=nextduedate | 更新 `datae`，必要时恢复 |
-| `ChangePackage` | `zjmode` | username、`websize`/`sqlsize`/`ll`（新配额绝对值） | 升降级后更新配额；通过 `configoptions_upgrade` 检测变更项（参照 noKVM 写法） |
-| `CrackPassword` | `czmm` | `$new_pass`（第二参数） | 重置 FTP+控制面板密码 |
-| `Status` | `ztcx`（新增） | username | 状态映射（见 §5） |
-| `Sync` | `ztcx` | username | 同步状态/配额回魔方 |
-| `On` | `start`（新增） | username | 启动站点（SiteStart）；`qk=false` 拒绝 |
-| `Off` | `stop`（新增） | username | 停止站点（SiteStop） |
-| `UsageUpdate`（P1） | `sy`（新增） | 全量 hostID | 空间/流量用量批量上报 |
+| `TerminateAccount` | `tz` | username | 删站点 + 删 `MN_zj` 行 |
+| `Renew` | `xf` | username、`setdate`=nextduedate | 更新到期时间，未来日期自动解除暂停 |
+| `ChangePackage` | `zjmode` | username、`websize`/`sqlsize`/`ll` | 三项配额全量覆盖 |
+| `CrackPassword` | `czmm` | username、`$new_pass` | 重置 FTP+控制面板密码 |
 
-**CreateAccount 细节**：
-1. `mn_vs=15`；`username` 用魔方 `domain`（如 `seri914WksqNY`），保证唯一且不与现有用户冲突。
-2. `dqtime`：`nextduedate` 为 `0000-00-00` 或空 → 传 `0`（永久）。
-3. 配额参数单位与 MNBT 现有口径一致（hxa/hxb/llmax 直接存值，PRD 假定 MB，联调时以魔方/宝塔实际口径校准，见 Q1）。
-4. 返回 `ok` 后魔方自动回写账号密码到产品表（`shd_host.username/password`）。
+**约定**：
+- `POST {api_url}?gn=<动作>`，表单携带 `mn_bh`（btdh）、`mn_key`、`mn_keye`、`mn_vs=15`、`username`。
+- 成功判定：MNBT 返回 `code==200` 且 `success==true`。
+- 用户名使用魔方 `domain`；不足 6 位或含特殊字符时模块按规则兜底（如 `mnbt + 产品ID`）。密码为空时随机生成。
+- 配额单位：`websize`/`sqlsize` 为 MB，`ll` 为 GB，以 MNBT 源码口径为准。
 
-**ChangePackage 细节**：`zjmode` 接收 `websize`/`sqlsize`/`ll` 三个**绝对值**参数（见 api/api.php L192-202：`$hxa_array['max'] = $_POST['websize']`）。魔方侧遍历 `$params['configoptions_upgrade']`，对变更的 `webdx/sqldx/sizemax` 分别传值；未变更的项不传（保持原值）。php 版本字段由 MNBT 节点默认值管理，不参与升降级。
+### 3.4 前台能力
 
-### 3.6 ClientArea 前台自定义输出
-
-```php
-function mnbthost_ClientArea($params) {
-    return [
-        'console' => ['name' => '主机信息'],
-    ];
-}
-```
-
-`ClientAreaOutput`（key=`console`）：
-- 调 `gn=ztcx` 查询状态与配额用量。
-- 模板（`templates/console.html`）展示：**控制台地址（可点击+一键复制）、账号、密码、网站/数据库/流量用量进度条、状态图标**。
-- 样式沿用 Docker 模块的轻量 CSS+JS 方案（不依赖 UI 框架，含 `dockerCopy` 一键复制脚本），保持一致观感。
-
-### 3.7 ClientButton 前台自定义按钮
-
-```php
-function mnbthost_ClientButton($params) {
-    return [
-        'console' => ['place' => 'console', 'name' => '打开主机控制台'],
-    ];
-}
-```
-
-自定义方法 `mnbthost_console` 返回 `['status'=>'success','url'=>$console_url]`（P0 外链跳转，用户用主机账号登录）。
+- **主机信息** 面板：FTP 账号、密码（默认掩码，支持显示切换与一键复制）、控制台地址（复制 + 跳转）。
+- **打开主机控制台** 按钮：返回控制台 URL 跳转。
+- 未开通（无主机关联）时面板与按钮自动隐藏，自定义 `console` 方法也会拒绝执行。
+- MNBT 1.81 契约不提供状态查询/配额用量/站点启停，模块不展示主机状态与用量，也不提供开机/关机按钮；启停统一由暂停（`zt`）/解除暂停（`jc`）承载。
 
 ---
 
-## 4. MNBT 侧：外部 API 扩展（api/api.php）
+## 4. MNBT 侧：1.81 外部 API 契约
 
-### 4.1 现状（已成熟，无需改动）
+`api/api.php` 固定保留 1.81 的 8 个动作，响应沿用 `{success,code:100|200|300,msg}`，不引入 `/v1` 的 `{data,meta}` 包络或数值 `ErrorCode`：
 
 | gn | 动作 | 魔方对应 |
 |----|------|----------|
@@ -207,129 +133,51 @@ function mnbthost_ClientButton($params) {
 | `czmm` | 重置密码 | CrackPassword |
 | `zjmode` | 修改配额（`websize`/`sqlsize`/`ll`） | ChangePackage |
 
-> 现有 8 个 gn 已满足生命周期闭环，**本期新增 3 个只读/操作 gn**：`ztcx`（状态+配额查询）、`start`/`stop`（站点启停）。其余不改动。
-
-### 4.2 新增 gn：`ztcx` 状态与配额查询
-
-```
-POST api/api.php?gn=ztcx
-```
-
-**逻辑**：按 `username` 查 `MN_zj` → 解析 `hxa/hxb/llmax`（JSON，`max`/`dq` 字段）→ 组装返回。
-
-**响应**：
-
-```json
-{
-  "success": true, "code": 200, "msg": "ok",
-  "data": {
-    "user": {
-      "username": "seri914WksqNY", "qk": "true", "datae": "2027-12-31",
-      "domain": "seri914WksqNY", "sqluser": "seri914", "btid": "12",
-      "created_at": "2026-08-07"
-    },
-    "quota": {
-      "web_size_max": 500, "web_size_used": 123, "unit": "MB",
-      "sql_size_max": 100, "sql_size_used": 12, "unit": "MB",
-      "flow_max": 0, "flow_used": 0, "unit": "MB"
-    },
-    "node": { "btip": "150.158.137.178", "ptl": "true" }
-  }
-}
-```
-
-- 用户不存在 → `code 100`。
-- 配额单位沿用 `MN_zj.hxa/hxb/llmax` 存储口径（MB），与 `kt`/`zjmode` 入参一致。
-- 不调宝塔接口（用量存于本地 JSON 字段），响应快、不依赖节点在线。
-
-### 4.3 新增 gn：`start` / `stop` 站点启停
-
-```
-POST api/api.php?gn=start   # 启动站点（SiteStart）
-POST api/api.php?gn=stop    # 停止站点（SiteStop）
-```
-
-**逻辑**：
-- 按 `username` 查 `MN_zj`，用户不存在 → `code 100`。
-- `start` 额外校验：`qk=false`（已暂停）→ 拒绝，提示"该主机已暂停，请先解除暂停"。
-- 调宝塔 `siteqt($btid, $sqldz, $start)`，成功（`status==1`）→ `code 200`；失败返回宝塔 `msg`。
-
-响应：`{"success":true,"code":200,"msg":"站点启动成功！"}` / `"站点停止成功！"`
-
-> 与 `zt`/`jc`（账户暂停/恢复，改 `qk` 并停 FTP）语义不同：`start`/`stop` 仅操作站点运行状态，**不改变 `qk` 账户状态**。
-
-### 4.4 预留 gn：`sy` 用量查询（P1）
-
-单账号/批量（逗号分隔）返回 `web_size_used`/`sql_size_used`/`flow_used`，供魔方 `UsageUpdate` 定时拉取。P0 不做。
+> 1.83/1.84 的 `start`/`stop`/`ztcx`、`api_compat` 开关与 Docker 外部 API 均已移除；`api/api.php` 仅做配置/版本/密钥校验、`gn` 映射与响应输出，业务行为由 `HostProvisionService` 统一承载。
 
 ---
 
-## 5. 状态与用量映射
-
-### 5.1 Status 映射表
-
-| MNBT 侧状态 | 魔方 status | des |
-|-------------|-------------|-----|
-| `qk=true` 且未到期 | `on` | 运行中 |
-| `qk=false`（暂停） | `suspend` | 已暂停 |
-| `datae` 已过（非永久） | `suspend` | 已到期 |
-| 用户不存在 / 查询失败 | `unknown` | 未知状态 |
-
-> 虚拟主机开通为**同步建站**，无 `creating/waiting` 中间态（与 Docker 不同）。
-
-### 5.2 用量模型（P1 UsageUpdate）
-
-```php
-['status' => 'success', 'data' => [
-    ['hostid' => 1, 'web_size_used' => 123, 'web_size_max' => 500,
-     'sql_size_used' => 12, 'sql_size_max' => 100,
-     'flow_used' => 0, 'flow_max' => 0, 'unit' => 'MB'],
-]]
-```
-
----
-
-## 6. 安全设计
+## 5. 安全设计
 
 | 项 | 方案 |
 |----|------|
-| 鉴权 | 沿用 MNBT 三层：系统密钥（`mn_key`）+ 节点调用密钥 md5（`mn_keye`）+ 节点启用校验（`MN_bt.qk`） |
+| 鉴权 | 系统密钥（`mn_key`）+ 节点调用密钥 md5（`mn_keye`）+ 节点校验（`MN_bt.btdh`） |
 | 密钥存储 | 魔方侧 `server_password`（调用密钥）、`accesshash`（系统密钥），不回显不落日志 |
-| 日志 | MNBT `api_lifecycle_log` 仅记录用户名与动作，不记录密码 |
-| 越权 | 所有 gn 按 `username` 定位 `MN_zj`，无跨用户访问路径 |
-| 传输 | HTTPS 建议项；`api_url` 仅接受 `http(s)://` |
+| 日志 | 生命周期日志仅记录用户名与动作，不记录密码/密钥；调用密钥加密存储 |
+| 越权 | `username` 定位 `MN_zj` 主机记录，无异常跨用户访问路径 |
+| 传输 | HTTPS 建议项；模块允许自签证书并固定 TLS 1.2 重试 |
+| 错误提示 | 网络类错误脱敏返回固定中文文案，MNBT 业务提示原样透传并替换敏感值 |
 
 ---
 
-## 7. 安装部署与配置
+## 6. 安装部署与配置
 
-### 7.1 安装模块
+### 6.1 安装模块
 
-1. 将 `integrations/servers/mnbthost/` 复制到魔方财务 `/modules/servers/mnbthost/`。
-2. 清魔方缓存，后台「产品 → 服务器」确认模块出现。
+按 §1.2 选择与魔方系统对应的源码目录复制到部署路径，清魔方缓存后后台「产品 → 服务器」确认模块出现「梦奈宝塔虚拟主机」。
 
-### 7.2 服务器接口设置
+### 6.2 服务器接口设置
 
 | 字段 | 值 |
 |------|-----|
-| 服务器 IP/域名 | MNBT 域名 |
+| 服务器 IP/域名 | MNBT 站点域名 |
 | 端口 | 80/443 |
 | 用户名 | `MN_bt.btdh`（宝塔开通代号，⚠️ 非自增 id） |
-| 密码 | `md5(节点ktmy . 节点qmk)` 或留空 |
+| 密码 | 调用密钥 `md5(ktmy . qmk)`（必填） |
 | Access Hash | 系统 API 密钥（`$conf['api']`） |
-| SSL | 按站点勾选 |
+| SSL | 按站点是否 HTTPS 勾选 |
 
-### 7.3 产品关联模块
+### 6.3 产品关联模块
 
-后台「产品 → 添加产品」→ 类型「服务器产品」→ 模块「梦奈宝塔虚拟主机」→ 配置产品配额（网站空间/数据库空间/流量/域名数）。
+后台「产品 → 添加产品」→ 类型「服务器产品」→ 模块「梦奈宝塔虚拟主机」→ 配置产品配额（网站空间/数据库空间/流量/域名数/控制台地址）。
 
-### 7.4 联调验证流程
+### 6.4 联调验证流程
 
-1. 前台下单 → 支付 → 自动开通 → MNBT 后台「主机列表」出现站点（含 FTP/数据库）。
-2. 后台执行 暂停/恢复/续费/删除/改密/升降级 → `MN_zj` 状态与配额正确变化。
-3. 前台点「开机/关机」→ 站点运行状态同步变化（`siteqt`）。
-4. 前台「主机信息」页显示账号密码、配额用量进度条、状态图标。
+1. 前台下单 → 支付 → 开通 → MNBT 侧出现站点（含 FTP/数据库），前台出现主机信息面板。
+2. 后台执行 暂停/恢复/续费/删除/改密/升降级 → MN_zj 状态、到期时间与配额正确变化。
+3. 前台重置密码后新密码可登录 FTP 与面板，面板显示同步更新。
+4. 重复执行开通/删除无副作用（幂等）。
 
 ---
 
-> 后续章节（里程碑与验收、决策点、风险与开放问题）及部署配置速览见 [hosting-idcsmart-appendix.md](./hosting-idcsmart-appendix.md)。
+> 附录（实现验收、决策、风险与部署速览）见 [hosting-idcsmart-appendix.md](./hosting-idcsmart-appendix.md)。

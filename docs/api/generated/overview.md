@@ -87,7 +87,7 @@ description: MNBT 核心路由统一响应包络、错误码命名空间、非 J
 
 ## 旧文档与 A 类冻结边界
 
-`docs/api/` 下的 `admin.md`、`user.md`、`external.md`、`plugin.md`、`functions.md`、`database.md`、`overview.md`、`docker.md`、`docker-console.md`、`docker-mofang.md` 为重构前存量协议文档，顶部已加冻结标注，仅作历史与外部契约参考，不再作为新增接口依据。
+`docs/api/` 下的 `admin.md`、`user.md`、`external.md`、`plugin.md`、`functions.md`、`database.md`、`overview.md`、`docker.md`、`docker-console.md` 为重构前存量协议文档，顶部已加冻结标注，仅作历史与外部契约参考，不再作为新增接口依据。
 
 - **A1 `api/api.php`**：外部对接（魔方模块）旧协议冻结兼容，错误文案、`code` 取值（`100/200/300`）、参数名与 `mn_vs` 不改。
 - **A2 `/app/v1`**：移动端旧契约冻结兼容，只加字段，`meta` 只扩不缩。

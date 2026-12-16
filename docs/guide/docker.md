@@ -22,7 +22,7 @@ description: Docker 容器托管模块的架构、数据表、入口与到期软
 | `MN_docker_plan` | 套餐（CPU/内存配额/价格） |
 | `MN_docker_order` | 订单（P0 预留，未接支付） |
 
-升级 SQL：`update/update_v183_docker.sql`（全新安装已在 `install/install.sql` 内置）
+升级 SQL：已合并进 `database/schema.sql` 与安装脚本（全新安装直接内置）
 
 ## 入口
 
@@ -34,8 +34,6 @@ description: Docker 容器托管模块的架构、数据表、入口与到期软
 | `docker/image.php` `docker/volume.php` `docker/compose.php` | 镜像/存储卷/Compose |
 | `/v1/docker/*`（`index.php?_r=/v1/docker/...`） | 控制台 AJAX（`src/Modules/Docker` 的 Console 控制器：会话/容器/应用/镜像/反代） |
 | `admin/docker.php` | 后台管理（用户/套餐/节点容器三 Tab） |
-| `admin/api/docker.php` | 后台 AJAX（docker_user_* / docker_plan_* / docker_node_*） |
-| `api/docker.php` | 对外开通 API（gn=kt，鉴权同 api/api.php） |
 | `docker_cron.php` | 到期软删定时任务（建议每 30 分钟：`/docker_cron.php?t=<unix>&sign=<HMAC>`，命令见后台教程） |
 
 ## 到期软删流程

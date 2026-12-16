@@ -147,7 +147,7 @@ function _mnbthost_format_duedate($nextduedate)
  * 调用 MNBT 虚拟主机 API
  *
  * @param array  $params  魔方传入的 $params
- * @param string $gn      动作（cfif/kt/zt/jc/tz/xf/czmm/zjmode/start/stop/ztcx）
+ * @param string $gn      动作（cfif/kt/zt/jc/tz/xf/czmm/zjmode）
  * @param array  $extra   额外 POST 字段（业务参数）
  * @param int    $timeout cURL 超时秒数
  * @return array          [success, code, msg, data?, _debug?]

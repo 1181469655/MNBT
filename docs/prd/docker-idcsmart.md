@@ -5,6 +5,8 @@ description: 魔方财务 server module 对接 MNBT Docker 容器产品的产品
 
 # MNBT Docker × 魔方财务（idcsmart）server module 对接模块 PRD
 
+> **历史归档**：本文描述基于 1.84 外部 API 的 Docker 魔方对接方案，相关 `api/docker.php`、`mnbtdocker` 模块与 1.84 动作均已移除，仅作历史记录。当前 Docker 管理使用后台/用户控制台及 `/v1/open/docker/*`，兼容边界见 [外部 API](../api/external.md)。
+
 > 版本：v1.0（M1-M3 已交付，待联调验证）
 > 日期：2026-08-07
 > 状态：已实现

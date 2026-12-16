@@ -16,7 +16,7 @@
  *   MNBT_BASE_URL          站点根地址（默认 http://127.0.0.1:8080）
  *   MNBT_DB_HOST/PORT/USER/PASS/NAME   数据库（缺省时数据库快照类断言记为 SKIP）
  *   MNBT_API_KEY           系统 API 密钥（$conf['api']），配了才做 gn=cfif 正例
- *   MNBT_DOCKER_NODE_ID / MNBT_DOCKER_NODE_KEYE    Docker 节点编号与 md5(ktmy.qmk)
+ *   MNBT_API_BH / MNBT_API_KEYE / MNBT_API_USER    节点编号、md5(ktmy.qmk) 与主机用户名（A1 cfif 正例）
  *   MNBT_PAY_NOTIFY_URL    可选：真实支付回调地址，配了就探测部署是否错位
  *
  * 退出码：0=全部通过（含 SKIP）；1=存在失败。
@@ -40,7 +40,7 @@ foreach (array_slice($argv, 1) as $arg) {
 
 $cases = [
 	'pay' => '支付回调基址：单入口与公开通道可用，回调基址不落在子目录',
-	'provision' => '开通链路：api/docker.php 鉴权与响应形状',
+	'provision' => '开通链路：api/api.php 1.81 鉴权与响应形状',
 	'secret' => '密钥迁移：enc1: 密文往返、幂等、旧密钥/损坏密文判定',
 ];
 
@@ -193,8 +193,8 @@ function case_provision(string $base): void
 		flow_skip('provision', '缺少 curl 扩展');
 		return;
 	}
-	$url = $base . '/api/docker.php?gn=cfif';
-	$snapshot = flow_db_snapshot(['MN_docker_node', 'MN_docker_user']);
+	$url = $base . '/api/api.php?gn=cfif';
+	$snapshot = flow_db_snapshot(['MN_bt', 'MN_zj']);
 
 	$missing = flow_http('POST', $url, []);
 	if ($missing['error'] !== '') {
@@ -219,13 +219,14 @@ function case_provision(string $base): void
 	flow_assert('错误密钥不清空响应体', trim((string)($badData['msg'] ?? '')) !== '');
 
 	$apiKey = getenv('MNBT_API_KEY') ?: '';
-	$nodeId = getenv('MNBT_DOCKER_NODE_ID') ?: '';
-	$nodeKeye = getenv('MNBT_DOCKER_NODE_KEYE') ?: '';
+	$nodeId = getenv('MNBT_API_BH') ?: '';
+	$nodeKeye = getenv('MNBT_API_KEYE') ?: '';
+	$apiUser = getenv('MNBT_API_USER') ?: 'probe';
 	if ($apiKey === '' || $nodeId === '' || $nodeKeye === '') {
-		flow_skip('开通正例（cfif 200）', '未设置 MNBT_API_KEY / MNBT_DOCKER_NODE_ID / MNBT_DOCKER_NODE_KEYE');
+		flow_skip('开通正例（cfif 200）', '未设置 MNBT_API_KEY / MNBT_API_BH / MNBT_API_KEYE');
 	} else {
 		$ok = flow_http('POST', $url, [
-			'mn_bh' => $nodeId, 'mn_key' => $apiKey, 'mn_keye' => $nodeKeye, 'mn_vs' => '15', 'username' => 'probe',
+			'mn_bh' => $nodeId, 'mn_key' => $apiKey, 'mn_keye' => $nodeKeye, 'mn_vs' => '15', 'username' => $apiUser,
 		]);
 		$okData = flow_json($ok['body']);
 		flow_assert('连接验证通过', ($okData['code'] ?? 0) === 200, 'code=' . ($okData['code'] ?? 'null'));
@@ -235,7 +236,7 @@ function case_provision(string $base): void
 		flow_skip('开通链路数据库快照', '未配置 MNBT_DB_*');
 		return;
 	}
-	$after = flow_db_snapshot(['MN_docker_node', 'MN_docker_user']);
+	$after = flow_db_snapshot(['MN_bt', 'MN_zj']);
 	flow_assert('拒绝类请求不写库', $after === $snapshot, json_encode(['before' => $snapshot, 'after' => $after], JSON_UNESCAPED_UNICODE));
 }
 

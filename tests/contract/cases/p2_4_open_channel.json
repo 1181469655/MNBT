@@ -2,7 +2,7 @@
   {
     "id": "p2_4-open-auth-static",
     "channel": "open",
-    "note": "P2-4 /v1/open 通道静态检查：ScopeGateway 登记 open 默认解析器并映射 ext scope（Q9）；OpenAuth 使用 HMAC-SHA256 + hash_equals + ±300 秒窗口 + MNBT_OPEN_KEYS/config open_keys，缺失即 fail-closed；routes.php 仅登记最小 GET /v1/open/ping，不改动 Docker Open 旧外部接口。",
+    "note": "P2-4 /v1/open 通道静态检查：ScopeGateway 登记 open 默认解析器并映射 ext scope（Q9）；OpenAuth 使用 HMAC-SHA256 + hash_equals + ±300 秒窗口 + MNBT_OPEN_KEYS/config open_keys，缺失即 fail-closed；routes.php 仅登记最小 GET /v1/open/ping。1.84 的 Docker 外部入口已删除，不纳入本通道检查。",
     "static_checks": [
       {
         "file": "src/Http/OpenAuth.php",
@@ -42,16 +42,6 @@
           "'scope' => 'open',",
           "'auth' => 'open',",
           "\\MNBT\\Http\\Response::ok(['service' => 'mnbt', 'pong' => true], 'ok')"
-        ]
-      },
-      {
-        "file": "api/docker.php",
-        "contains": [
-          "\\MNBT\\Modules\\Docker\\Open\\ProvisionEndpoint::handle($_GET, $_POST);"
-        ],
-        "not_contains": [
-          "\\MNBT\\Http\\Response",
-          "ErrorCode::"
         ]
       }
     ]

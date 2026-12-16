@@ -1,6 +1,6 @@
 ---
 title: Docker API
-description: Docker 容器服务 API（外部开通、用户控制台、后台管理、容器生命周期与魔方财务对接）
+description: Docker 容器服务 API（用户控制台、后台管理、容器生命周期）
 ---
 
 ::: warning 存量文档（旧协议 · A 类冻结兼容）
@@ -11,7 +11,7 @@ description: Docker 容器服务 API（外部开通、用户控制台、后台�
 
 > **版本**：V1.83  
 > **更新日期**：2026-08-04  
-> **适用范围**：MNBT Docker 模块的内外部 API 对接，包括第三方开通接口、用户控制台 AJAX、后台管理、魔方财务对接
+> **适用范围**：MNBT Docker 模块的用户控制台 API、后台管理与容器生命周期（Docker 不提供外部开通 API，第三方对接走 `/v1/open/docker/*`）
 
 > 本文档由原 API.md §8 与 Docker_API.md 合并去重而来。宝塔 Docker API 封装（bt_docker）、认证机制与数据库表结构见 [Docker 控制台与内部实现](./docker-console.md)。
 
@@ -20,25 +20,24 @@ description: Docker 容器服务 API（外部开通、用户控制台、后台�
 ```
 第三方平台 / 插件
     │
-    │ POST api/docker.php?gn=kt (外部 API，mn_key 鉴权)
+    │ POST /v1/open/docker/*（HMAC 签名，见 API 路由参考）
     ▼
 ┌──────────────────────────────────────────────────┐
 │                    MNBT 系统                       │
 │                                                    │
-│  ┌──────────────┐  ┌──────────────────────────────┐│
-│  │ api/docker.php│  │     docker/ (用户控制台)      ││
-│  │ (外部 API)    │  │                              ││
-│  │              │  │  ├─ /v1/docker/* (AJAX 路由)  ││
-│  │ 开通/续费/删除│  │  ├─ console.php (我的容器)     ││
-│  │              │  │  ├─ appstore.php (应用商店)    ││
-│  └──────┬───────┘  │  ├─ image.php (镜像管理)      ││
-│         │          │  ├─ volume.php (存储卷)       ││
-│         │          │  └─ compose.php (Compose)     ││
-│         │          └──────────────┬───────────────┘│
-│         │                         │                 │
-│  ┌──────▼─────────────────────────▼──────────────┐ │
-│  │            src/Support/BtDocker.php                  │ │
-│  │          (宝塔 Docker API 封装)                 │ │
+│  ┌──────────────────────────────────────────────┐│
+│  │     docker/ (用户控制台)                      ││
+│  │  ├─ /v1/docker/* (AJAX 路由)                  ││
+│  │  ├─ console.php (我的容器)                     ││
+│  │  ├─ appstore.php (应用商店)                    ││
+│  │  ├─ image.php (镜像管理)                      ││
+│  │  ├─ volume.php (存储卷)                       ││
+│  │  └─ compose.php (Compose)                     ││
+│  └──────────────┬───────────────────────────────┘│
+│                 │                                 │
+│  ┌──────────────▼───────────────────────────────┐ │
+│  │            src/Support/BtDocker.php           │ │
+│  │          (宝塔 Docker API 封装)                │ │
 │  └──────────────────────┬───────────────────────┘ │
 │                         │                          │
 │                  MN_docker_* 表                     │
@@ -58,111 +57,6 @@ description: Docker 容器服务 API（外部开通、用户控制台、后台�
 - **单容器模型**：每个 Docker 账户最多创建一个容器，通过 `MN_docker_user.service_name` + `container_id` 锚定
 - **独立认证**：Docker 控制台使用 `docker_token` cookie，与 `admin_token`/`user_token` 完全隔离
 - **独立节点**：Docker 节点存于 `MN_docker_node` 表，与 `MN_bt`（网站宝塔节点）解耦
-
----
-
-## 2. 外部 API（第三方对接）
-
-**入口**：`POST api/docker.php?gn=<操作>`
-
-### 2.1 鉴权
-
-所有请求均需携带以下 POST 参数（鉴权方式与 `api/api.php` 完全一致）：
-
-| 参数 | 类型 | 说明 |
-|------|------|------|
-| `mn_key` | string | 系统后台 API 密钥（`MN_config.api` 字段值） |
-| `mn_bh` | int | Docker 节点编号（`MN_docker_node.id`） |
-| `mn_keye` | string | `md5(节点ktmy . 节点qmk)` |
-| `mn_vs` | int | 插件版本号，必须 ≥ 15 |
-| `username` | string | 待操作 Docker 账号 |
-
-可通过 `gn=cfif` 验证连接是否正常。
-
-### 2.2 连接验证
-
-```
-POST api/docker.php?gn=cfif
-```
-
-```bash
-curl -X POST "http://your-domain/api/docker.php?gn=cfif" \
-  -d "mn_bh=1&mn_key=YOUR_API_KEY&mn_keye=MD5_KEY&mn_vs=15&username=test"
-```
-
-**请求体**（鉴权参数同上，`username` 可填任意值）：
-
-| 参数 | 值 |
-|------|-----|
-| `mn_key` | 系统 API 密钥 |
-| `mn_bh` | 1 |
-| `mn_keye` | md5(节点ktmy . 节点qmk) |
-| `mn_vs` | 15 |
-| `username` | test |
-
-**成功响应**：
-
-```json
-{
-  "success": true,
-  "code": 200,
-  "msg": "连接验证成功！"
-}
-```
-
-### 2.3 开通 Docker 账户
-
-```
-POST api/docker.php?gn=kt
-```
-
-**请求体**：
-
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `mn_key` | string | 是 | 系统 API 密钥 |
-| `mn_bh` | int | 是 | 节点编号 |
-| `mn_keye` | string | 是 | `md5(ktmy . qmk)` |
-| `mn_vs` | int | 是 | ≥ 15 |
-| `username` | string | 是 | Docker 账号（≥ 4 位，唯一） |
-| `password` | string | 是 | 登录密码（≥ 6 位，bcrypt 存储） |
-| `dqtime` | string | 否 | 到期时间，传 `"0"` 表示永久（默认） |
-| `plan_id` | int | 否 | 套餐 ID（`MN_docker_plan.id`，需为上架状态），不传则不绑定套餐 |
-| `email` | string | 否 | 邮箱 |
-
-```bash
-curl -X POST "http://your-domain/api/docker.php?gn=kt" \
-  -d "mn_bh=1&mn_key=YOUR_API_KEY&mn_keye=MD5_KEY&mn_vs=15&username=duser1&password=dpass123&dqtime=2026-12-31&plan_id=1"
-```
-
-**成功响应**：
-
-```json
-{
-  "success": true,
-  "code": 200,
-  "msg": "Docker 账户开通成功！"
-}
-```
-
-**错误码**：
-
-| code | 含义 |
-|------|------|
-| 100 | 参数错误 / 账号已存在 / 节点不存在 / 密钥不匹配 |
-| 300 | 插件版本过低 |
-
-> 开通仅创建账户，容器由用户登录 `docker/` 控制台后在应用商店自行创建（单容器模型）。
-
-### 2.4 续费
-
-通过系统后台订单系统续费，或直接更新 `MN_docker_user.datae`（到期时间）与 `qk='active'`；第三方平台也可直接调用外部运维 API 的 `gn=xf` 接口续费（见 [外部运维 API](#6-外部运维-api魔方财务对接)）。
-
-到期后的自动软删处理由 cron 任务 `docker_cron.php` 执行，详见 [容器生命周期](#5-容器生命周期)。
-
-### 2.5 删除
-
-通过管理后台 `admin/api/docker.php` 删除用户，或直接 DELETE `MN_docker_user`；第三方平台可调用外部运维 API 的 `gn=tj` 接口删除（见 [外部运维 API](#6-外部运维-api魔方财务对接)）。
 
 ---
 
@@ -449,14 +343,6 @@ php -r '$t=time();echo file_get_contents("http://your-domain/docker_cron.php?t="
 ```
 
 三阶段软删：`active→expired`（到期）→ `pruned`（满 7 天删容器）→ 物理删除（再满 7 天）。
-
----
-
-## 6. 外部运维 API（魔方财务对接）
-
-供魔方财务（idcsmart）server module 调用的 `zt`（暂停）/ `jc`（恢复）/ `tj`（删除）/ `xf`（续费）/ `bg`（变更套餐）/ `czmm`（重置密码）/ `ztcx`（状态查询）/ `sy`（用量查询）/ `start` / `stop` / `restart`（容器启停）接口，鉴权方式与 [2.1 鉴权](#21-鉴权) 完全一致，所有请求均携带 `mn_bh` / `mn_key` / `mn_keye` / `mn_vs=15` / `username`。
-
-完整请求/响应示例见 [外部运维 API（魔方财务对接）](./docker-mofang.md)。
 
 ---
 

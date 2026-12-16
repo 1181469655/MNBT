@@ -116,6 +116,5 @@ gn=listzj&page=1&limit=20&sortOrder=desc&sort=id
 - [插件对接 API](./plugin.md) —— 插件 AJAX / 页面 / 注册函数 / 钩子 / 支付 / 自动鉴权
 - [核心工具函数](./functions.md) —— `src/Kernel/Functions.php`、`src/Support/Response.php` 工具函数
 - [数据库表速查](./database.md) —— 全部 18 张数据表与常用请求示例
-- [Docker 容器服务 API](./docker.md) —— 外部开通、用户控制台、后台管理、容器生命周期
-- [外部运维 API（魔方财务对接）](./docker-mofang.md) —— 魔方财务 server module 对接接口
+- [Docker 容器服务 API](./docker.md) —— 用户控制台、后台管理、容器生命周期（外部对接走 `/v1/open/docker/*`）
 - [Docker 控制台与内部实现](./docker-console.md) —— 宝塔 Docker API 封装、认证机制、数据库表结构

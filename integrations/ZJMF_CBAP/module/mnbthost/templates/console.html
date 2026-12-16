@@ -54,88 +54,6 @@
     color: #1677ff;
   }
 
-  .mnbthost-console .status-tag {
-    display: inline-block;
-    padding: 3px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  .mnbthost-console .status-on {
-    background: #e8f7ee;
-    border: 1px solid #bfe8cd;
-    color: #18a058;
-  }
-
-  .mnbthost-console .status-suspend {
-    background: #fdf0e9;
-    border: 1px solid #f8d8c4;
-    color: #d46b08;
-  }
-
-  .mnbthost-console .status-unknown {
-    background: #f2f3f5;
-    border: 1px solid #e0e2e6;
-    color: #86909c;
-  }
-
-  .mnbthost-console .quota-group {
-    border: 1px solid #ebeef5;
-    border-radius: 6px;
-    padding: 4px 16px;
-    margin-bottom: 10px;
-  }
-
-  .mnbthost-console .quota-row {
-    display: flex;
-    align-items: center;
-    padding: 12px 0;
-  }
-
-  .mnbthost-console .quota-row + .quota-row {
-    border-top: 1px dashed #f0f1f3;
-  }
-
-  .mnbthost-console .quota-row .label {
-    width: 88px;
-    flex: none;
-    color: #7c7c7c;
-  }
-
-  .mnbthost-console .quota-row .bar {
-    flex: 1;
-    height: 8px;
-    border-radius: 4px;
-    background: #f2f3f5;
-    overflow: hidden;
-    margin: 0 14px;
-  }
-
-  .mnbthost-console .quota-row .bar .fill {
-    height: 100%;
-    border-radius: 4px;
-    background: #1677ff;
-    transition: width .3s;
-  }
-
-  .mnbthost-console .quota-row .bar .fill.warn {
-    background: #f59e0b;
-  }
-
-  .mnbthost-console .quota-row .bar .fill.danger {
-    background: #e5484d;
-  }
-
-  .mnbthost-console .quota-row .text {
-    flex: none;
-    width: 150px;
-    text-align: right;
-    color: #606266;
-    font-size: 13px;
-    font-family: Consolas, Monaco, monospace;
-  }
-
   .mnbthost-console .btn-login {
     display: inline-block;
     margin-top: 6px;
@@ -160,13 +78,6 @@
   <div class="tips">控制面板与 FTP 使用同一套账号密码，使用下方信息即可登录；请勿将账号密码透露给他人。</div>
 
   <div class="item">
-    <div class="label">主机状态</div>
-    <div class="value">
-      <span class="status-tag status-{$status_class}">{$status_text}</span>
-    </div>
-  </div>
-
-  <div class="item">
     <div class="label">FTP 账号</div>
     <div class="value" id="mnbthost-username">{$username}</div>
     <div class="copy" onclick="mnbthostCopy('mnbthost-username', this)">复制</div>
@@ -186,23 +97,6 @@
     <div class="label">控制台</div>
     <div class="value" id="mnbthost-panel">{$console_url}</div>
     <div class="copy" onclick="mnbthostCopy('mnbthost-panel', this)">复制</div>
-  </div>
-  {/if}
-
-  {if condition="!empty($quota)"}
-  <div class="quota-group">
-    {volist name="quota" id="q"}
-    <div class="quota-row">
-      <div class="label">{$q.label}</div>
-      {if condition="$q.unlimit"}
-      <div class="bar"><div class="fill" style="width:0;"></div></div>
-      <div class="text">{$q.used} {$q.unit} / 不限</div>
-      {else /}
-      <div class="bar"><div class="fill {$q.cls}" style="width:{$q.pct}%;"></div></div>
-      <div class="text">{$q.used} / {$q.max} {$q.unit}（{$q.pct}%）</div>
-      {/if}
-    </div>
-    {/volist}
   </div>
   {/if}
 

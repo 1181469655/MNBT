@@ -5,6 +5,8 @@ description: Docker×魔方财务 PRD 的附录：安全设计、安装部署与
 
 # MNBT Docker × 魔方财务（idcsmart）对接 PRD — 附录
 
+> **历史归档**：本文对应的 Docker 魔方对接模块（`mnbtdocker`）与 1.84 外部 API 已移除，仅作历史记录。
+
 > 本文为 [Docker×魔方财务 PRD](./docker-idcsmart.md)（§1-§5）的附录部分，含安全设计、安装部署与配置、里程碑与验收、决策点、风险与开放问题，以及部署配置速览。
 
 ---

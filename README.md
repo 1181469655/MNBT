@@ -17,7 +17,7 @@
 - ✅ **SSL 证书**：Let's Encrypt 一键申请/续签
 - ✅ **单入口与模块化架构**：唯一 Web 入口 `index.php`，业务按 `src/Modules/*` 划分，内部接口统一收敛到版本化 `/v1/*` 路由与 JSON 包络
 - ✅ **统一 PDO 数据访问**：`src/Database` 单一 PDO 封装与连接复用，全量参数化查询，无 `daddslashes()` 与 SQL 字符串拼接
-- ✅ **对外协议兼容**：A1 `api/api.php`、A2 `/app/v1` 移动端桥接、A9 插件既有路由冻结兼容，节点/Docker 保留薄入口
+- ✅ **对外协议兼容**：A1 `api/api.php`、A2 `/app/v1` 移动端桥接、A9 插件既有路由冻结兼容，节点保留薄入口
 - ✅ **MySQL 8.x 兼容**：兼容 MySQL 8 默认严格模式（sql_mode）与 caching_sha2_password 认证
 - ✅ **完善的操作日志**：所有关键操作可追溯
 - ✅ **可切换前端主题**：用户端 / 管理端独立皮肤，缺页回退 tdesign
@@ -67,7 +67,7 @@
 
 - **唯一 Web 入口**：`index.php` 负责 bootstrap 与分发，依次为「核心 `/v1` 路由 → 插件通用路由 → 未命中 `/v1` 返回 JSON 404 → 首页接管 → 默认跳转用户面板」。
 - **统一 API 层**：`src/Http` 提供 `Request` / `Response` / `Router` / `ErrorCode` / `ScopeGateway` / `OpenAuth` / `Idempotency`，核心路由按业务域拆分在 `src/Modules/*/routes.php`，内部接口统一返回 `success/code/msg/data/meta` 包络，写操作支持 `Request-Id` 幂等键，开放通道 `/v1/open/*` 使用密钥签名鉴权。
-- **兼容边界**：外部 A1 `api/api.php`、移动端 A2 `/app/v1`、插件既有路由 A9 保持冻结兼容；`api/node.php` 与 `api/docker.php` 仅作为固定地址薄入口转发到对应模块。
+- **兼容边界**：外部 A1 `api/api.php`（固定 MNBT 1.81 的 8 个主机动作）、移动端 A2 `/app/v1`、插件既有路由 A9 保持冻结兼容；`api/node.php` 仅作为固定地址薄入口转发到对应模块。
 - **目录约定**：
 
 ```
