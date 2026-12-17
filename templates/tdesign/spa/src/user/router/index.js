@@ -13,6 +13,8 @@ const UserDeployView = () => import('@/user/views/deploy/DeployView.vue')
 const UserSqlBackupView = () => import('@/user/views/database/SqlBackupView.vue')
 const UserFtpView = () => import('@/user/views/ftp/FtpView.vue')
 const UserPluginView = () => import('@/user/views/PluginView.vue')
+const UserDomainBindView = () => import('@/user/views/domain/DomainBindView.vue')
+const UserDnsRecordView = () => import('@/user/views/domain/DnsRecordView.vue')
 
 const routes = [
   { path: '/login', name: 'user-login', component: UserLoginView, meta: { guest: true, title: '登录' } },
@@ -29,6 +31,8 @@ const routes = [
       { path: 'monitor-log', name: 'user-monitor-log', component: UserMonitorLogView, meta: { title: '监控日志' } },
       { path: 'crontab', name: 'user-crontab', component: UserCrontabView, meta: { title: '计划任务' } },
       { path: 'notice', name: 'user-notice', component: UserNoticeView, meta: { title: '通知日志' } },
+      { path: 'domains', name: 'user-domains', component: UserDomainBindView, meta: { title: '域名绑定' } },
+      { path: 'dns', name: 'user-dns', component: UserDnsRecordView, meta: { title: '我的 DNS 记录' } },
       { path: 'deploy', name: 'user-deploy', component: UserDeployView, meta: { title: '一键部署' } },
       { path: 'sql-backup', name: 'user-sql-backup', component: UserSqlBackupView, meta: { title: 'SQL数据备份' } },
       { path: 'ftp', name: 'user-ftp', component: UserFtpView, meta: { title: '在线文件管理' } },

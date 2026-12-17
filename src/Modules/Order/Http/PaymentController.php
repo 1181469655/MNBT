@@ -26,7 +26,7 @@ final class PaymentController
 		}
 		$payLx = (string)$request->input('pay_lx', '');
 		if ($payLx !== 'yjbs') {
-			// ymgm（域名购买）已迁移至 domain_shop 插件，由 /domain/buy 路由处理
+			// 核心仅受理一键部署（yjbs）；域名已改为免费开通，不再产生购买订单
 			echo '404 NOT！';
 			return true;
 		}

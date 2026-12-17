@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS `MN_bt` (
   `ptl` varchar(50) NOT NULL,
   `qk` varchar(50) NOT NULL,
   `mrbts_php` varchar(10) NOT NULL DEFAULT '',
+  `wwwroot` varchar(250) NOT NULL DEFAULT '',
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
@@ -70,18 +71,6 @@ CREATE TABLE IF NOT EXISTS `MN_bs` (
   `hxb` varchar(50) NOT NULL,
   `hxc` varchar(50) NOT NULL,
   `hxd` varchar(50) NOT NULL,
-  PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-
-CREATE TABLE IF NOT EXISTS `MN_ym` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `url` varchar(128) NOT NULL,
-  `btdh` varchar(250) NOT NULL,
-  `jg` varchar(250) NOT NULL,
-  `date` varchar(50) NOT NULL,
-  `js` varchar(50) NOT NULL,
-  `json` text NOT NULL,
-  `qk` varchar(50) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
@@ -354,7 +343,7 @@ CREATE TABLE IF NOT EXISTS `MN_idempotency_keys` (
   KEY `idx_expire` (`expire_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- V1.91 open 通道密钥表（与 database/migrations/v191_open_keys.sql、database/schema.sql 一致）
+-- open 通道密钥表（与 database/migrations/v190_idempotency_keys.sql、database/schema.sql 一致）
 CREATE TABLE IF NOT EXISTS `MN_open_key` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `key_id` varchar(64) NOT NULL,
@@ -368,4 +357,52 @@ CREATE TABLE IF NOT EXISTS `MN_open_key` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_key_id` (`key_id`),
   KEY `idx_channel_node` (`channel`,`node_ref`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- 核心域名服务（与 database/schema.sql、database/migrations/v190_idempotency_keys.sql 一致）
+CREATE TABLE IF NOT EXISTS `MN_domain_product` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `url` varchar(128) NOT NULL,
+  `btdh` varchar(250) NOT NULL,
+  `js` varchar(255) NOT NULL,
+  `qk` varchar(10) NOT NULL DEFAULT 'true',
+  `channel` varchar(16) NOT NULL DEFAULT 'cname',
+  `provider_id` int(11) NOT NULL DEFAULT '0',
+  `created_at` varchar(50) NOT NULL DEFAULT '',
+  `updated_at` varchar(50) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_url` (`url`),
+  KEY `idx_btdh` (`btdh`),
+  KEY `idx_channel` (`channel`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `MN_dns_provider` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `slug` varchar(32) NOT NULL,
+  `name` varchar(64) NOT NULL,
+  `api_id` varchar(128) NOT NULL,
+  `api_secret` varchar(500) NOT NULL,
+  `extra` text,
+  `qk` varchar(20) NOT NULL DEFAULT 'true',
+  `created_at` varchar(50) NOT NULL DEFAULT '',
+  `updated_at` varchar(50) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+CREATE TABLE IF NOT EXISTS `MN_dns_record` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user` varchar(64) NOT NULL,
+  `provider_id` int(11) NOT NULL,
+  `domain` varchar(128) NOT NULL,
+  `name` varchar(128) NOT NULL,
+  `type` varchar(20) NOT NULL,
+  `value` varchar(255) NOT NULL,
+  `ttl` int(11) NOT NULL DEFAULT '600',
+  `remote_id` varchar(64) NOT NULL DEFAULT '',
+  `auto` tinyint(1) NOT NULL DEFAULT '0',
+  `qk` varchar(20) NOT NULL DEFAULT 'true',
+  `created_at` varchar(50) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  KEY `idx_user` (`user`),
+  KEY `idx_domain` (`domain`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;

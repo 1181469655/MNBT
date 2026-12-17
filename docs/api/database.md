@@ -14,9 +14,11 @@ description: MNBT 全部 18 张数据表关键字段速查与常用请求示例
 | 表名 | 说明 | 关键字段 |
 |------|------|----------|
 | `MN_config` | 系统配置 | `api`、`kzmbqk`、`hxi`、`hxo`、`pay_methods` |
-| `MN_bt` | 宝塔节点 | `btdh`、`btip`、`btdk`、`btmy`、`ktmy`、`qmk`、`btos`、`mrbts_php` |
+| `MN_bt` | 宝塔节点 | `btdh`、`btip`、`btdk`、`btmy`、`ktmy`、`qmk`、`btos`、`mrbts_php`、`wwwroot`（节点建站目录，留空回退 `MN_config.hxi/hxo`） |
 | `MN_zj` | 主机账号 | `id`、`btid`、`user`、`pass`、`ssbt`、`sqldz`、`datae`、`hxa`、`hxb`、`llmax` |
-| `MN_ym` | 售卖域名 | `url`、`bt`、`jg`、`kg` |
+| `MN_domain_product` | 基础域名与开通通道 | `url`、`btdh`、`channel`（cname/dnspod）、`provider_id`、`qk` |
+| `MN_dns_provider` | DNS 服务商凭证 | `slug`、`name`、`api_id`、`api_secret`（密文）、`qk` |
+| `MN_dns_record` | DNS 解析记录 | `user`、`provider_id`、`domain`、`name`、`type`、`value`、`remote_id` |
 | `MN_bs` | 一键部署程序 | `name`、`jg`、`src`、`sxpz`、`tj`、`qk` |
 | `MN_dd` | 订单 | `user`、`rmb`、`ff`、`scene`、`qk` |
 | `MN_log` | 操作日志 | `czuser`、`date`、`lx`、`lr`、`ip`、`qk` |
@@ -69,12 +71,19 @@ curl -X POST "http://your-domain/api/node.php?act=heartbeat" \
   -d '{"node_id":"n1","node_secret":"xxx","status":"online","load":1.2}'
 ```
 
-### 插件 AJAX（domain_shop）
+### 插件 AJAX（通用形态）
 
 ```bash
 curl -X POST http://your-domain/admin/ajax.php \
   -H "Cookie: admin_token=xxxxxx" \
-  -d "gn=p_domain_addym&url=example.com&bt=1&jg=10&ymjs=介绍&kg=true&channel=pan&provider_id=0"
+  -d "gn=p_my_plugin_demo&foo=bar"
+```
+
+### 域名服务（核心 `/v1`）
+
+```bash
+curl "http://your-domain/index.php?_r=/v1/user/domains/bindings" \
+  -H "Cookie: user_token=xxxxxx"
 ```
 
 ---

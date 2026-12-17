@@ -2,7 +2,7 @@
   {
     "id": "a9-plugin-routes-baseline",
     "channel": "static",
-    "note": "A9 插件路由基线冻结：plugin-routes-baseline.json 必须存在，register_route 固定 110 条、register_ajax 固定 71 条（P2-3 审计基线），且不得出现任何 /v1/ 前缀的插件路由（插件旧路由冻结，Q9 的 /v1/ext 由内核后续托管）。",
+    "note": "A9 插件路由基线冻结：plugin-routes-baseline.json 必须存在，register_route 固定 94 条、register_ajax 固定 35 条（P2-3 审计基线；webhook_notify / zjmfmanager_reserve / domain_shop 已删除，域名能力收归核心），且不得出现任何 /v1/ 前缀的插件路由（插件旧路由冻结，Q9 的 /v1/ext 由内核后续托管）。",
     "static_checks": [
       {
         "file": "tests/contract/plugin-routes-baseline.json"
@@ -16,11 +16,11 @@
           },
           {
             "path": "count.register_route",
-            "equals": 110
+            "equals": 94
           },
           {
             "path": "count.register_ajax",
-            "equals": 71
+            "equals": 35
           }
         ],
         "not_contains": [

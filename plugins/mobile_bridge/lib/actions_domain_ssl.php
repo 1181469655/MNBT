@@ -2,30 +2,29 @@
 /**
  * mobile_bridge - 域名与 SSL 组 action（PRD §5.5 / 交接 §3.6）
  *
- * 域名的判定式逐条照抄已上线的 domain_shop（user/api/bind.php），避免 APP 与网页面板给出两种结果：
+ * 域名的判定式与核心域名服务（src/Modules/Domain/DomainBinder）保持一致，避免 APP 与网页面板给出两种结果：
  * - 计数口径 = GetLogsy(站点域名表) + urlzmlls(子目录绑定) 的条数，拦截条件是 count >= ymbds+1，
  *   ymbds 为 0/空 视为不限；
  * - 目录绑定的分流看 path：path 含 '/' 是普通域名（btapi_addym/delym），不含 '/' 是子目录绑定
  *   （addzml/delzml）——所以 bridge 把 APP 传的 dir 归一：空或 '/' 走普通绑定，去掉斜杠后非空走目录绑定；
  * - webname 恒取 $yhc['sqldz']（主域），绝不采信 APP 传的同名参数（APP 为兼容历史把 domain 双写进了 webname）；
- * - 禁添本站 IP、禁删主机主域、售卖二级域名（plg_domain_product.jg>0）三条保护一并保留，
- *   其中售卖表只在表存在时校验（未装 domain_shop 的客户不受影响）。
+ * - 禁添本站 IP、禁删主机主域两条保护一并保留；域名商品已不再售卖，商品表只在表存在时校验。
  *
  * domain.list 因此不再代理核心 listurl（那个分支丢了 port 和 path），改为直接合并两个 BT 读接口；
  * ssl 位取站点级证书状态（本面板证书按站点签发，同站域名共享），节点不可达时回 false。
  * 每行还带 dir（绑定目录，'/'=整站绑定），对应网页面板表格的「目录」列。
  *
- * 改前缀 = domain.prefix.set，照抄 domain_shop 的 p_domain_seturl：面板没有重命名原语，
+ * 改前缀 = domain.prefix.set，照抄核心 DomainBinder::rename：面板没有重命名原语，
  * 实现是「删旧 + 按新前缀加新」两步，第二步失败时旧域名已经删掉了，错误文案里会明说。
  *
- * 日志：域名增删由 bridge 记（domain_shop 的 AJAX 不在这次调用链上）；
+ * 日志：域名增删由 bridge 记（核心域名服务的 /v1 接口不在这次调用链上）；
  * SSL 的申请/续签/设置/关闭/强制 HTTPS 核心 ssl.php 已各自 logjl，bridge 一条都不重复记。
  */
 if (!defined('IN_CRONLITE')) exit;
 
 if (!function_exists('mnbt_app_domain_rows')) {
 	/**
-	 * 站点全量域名行（普通域名 + 子目录绑定），形状与 domain_shop 的 urllist 一致：
+	 * 站点全量域名行（普通域名 + 子目录绑定），形状与 GET /v1/user/domains/bindings 一致：
 	 * [{name, port, addtime, path}]，path='/' 表示普通域名绑定。
 	 */
 	function mnbt_app_domain_rows()
@@ -83,7 +82,7 @@ if (!function_exists('mnbt_app_site_has_cert')) {
 }
 
 if (!function_exists('mnbt_app_check_ymbds_limit')) {
-	/** 域名上限校验：数据源与判定式都照抄 domain_shop 的 bind.php:71-75 */
+	/** 域名上限校验：数据源与判定式与核心 DomainBinder::limitReached 一致 */
 	function mnbt_app_check_ymbds_limit($rows = null)
 	{
 		global $yhc;
@@ -98,18 +97,18 @@ if (!function_exists('mnbt_app_check_ymbds_limit')) {
 }
 
 if (!function_exists('mnbt_app_domain_product_guard')) {
-	/** 未装/无表时直接放行；有售卖域名且标价>0 时禁止自定义添加（照抄 bind.php:79-91） */
+	/** 域名商品表存在时校验；二级域名已改为免费，仅在商品被标记为不可用（qk=false）时拒绝 */
 	function mnbt_app_domain_product_guard($domain)
 	{
 		global $DB;
 		if (!is_object($DB)) return;
-		$tbl = @$DB->get_row_prepare("SHOW TABLES LIKE 'plg_domain_product'");
+		$tbl = @$DB->get_row_prepare("SHOW TABLES LIKE 'MN_domain_product'");
 		if (!is_array($tbl)) return;
-		$list = @$DB->get_all_prepare("SELECT * FROM `plg_domain_product` ORDER BY `id` DESC LIMIT 9999") ?: [];
+		$list = @$DB->get_all_prepare("SELECT * FROM `MN_domain_product` ORDER BY `id` DESC LIMIT 9999") ?: [];
 		foreach ($list as $res) {
 			if ($domain === '' || strpos($domain, (string)($res['url'] ?? '')) === false) continue;
-			if ((float)($res['jg'] ?? 0) > 0) {
-				mnbt_app_err(1007, '禁止使用自定义添加本站的售卖二级域名');
+			if ((string)($res['qk'] ?? 'true') !== 'true') {
+				mnbt_app_err(1007, '该域名已下架，无法添加');
 			}
 		}
 	}
@@ -278,7 +277,7 @@ if (!function_exists('mnbt_app_actions_domain_ssl')) {
 			}],
 			'domain.prefix.set' => ['auth' => 'ctx', 'cb' => function () {
 				global $api, $yhc, $zjid, $os_xt, $cert;
-				// 改前缀 = 网页面板的 p_domain_seturl（domain_shop/user/api/bind.php:147-204）：
+				// 改前缀 = 网页面板的 POST /v1/user/domains/rename（DomainBinder::rename）：
 				// 面板没有「重命名」原语，实现就是拿旧域名删一条、按新前缀加一条，
 				// 两步各自的成功与否分别回错；这里逐条照抄，包括它的两档上限判定（前置 >、后置 >=）。
 				$old = strtolower(str_replace([' ', "\t"], '', (string)mnbt_app_p('domain', mnbt_app_p('old_domain'))));

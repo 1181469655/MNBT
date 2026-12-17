@@ -38,6 +38,7 @@
         "templates/tdesign/spa/src/shared/styles/theme.scss",
         "assets/js/mnbt-uploader.js",
         "docs/development/plugin/builtin/hello-demo.md",
-        "docs/development/plugin/builtin/home-demo.md"
+        "docs/development/plugin/builtin/home-demo.md",
+        "plugins/domain_shop/"
     ]
 }

@@ -101,7 +101,6 @@ plugins/{slug}/
 | `balance/` | 余额插件（依赖 user_info；后台余额列表、用户充值/消费日志） |
 | `hosting_shop/` | 主机商店插件（依赖 user_info + balance；套餐下单、自动开通） |
 | `docker_shop/` | Docker 商品售卖插件：套餐下单、容器资产同步与续费 |
-| `domain_shop/` | 域名商店插件：二级域名售卖 + DNSPod DNS 解析 + `host.created` 钩子自动建 A 记录；接管原核心 `ymgm` 业务与 `MN_ym` 表的售卖/绑定逻辑 |
 
 各插件详细文档见 **[内置插件](./builtin/)** 目录（user_info、balance、hosting_shop、docker_shop、epay、alipay_official、webhook_notify、shop_frontend）。
 

@@ -68,7 +68,7 @@ MNBT V1.90 采用「唯一入口 `index.php` + 模块化内核 `src/` + 版本�
 │
 ├── plugins/                  # PHP 业务插件（与宝塔节点 Python 插件分离）
 │   ├── alipay_official / epay / balance / user_info
-│   ├── hosting_shop / docker_shop / domain_shop / qmzl_domain
+│   ├── hosting_shop / docker_shop / qmzl_domain
 │   ├── shop_frontend / official_site / auto_deploy / resource_pool
 │   ├── realname / mobile_bridge / geetest_captcha / zjmfmanager_reserve / webhook_notify
 │   └── ...                   # 每个插件含 plugin.json、bootstrap.php 及各自视图/逻辑

@@ -62,6 +62,7 @@ CREATE TABLE `MN_bt` (
   `ptl` varchar(50) NOT NULL,					-- 是否开启安全访问(true和false)
   `qk` varchar(50) NOT NULL,					-- 目前宝塔情况
   `mrbts_php` varchar(10) NOT NULL DEFAULT '',	-- 节点默认 PHP 版本
+  `wwwroot` varchar(250) NOT NULL DEFAULT '',	-- 节点建站目录（留空回退全局默认）
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
@@ -107,19 +108,6 @@ CREATE TABLE `MN_bs` (
   `hxb` varchar(50) NOT NULL,						-- 后续...
   `hxc` varchar(50) NOT NULL,						-- 后续...
   `hxd` varchar(50) NOT NULL,						-- 后续...
-  PRIMARY KEY (`id`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-
-DROP TABLE IF EXISTS `MN_ym`;
-CREATE TABLE `MN_ym` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,		-- 数据库表ID
-  `url` varchar(128) NOT NULL,					-- 域名
-  `btdh` varchar(250) NOT NULL,					-- 对应的宝塔
-  `jg` varchar(250) NOT NULL,					-- 解析价格
-  `date` varchar(50) NOT NULL,					-- 添加时间
-  `js` varchar(50) NOT NULL,					-- 域名介绍
-  `json` text NOT NULL,							-- 绑定了该域名的主机(json)
-  `qk` varchar(50) NOT NULL,					-- 目前域名情况
   PRIMARY KEY (`id`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
@@ -438,7 +426,7 @@ CREATE TABLE `MN_idempotency_keys` (
   KEY `idx_expire` (`expire_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='写操作幂等键（P2-4）';
 
--- V1.91 open 通道密钥表（支持渠道 + 节点绑定；secret 密文存储）
+-- open 通道密钥表（支持渠道 + 节点绑定；secret 密文存储）
 DROP TABLE IF EXISTS `MN_open_key`;
 CREATE TABLE `MN_open_key` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -453,4 +441,55 @@ CREATE TABLE `MN_open_key` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_key_id` (`key_id`),
   KEY `idx_channel_node` (`channel`,`node_ref`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- V1.90 核心域名服务：域名商品（CNAME 泛解析 / DNSPod API）、DNS 服务商凭证、DNS 记录
+DROP TABLE IF EXISTS `MN_domain_product`;
+CREATE TABLE `MN_domain_product` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `url` varchar(128) NOT NULL COMMENT '主域名（如 example.com）',
+  `btdh` varchar(250) NOT NULL COMMENT '所属宝塔节点 btdh',
+  `js` varchar(255) NOT NULL COMMENT '域名说明',
+  `qk` varchar(10) NOT NULL DEFAULT 'true' COMMENT '上架状态 true/false',
+  `channel` varchar(16) NOT NULL DEFAULT 'cname' COMMENT '通道：cname=CNAME 泛解析 / dnspod=DNSPod API',
+  `provider_id` int(11) NOT NULL DEFAULT '0' COMMENT 'DNS 服务商 ID（channel=dnspod 时关联 MN_dns_provider.id）',
+  `created_at` varchar(50) NOT NULL DEFAULT '' COMMENT '添加时间',
+  `updated_at` varchar(50) NOT NULL DEFAULT '' COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_url` (`url`),
+  KEY `idx_btdh` (`btdh`),
+  KEY `idx_channel` (`channel`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+DROP TABLE IF EXISTS `MN_dns_provider`;
+CREATE TABLE `MN_dns_provider` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `slug` varchar(32) NOT NULL COMMENT 'dnspod',
+  `name` varchar(64) NOT NULL COMMENT '显示名',
+  `api_id` varchar(128) NOT NULL COMMENT 'API ID / SecretId',
+  `api_secret` varchar(500) NOT NULL COMMENT 'API Secret 密文（mnbt_secret_encrypt）',
+  `extra` text COMMENT '其他配置 JSON',
+  `qk` varchar(20) NOT NULL DEFAULT 'true' COMMENT '启用状态',
+  `created_at` varchar(50) NOT NULL DEFAULT '' COMMENT '创建时间',
+  `updated_at` varchar(50) NOT NULL DEFAULT '' COMMENT '更新时间',
+  PRIMARY KEY (`id`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+DROP TABLE IF EXISTS `MN_dns_record`;
+CREATE TABLE `MN_dns_record` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user` varchar(64) NOT NULL COMMENT '所属用户（MN_zj.user）',
+  `provider_id` int(11) NOT NULL COMMENT '关联 MN_dns_provider.id',
+  `domain` varchar(128) NOT NULL COMMENT '主域名',
+  `name` varchar(128) NOT NULL COMMENT '主机记录（如 www / @）',
+  `type` varchar(20) NOT NULL COMMENT 'A / CNAME / TXT / MX / AAAA',
+  `value` varchar(255) NOT NULL COMMENT '记录值',
+  `ttl` int(11) NOT NULL DEFAULT '600' COMMENT 'TTL',
+  `remote_id` varchar(64) NOT NULL DEFAULT '' COMMENT '服务商返回的记录 ID',
+  `auto` tinyint(1) NOT NULL DEFAULT '0' COMMENT '是否系统自动创建（1=是 0=用户手动）',
+  `qk` varchar(20) NOT NULL DEFAULT 'true' COMMENT '启用状态',
+  `created_at` varchar(50) NOT NULL DEFAULT '' COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  KEY `idx_user` (`user`),
+  KEY `idx_domain` (`domain`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;

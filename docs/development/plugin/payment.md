@@ -75,7 +75,7 @@ mnbt_register_payment('my_pay', [
 | `money`        | 金额（元，字符串） |
 | `type`         | 支付方式 type，如 `epay__alipay` |
 | `siteurl`      | 站点根 URL（带协议 + 末尾斜杠） |
-| `pay_lx`       | 业务类型：`yjbs` 一键部署（核心结算内置）；其他业务（如 `ymgm` 域名购买）由对应插件在 `order.paid` 钩子内自行处理 |
+| `pay_lx`       | 业务类型：`yjbs` 一键部署（核心结算内置）；其他业务由对应插件在 `order.paid` 钩子内自行处理 |
 
 插件用 `siteurl` 拼接 `notify_url` / `return_url`，例如：
 ```php
@@ -98,7 +98,7 @@ mnbt_register_route('*', '/pay/my_pay/notify', function ($params, $ctx) {
         return;
     }
     // 3. 调用统一结算函数（处理 yjbs 业务、标记订单完成、触发 order.paid；
-    //    其他业务类型如 ymgm 由对应插件在 order.paid 钩子内自行处理）
+    //    其他业务类型由对应插件在 order.paid 钩子内自行处理）
     $result = mnbt_pay_settle_order(
         $_POST['out_trade_no'],
         $_POST['trade_status'],  // 支付宝系: TRADE_SUCCESS

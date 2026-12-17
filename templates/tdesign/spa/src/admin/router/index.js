@@ -36,6 +36,10 @@ const DockerNodeAddView = () => import('@/admin/views/docker/DockerNodeAddView.v
 const DockerUserView = () => import('@/admin/views/docker/DockerUserView.vue')
 const DockerPlanView = () => import('@/admin/views/docker/DockerPlanView.vue')
 
+const DomainProductView = () => import('@/admin/views/domain/DomainProductView.vue')
+const DnsProviderView = () => import('@/admin/views/domain/DnsProviderView.vue')
+const DnsRecordView = () => import('@/admin/views/domain/DnsRecordView.vue')
+
 const routes = [
   { path: '/login', name: 'login', component: LoginView, meta: { guest: true, title: '登录' } },
   {
@@ -65,6 +69,10 @@ const routes = [
       { path: 'docker/node/add', name: 'docker-node-add', component: DockerNodeAddView, meta: { title: '添加 Docker 节点' } },
       { path: 'docker/user', name: 'docker-user', component: DockerUserView, meta: { title: 'Docker 用户' } },
       { path: 'docker/plan', name: 'docker-plan', component: DockerPlanView, meta: { title: 'Docker 套餐' } },
+
+      { path: 'domain/product', name: 'domain-product', component: DomainProductView, meta: { title: '域名商品' } },
+      { path: 'domain/provider', name: 'domain-provider', component: DnsProviderView, meta: { title: 'DNS 服务商' } },
+      { path: 'domain/record', name: 'domain-record', component: DnsRecordView, meta: { title: 'DNS 记录' } },
 
       { path: 'program', name: 'program', component: ProgramListView, meta: { title: '程序列表' } },
       { path: 'program/add', name: 'program-add', component: ProgramAddView, meta: { title: '添加程序' } },

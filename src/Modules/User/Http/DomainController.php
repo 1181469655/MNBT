@@ -9,7 +9,7 @@ use MNBT\Modules\User\NodeContext;
  * 用户端站点域名（R7：原 user/api/domain.php 的 listurl / hqzmlls）
  *
  * 响应统一为 MNBT\Http\Response 包络；解析列表为空时 data 为 false。
- * 绑定/解绑等写入动作已迁至 domain_shop 插件，不在此处。
+ * 绑定/解绑等写入动作在 MNBT\Modules\Domain（/v1/user/domains 与 /v1/user/domains/rename）。
  */
 final class DomainController
 {

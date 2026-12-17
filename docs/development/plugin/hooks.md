@@ -19,13 +19,18 @@ description: MNBT 插件钩子一览、数据库（系统表与插件自建表�
 | `host.unpaused` | action | `$host`, `$ctx` | 后台恢复、API 解除暂停 |
 | `host.renewed` | action | `$host`, `$ctx` | 后台改到期、API 续费；`$ctx` 含 `old_date`/`new_date` |
 | `host.deleted` | action | `$host`, `$ctx` | 后台删除、API 删除 |
+| `domain.bound` | action | `$domain`, `$ctx` | 用户绑定域名成功（核心域名服务触发；`$domain` 含 domain/path/channel/provider_id/dns_ok） |
+| `domain.unbound` | action | `$domain`, `$ctx` | 用户删除域名绑定 |
+| `domain.renamed` | action | `$domain`, `$ctx` | 用户修改域名前缀；`$domain` 含 old_domain/domain/path/channel |
+| `dns.record.created` | action | `$record`, `$ctx` | DNS 记录创建成功（含 `host.created` 自动建 A 记录） |
+| `dns.record.deleted` | action | `$record`, `$ctx` | DNS 记录删除（本地与远程） |
 | `order.paid` | action | `$order`, `$ctx` | 支付插件回调验签后调 `mnbt_pay_settle_order()` 时触发（V1.81 P3 起从 `notify_url.php` 迁移到支付插件） |
 | `cron` | action | `$info` | `jk_monitor.php` 末尾 |
 | `menu.admin` / `menu.user` | filter | `$items` | 渲染侧栏插件菜单前 |
 | `dashboard.admin.widgets` / `dashboard.user.widgets` | filter | `$items` | 渲染小部件前 |
 | `settings.admin.tabs` | filter | `$items` | 插件管理页快捷入口 |
 
-`$ctx` 常见字段：`source` = `admin` | `api` | `pay_plugin`。
+`$ctx` 常见字段：`source` = `admin` | `api` | `pay_plugin` | `user` | `core`。
 
 **主机 `$host` 敏感字段**（密码等）可能存在于数组中；对外推送时务必自行脱敏（参见 [webhook_notify](./builtin/webhook-notify.md)）。
 
@@ -147,7 +152,7 @@ $rows = $DB->get_all_prepare("SELECT * FROM plg_my_plugin_log ORDER BY id DESC L
 | `user_info/` | 用户中心插件（独立账户系统、登录/注册/资料/密码） |
 | `balance/` | 余额插件（依赖 user_info；后台余额列表、用户充值/消费日志） |
 | `hosting_shop/` | 主机商店插件（依赖 user_info + balance；套餐下单、自动开通） |
-| `domain_shop/` | 域名商店插件：二级域名售卖 + DNSPod DNS 解析 + `host.created` 钩子自动建 A 记录；接管原核心 `ymgm` 业务与 `MN_ym` 表的售卖/绑定逻辑 |
+| `src/Modules/Domain/` | 核心域名服务（非插件）：域名商品（CNAME 泛解析 / DNSPod API 两种免费开通通道）、DNS 服务商与记录、用户域名绑定；对外触发 `domain.*` / `dns.record.*` 钩子 |
 
 ---
 

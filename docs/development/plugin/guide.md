@@ -210,8 +210,8 @@ mnbt_register_ajax('user', 'p_my_plugin_list', function () {
 插件 AJAX 在 `user/ajax.php` 中分发时，**早于**核心条件分支（如 CDN 产品检查 `hxc=='1'`）。
 因此若插件注册了 `gn='tjurl'`，则 CDN 产品的 `tjurl` 请求也会被插件处理器接管，
 即便插件本意只想处理非 CDN 场景。最佳实践：始终使用 `p_{slug}_{action}` 前缀。
-参考 `domain_shop` 插件：原 `tjurl/scurl/seturl` 改名为 `p_domain_tjurl` 等，
-让 CDN 产品继续走核心 `user/api/cdn.php`。
+例如核心已占用 `tjurl/scurl/seturl` 等短名，插件若实现相似能力必须加 `p_{slug}_` 前缀，
+让核心业务继续走自己的处理器。
 
 **推荐返回：**
 

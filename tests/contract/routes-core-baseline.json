@@ -1,13 +1,13 @@
 {
     "generated_by": "tools/route-inventory.php",
     "version": 1,
-    "count": 204,
+    "count": 235,
     "counts_by_scope": {
-        "admin": 94,
+        "admin": 106,
         "docker": 18,
-        "open": 14,
+        "open": 25,
         "public": 3,
-        "user": 75
+        "user": 83
     },
     "routes": [
         {
@@ -2137,6 +2137,494 @@
         },
         {
             "method": "GET",
+            "path": "/v1/admin/domain/products",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "域名商品列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/admin/domain/products",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "添加域名商品",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/admin/domain/products/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "编辑域名商品",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/admin/domain/products/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "删除域名商品",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/admin/domain/options",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "域名商品下拉数据（宝塔节点/服务商）",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "GET",
+            "path": "/v1/admin/domain/providers",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "DNS 服务商列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/admin/domain/providers",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "添加 DNS 服务商",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/admin/domain/providers/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "编辑 DNS 服务商",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/admin/domain/providers/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "删除 DNS 服务商",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/admin/domain/providers/{id}/test",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "测试 DNS 服务商连接",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/admin/domain/dns-records",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "DNS 记录列表（全局）",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/admin/domain/dns-records/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "删除 DNS 记录",
+            "response": "json",
+            "tags": [
+                "admin",
+                "domain"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/user/domains/bindings",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "已绑定域名与子目录下拉",
+            "response": "json",
+            "tags": [
+                "user",
+                "domains"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "GET",
+            "path": "/v1/user/domains/available",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "本节点可用的免费基础域名",
+            "response": "json",
+            "tags": [
+                "user",
+                "domains"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/user/domains",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "添加域名绑定",
+            "response": "json",
+            "tags": [
+                "user",
+                "domains"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/user/domains/rename",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "修改域名前缀",
+            "response": "json",
+            "tags": [
+                "user",
+                "domains"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/user/domains",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "删除域名绑定",
+            "response": "json",
+            "tags": [
+                "user",
+                "domains"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/user/dns/records",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "我的 DNS 记录",
+            "response": "json",
+            "tags": [
+                "user",
+                "dns"
+            ],
+            "errors": [
+                1000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/user/dns/records",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "新增 DNS 记录",
+            "response": "json",
+            "tags": [
+                "user",
+                "dns"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/user/dns/records/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "user",
+            "plugin": "",
+            "auth": "user",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "删除 DNS 记录",
+            "response": "json",
+            "tags": [
+                "user",
+                "dns"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                4000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
             "path": "/v1/admin/files/download/program",
             "priority": 10,
             "channel": "core",
@@ -2322,6 +2810,302 @@
             "errors": [
                 1000,
                 1100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts/verify",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "主机连接验证",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "开通主机",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3100,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/open/hosts/{username}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "查询主机状态与配额",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts/{username}/suspend",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "暂停主机",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts/{username}/unsuspend",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "恢复主机",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/open/hosts/{username}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "删除主机",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts/{username}/renew",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "续费主机",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/open/hosts/{username}/quota",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "修改主机配额",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts/{username}/password",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "重置主机密码",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts/{username}/start",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "启动主机站点",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/hosts/{username}/stop",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "停止主机站点",
+            "response": "json",
+            "tags": [
+                "open",
+                "hosts"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000,
+                5100
             ],
             "idempotent": true
         },

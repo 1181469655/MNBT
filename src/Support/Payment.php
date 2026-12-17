@@ -95,7 +95,7 @@ if (!function_exists('mnbt_pay_settle_order')) {
 				return ['ok' => false, 'msg' => '程序购买写入失败'];
 			}
 			mnbt_pay_log('一键部署购买处理成功 用户' . ($ddxx_cs['user'] ?? ''), '处理成功', $out_trade_no);
-		// ymgm（域名购买）业务已迁移至 domain_shop 插件，由 order.paid 钩子处理
+			// 域名业务已收归核心且不再售卖，核心只做订单状态与钩子分发
 		} else {
 			// 其他业务类型（如余额充值）：核心不处理具体业务，仅标记订单完成并触发 order.paid 钩子，
 			// 由对应插件（如 balance 插件）在 order.paid 回调中处理。

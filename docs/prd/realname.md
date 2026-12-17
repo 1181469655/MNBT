@@ -16,7 +16,7 @@ description: MNBT 实名认证插件：三要素认证 + 身份证 OCR 本地识
 
 ### 1.1 背景
 
-MNBT（梦奈宝塔主机系统）通过 `user_info` 插件建立了独立用户体系（`MN_plugin_user`），并在此基础上衍生出多个商店插件（`hosting_shop` 主机售卖、`docker_shop` Docker 售卖、`domain_shop` 域名售卖）与 `balance` 余额插件。所有商店购买最终统一走 `mnbt_pay_dispatch_gateway()` 分发到支付插件完成收款。
+MNBT（梦奈宝塔主机系统）通过 `user_info` 插件建立了独立用户体系（`MN_plugin_user`），并在此基础上衍生出多个商店插件（`hosting_shop` 主机售卖、`docker_shop` Docker 售卖）与 `balance` 余额插件。所有商店购买最终统一走 `mnbt_pay_dispatch_gateway()` 分发到支付插件完成收款。
 
 当前**没有任何身份核验机制**：任何人注册账号即可购买产品并支付。为满足合规要求（网络实名制）与风控需求，需在支付环节前引入**实名认证**：用户提供姓名、手机号、身份证号并上传身份证正反面与手持身份证照片，系统通过**本地 OCR** 自动识别身份证正面信息并**自动审核**，未实名用户无法发起支付购买。
 
@@ -284,7 +284,7 @@ CREATE TABLE IF NOT EXISTS `plg_realname_auth` (
 
 ### 7.1 拦截点
 
-所有购买（`user/pay.php` 部署程序、`hosting_shop`、`docker_shop`、`domain_shop`、`balance` 充值）最终统一调用 `mnbt_pay_dispatch_gateway()` 分发支付。在该函数**开头**新增 filter 钩子：
+所有购买（`user/pay.php` 部署程序、`hosting_shop`、`docker_shop`、`balance` 充值）最终统一调用 `mnbt_pay_dispatch_gateway()` 分发支付。在该函数**开头**新增 filter 钩子：
 
 ```php
 // MPHX/plugin.php  mnbt_pay_dispatch_gateway() 函数体内第一行（唯一核心改动，+4 行）

@@ -93,7 +93,7 @@ description: user/ajax.php 用户控制面板 AJAX 接口（站点配置、文�
 
 文件：user/api/domain.php
 
-> 域名 CRUD 已迁移到 `domain_shop` 插件，本文件仅保留查询接口。
+> 域名绑定与 DNS 记录已收归核心模块 `MNBT\Modules\Domain`（`/v1/user/domains*`、`/v1/user/dns/records`），本文件仅保留查询接口。
 
 | `gn` | 功能 | 必需参数 | 返回 |
 |------|------|----------|------|

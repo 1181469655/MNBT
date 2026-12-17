@@ -77,6 +77,18 @@
             </ul>
           </li>
 
+          <li class="td-side-submenu" :class="{ open: openGroups.domain }">
+            <a href="javascript:;" @click="toggleGroup('domain')">
+              <i class="mdi mdi-web"></i><span>域名服务</span>
+              <i class="td-arrow mdi" :class="openGroups.domain ? 'mdi-chevron-down' : 'mdi-chevron-right'"></i>
+            </a>
+            <ul class="td-side-subnav">
+              <li><router-link to="/domain/product" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">域名商品</a></router-link></li>
+              <li><router-link to="/domain/provider" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">DNS 服务商</a></router-link></li>
+              <li><router-link to="/domain/record" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">DNS 记录</a></router-link></li>
+            </ul>
+          </li>
+
           <li class="td-side-submenu" :class="{ open: openGroups.deploy }">
             <a href="javascript:;" @click="toggleGroup('deploy')">
               <i class="mdi mdi-webpack"></i><span>一键部署</span>
@@ -244,6 +256,7 @@ const openGroups = reactive({
   host: false,
   node: false,
   docker: false,
+  domain: false,
   deploy: false,
   system: false,
   tutorial: false,

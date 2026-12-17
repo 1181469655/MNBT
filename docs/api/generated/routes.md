@@ -6,19 +6,19 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 # API 路由参考
 
 > 本文件由 `php tools/gen-api-docs.php` 根据 `Router::routes(null)` 自动生成，请勿手工修改。
-> 共 204 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
+> 共 235 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
 
 ## Scope 分布
 
 | Scope | 路由数 |
 | --- | --- |
-| `admin` | 94 |
+| `admin` | 106 |
 | `docker` | 18 |
-| `open` | 14 |
+| `open` | 25 |
 | `public` | 3 |
-| `user` | 75 |
+| `user` | 83 |
 
-## `admin`（94 条）
+## `admin`（106 条）
 
 | Method | Path | Summary | Auth | Response | Tags | Errors | Idempotent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -52,6 +52,18 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | POST | `/v1/admin/docker/users/{id}/password` | 重置 Docker 用户密码 | admin | json | admin, docker | 1000, 1100, 2000, 5000 | 是 |
 | POST | `/v1/admin/docker/users/{id}/pause` | 暂停 Docker 用户 | admin | json | admin, docker | 1000, 1100, 5000 | 是 |
 | POST | `/v1/admin/docker/users/{id}/resume` | 恢复 Docker 用户 | admin | json | admin, docker | 1000, 1100, 5000 | 是 |
+| GET | `/v1/admin/domain/dns-records` | DNS 记录列表（全局） | admin | json | admin, domain | 1000 | 否 |
+| DELETE | `/v1/admin/domain/dns-records/{id}` | 删除 DNS 记录 | admin | json | admin, domain | 1000, 1100, 2000, 4000, 5000 | 是 |
+| GET | `/v1/admin/domain/options` | 域名商品下拉数据（宝塔节点/服务商） | admin | json | admin, domain | 1000 | 否 |
+| GET | `/v1/admin/domain/products` | 域名商品列表 | admin | json | admin, domain | 1000 | 否 |
+| POST | `/v1/admin/domain/products` | 添加域名商品 | admin | json | admin, domain | 1000, 1100, 2000, 4000, 5000 | 是 |
+| DELETE | `/v1/admin/domain/products/{id}` | 删除域名商品 | admin | json | admin, domain | 1000, 1100, 2000, 3000, 5000 | 是 |
+| PUT | `/v1/admin/domain/products/{id}` | 编辑域名商品 | admin | json | admin, domain | 1000, 1100, 2000, 3000, 4000, 5000 | 是 |
+| GET | `/v1/admin/domain/providers` | DNS 服务商列表 | admin | json | admin, domain | 1000 | 否 |
+| POST | `/v1/admin/domain/providers` | 添加 DNS 服务商 | admin | json | admin, domain | 1000, 1100, 2000, 5000 | 是 |
+| DELETE | `/v1/admin/domain/providers/{id}` | 删除 DNS 服务商 | admin | json | admin, domain | 1000, 1100, 2000, 3000, 4000, 5000 | 是 |
+| PUT | `/v1/admin/domain/providers/{id}` | 编辑 DNS 服务商 | admin | json | admin, domain | 1000, 1100, 2000, 3000, 5000 | 是 |
+| POST | `/v1/admin/domain/providers/{id}/test` | 测试 DNS 服务商连接 | admin | json | admin, domain | 1000, 1100, 2000, 3000, 4000 | 是 |
 | GET | `/v1/admin/files/download/addon` | 下载魔方对接插件包 | admin | file | admin, files | 1000 | 否 |
 | GET | `/v1/admin/files/download/export` | 下载文件导出包 | admin | file | admin, files | 1000 | 否 |
 | GET | `/v1/admin/files/download/program` | 下载一键部署程序包 | admin | file | admin, files | 1000 | 否 |
@@ -140,7 +152,7 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | POST | `/v1/docker/session` | Docker 控制台登录 | none | json | docker, auth | 1000, 1100, 2000 | 是 |
 | GET | `/v1/docker/volumes` | 存储卷列表 | docker | json | docker, console | 1000, 3000 | 否 |
 
-## `open`（14 条）
+## `open`（25 条）
 
 | Method | Path | Summary | Auth | Response | Tags | Errors | Idempotent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -157,6 +169,17 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | POST | `/v1/open/docker/accounts/{username}/suspend` | 暂停 Docker 账户 | open | json | open, docker | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
 | POST | `/v1/open/docker/accounts/{username}/unsuspend` | 恢复 Docker 账户 | open | json | open, docker | 1000, 1100, 2000, 3000, 4000, 5000, 5100 | 是 |
 | GET | `/v1/open/docker/accounts/{username}/usage` | 查询 Docker 账户磁盘用量 | open | json | open, docker | 1000, 1100, 2000, 3000, 5100 | 否 |
+| POST | `/v1/open/hosts` | 开通主机 | open | json | open, hosts | 1000, 1100, 2000, 3100, 5000, 5100 | 是 |
+| POST | `/v1/open/hosts/verify` | 主机连接验证 | open | json | open, hosts | 1000, 1100, 2000 | 是 |
+| DELETE | `/v1/open/hosts/{username}` | 删除主机 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
+| GET | `/v1/open/hosts/{username}` | 查询主机状态与配额 | open | json | open, hosts | 1000, 1100, 2000, 3000 | 否 |
+| POST | `/v1/open/hosts/{username}/password` | 重置主机密码 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000 | 是 |
+| PUT | `/v1/open/hosts/{username}/quota` | 修改主机配额 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000 | 是 |
+| POST | `/v1/open/hosts/{username}/renew` | 续费主机 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000 | 是 |
+| POST | `/v1/open/hosts/{username}/start` | 启动主机站点 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
+| POST | `/v1/open/hosts/{username}/stop` | 停止主机站点 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
+| POST | `/v1/open/hosts/{username}/suspend` | 暂停主机 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
+| POST | `/v1/open/hosts/{username}/unsuspend` | 恢复主机 | open | json | open, hosts | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
 | GET | `/v1/open/ping` | 开放 API 连通性探测 | open | json | open | 1000, 1100 | 否 |
 
 ## `public`（3 条）
@@ -167,7 +190,7 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | POST | `/v1/public/captcha` | 行为验证码（第三方组件协议，保持原形状） | none | json | public, captcha | - | 否 |
 | GET | `/v1/public/program-images/{dir}/{file}` | 读取程序截图（公开只读） | none | file | public, programs | 3000 | 是 |
 
-## `user`（75 条）
+## `user`（83 条）
 
 | Method | Path | Summary | Auth | Response | Tags | Errors | Idempotent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -175,7 +198,15 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | GET | `/v1/user/apps` | 可部署程序列表 | user | json | user, apps | 1000 | 否 |
 | POST | `/v1/user/apps/deploy` | 执行一键部署 | user | json | user, apps | 1000, 1100, 2000, 5100 | 是 |
 | GET | `/v1/user/apps/deploy/form` | 部署前校验并返回安装表单配置 | user | json | user, apps | 1000 | 否 |
+| GET | `/v1/user/dns/records` | 我的 DNS 记录 | user | json | user, dns | 1000 | 否 |
+| POST | `/v1/user/dns/records` | 新增 DNS 记录 | user | json | user, dns | 1000, 1100, 2000, 4000, 5000 | 是 |
+| DELETE | `/v1/user/dns/records/{id}` | 删除 DNS 记录 | user | json | user, dns | 1000, 1100, 2000, 4000, 5000 | 是 |
+| DELETE | `/v1/user/domains` | 删除域名绑定 | user | json | user, domains | 1000, 1100, 2000, 4000, 5000 | 是 |
 | GET | `/v1/user/domains` | 已绑定域名列表 | user | json | user, domains | 1000 | 否 |
+| POST | `/v1/user/domains` | 添加域名绑定 | user | json | user, domains | 1000, 1100, 2000, 4000, 5000 | 是 |
+| GET | `/v1/user/domains/available` | 本节点可用的免费基础域名 | user | json | user, domains | 1000 | 否 |
+| GET | `/v1/user/domains/bindings` | 已绑定域名与子目录下拉 | user | json | user, domains | 1000 | 否 |
+| POST | `/v1/user/domains/rename` | 修改域名前缀 | user | json | user, domains | 1000, 1100, 2000, 3000, 4000, 5000 | 是 |
 | GET | `/v1/user/domains/resolve` | 子目录域名解析列表 | user | json | user, domains | 1000 | 否 |
 | DELETE | `/v1/user/files` | 删除单个文件或目录 | user | json | user, files | 1000, 1100, 2000, 5100 | 是 |
 | GET | `/v1/user/files` | 目录浏览 | user | json | user, files | 1000, 2000 | 否 |

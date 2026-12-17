@@ -112,6 +112,20 @@
         </div>
         <ul class="td-side-menu">
           <li class="td-side-item">
+            <router-link to="/domains" custom v-slot="{ navigate, isActive }">
+              <a href="javascript:;" :class="{ active: isActive }" @click="navigate">
+                <i class="mdi mdi-web"></i><span>域名绑定</span>
+              </a>
+            </router-link>
+          </li>
+          <li class="td-side-item">
+            <router-link to="/dns" custom v-slot="{ navigate, isActive }">
+              <a href="javascript:;" :class="{ active: isActive }" @click="navigate">
+                <i class="mdi mdi-dns"></i><span>我的 DNS 记录</span>
+              </a>
+            </router-link>
+          </li>
+          <li class="td-side-item">
             <router-link to="/deploy" custom v-slot="{ navigate, isActive }">
               <a href="javascript:;" :class="{ active: isActive }" @click="navigate">
                 <i class="mdi mdi-webpack"></i><span>一键部署</span>

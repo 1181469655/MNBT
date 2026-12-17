@@ -16,16 +16,16 @@ description: MNBT PHP 业务插件系统对接（AJAX、页面、注册函数、
 
 > 框架在分发核心 `gn` 前会优先调用 `mnbt_plugin_dispatch_ajax($scope, $egn)` 命中插件回调。
 
-**示例（domain_shop 插件）：**
+**示例（插件自定义 `gn`）：**
 
 ```http
 POST /admin/ajax.php
-gn=p_domain_addym&url=example.com&bt=1&jg=10&ymjs=介绍&kg=true&channel=pan&provider_id=0
+gn=p_my_plugin_demo&foo=bar
 ```
 
 ```http
 POST /user/ajax.php
-gn=p_dns_record_list&type=A
+gn=p_my_plugin_demo&type=A
 ```
 
 ## 5.2 插件页面 URL 规则
@@ -37,8 +37,8 @@ gn=p_dns_record_list&type=A
 
 **示例：**
 
-- `/admin/plugin.php?p=domain_shop&page=products`
-- `/user/plugin.php?p=domain_shop&page=bind`
+- `/admin/plugin.php?p={slug}&page={page}`
+- `/user/plugin.php?p={slug}&page={page}`
 
 ## 5.3 插件注册函数
 
@@ -104,6 +104,11 @@ mnbt_register_route('GET', '/api/items/{id}', function ($params, $ctx) {
 | `host.renewed` | 主机续费 | `$user`、`$zjid`、`$new_date` |
 | `host.deleted` | 主机删除 | `$user`、`$zjid` |
 | `order.paid` | 订单支付成功 | `$order` |
+| `domain.bound` | 用户绑定域名成功 | `$domain`、`$ctx` |
+| `domain.unbound` | 用户删除域名绑定 | `$domain`、`$ctx` |
+| `domain.renamed` | 用户修改域名前缀 | `$domain`、`$ctx` |
+| `dns.record.created` | DNS 记录创建成功 | `$record`、`$ctx` |
+| `dns.record.deleted` | DNS 记录删除 | `$record`、`$ctx` |
 | `cron` | 计划任务触发 | 无 |
 | `menu.admin` | 管理端菜单构建 | `&$menu` |
 | `menu.user` | 用户端菜单构建 | `&$menu` |
@@ -114,9 +119,9 @@ mnbt_register_route('GET', '/api/items/{id}', function ($params, $ctx) {
 **示例：监听主机开通钩子自动建 DNS 记录**
 
 ```php
-mnbt_add_action('host.created', function ($user, $zjid, $bh) {
-    // 自动为新主机创建 A 记录
-    domain_shop_auto_create_dns($user, $bh);
+mnbt_add_action('host.created', function ($host, $ctx = []) {
+    // $host 为主机行（含 user/ssbt/sqldz），$ctx 含 source
+    // 核心域名服务已在此自动为 DNSPod 通道域名建 A 记录，插件可按需追加逻辑
 }, 10);
 ```
 

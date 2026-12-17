@@ -21,13 +21,14 @@ final class SchemaStep
 	public static function standardTables(): array
 	{
 		return [
-			'MN_config', 'MN_log', 'MN_bt', 'MN_zj', 'MN_bs', 'MN_ym', 'MN_dd',
+			'MN_config', 'MN_log', 'MN_bt', 'MN_zj', 'MN_bs', 'MN_dd',
 			'MN_monitor_task', 'MN_monitor_log', 'MN_notice_log',
 			'MN_node', 'MN_node_task', 'MN_node_nonce',
 			'MN_forbidden_scan', 'MN_forbidden_match',
 			'MN_plugin', 'MN_plugin_option',
 			'MN_docker_node', 'MN_docker_user', 'MN_docker_plan', 'MN_docker_order', 'MN_dbver',
 			'MN_idempotency_keys', 'MN_open_key',
+			'MN_domain_product', 'MN_dns_provider', 'MN_dns_record',
 		];
 	}
 
@@ -129,6 +130,7 @@ final class SchemaStep
 		$missing = [
 			["SHOW COLUMNS FROM `MN_config` LIKE 'pay_methods'", 'MN_config.pay_methods'],
 			["SHOW COLUMNS FROM `MN_bt` LIKE 'mrbts_php'", 'MN_bt.mrbts_php'],
+			["SHOW COLUMNS FROM `MN_bt` LIKE 'wwwroot'", 'MN_bt.wwwroot'],
 		];
 		foreach ($missing as [$sql, $label]) {
 			$res = $db->query($sql);
