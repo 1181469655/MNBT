@@ -5,128 +5,104 @@ description: MNBT 源码目录结构说明
 
 # 目录结构
 
-MNBT 采用模块化目录组织：`admin/`（管理后台）、`user/`（用户控制面板）、`src/`（核心框架，PSR-4 `MNBT\` 自动加载）、`templates/`（前端主题）、`plugins/`（PHP 业务插件）、`api/`（外部 API 接口）等。
+MNBT V1.90 采用「唯一入口 `index.php` + 模块化内核 `src/` + 版本化 `/v1` API」组织：`admin/`、`user/`、`docker/` 仅保留薄页面入口，业务实现在 `src/Modules/*`；`api/` 只保留 A 类固定地址薄入口；视图主题位于 `templates/`，PHP 业务插件位于 `plugins/`。
 
 ```
-├── admin/                    # 管理后台
-│   ├── index.php             # 管理后台规范入口（SPA 壳，hash 路由承载仪表盘/设置/主机/程序等）
-│   ├── login.php             # 管理员登录
-│   ├── ajax.php              # 路由入口 → 10 个模块文件
-│   ├── api/                  # AJAX 模块
-│   │   ├── bt.php            # 宝塔节点（增删改查/状态检测/域名处理）
-│   │   ├── zj.php            # 主机管理（开通/暂停/删除/配额/开通）
-│   │   ├── ym.php            # 域名管理
-│   │   ├── dd.php            # 订单管理
-│   │   ├── gg.php            # 公告管理
-│   │   ├── cx.php            # 宝塔状态/支付信息查询
-│   │   ├── node.php          # MNBT 节点管理
-│   │   ├── login.php         # 登录
-│   │   ├── repair.php        # 系统修复
-│   │   ├── setting.php       # 系统设置
-│   │   ├── plugin.php        # 插件管理 AJAX
-│   │   └── log.php           # 操作日志
-│   ├── plugin.php            # 插件管理页 / 插件页面入口
+├── index.php                 # 唯一 Web 入口（核心 /v1 路由 → 插件路由 → 首页接管 → 用户端跳转）
+├── xx.php                    # A 类兼容入口（A7）
+├── jk.php                    # 域名/文件监控入口
+├── jk_monitor.php            # 监控计划任务执行脚本（A6）
+├── docker_cron.php           # Docker 定时任务脚本（A6）
+├── update_manifest.json      # 在线更新删除清单（结构门禁 S15 校验）
+├── composer.json             # Composer（PSR-4: MNBT\ → src/，vendor-dir: mail/vendor）
+│
+├── admin/                    # 管理端薄页面入口（视图统一由主题加载）
+│   ├── index.php / login.php # 仪表盘 / 登录页入口
+│   ├── ajax.php              # 兼容 AJAX 入口（转发至内核路由）
+│   ├── docker.php / node.php # 节点与 Docker 相关入口
+│   ├── pay_settings.php      # 支付设置
+│   ├── plugin.php            # 插件管理/插件页面入口
+│   ├── tutorial.php          # 教程与监控
 │   └── update.php            # 系统更新
 │
-├── user/                     # 用户控制面板
-│   ├── index.php             # 用户面板规范入口（SPA 壳，hash 路由承载各页面）
-│   ├── login.php             # 用户登录
-│   ├── monitor.php           # 监控任务管理（URL + 资源监控）
-│   ├── monitor_log.php       # 监控检测日志
-│   ├── notice.php            # 通知日志（到期/流量/监控告警）
-│   ├── ajax.php              # 路由入口 → 11 个模块文件
-│   ├── api/                  # AJAX 模块
-│   │   ├── login.php         # 登录/退出
-│   │   ├── domain.php        # 域名管理
-│   │   ├── file.php          # 文件管理
-│   │   ├── cache.php         # 缓存配置
-│   │   ├── site.php          # 站点配置（Gzip/密码/伪静态等）
-│   │   ├── ssl.php           # SSL 证书
-│   │   ├── monitor.php       # 监控任务 CRUD + 通知已读
-│   │   ├── deploy.php        # 一键部署
-│   │   ├── database.php      # 数据库管理
-│   │   └── other.php         # 其他功能（重置密码/邮箱绑定）
-│   ├── ftp.php               # 在线文件管理
-│   ├── mysql.php             # SQL 管理面板
-│   └── plugin.php            # 插件页面入口（支付发起见 /v1/user/pay）
+├── user/                     # 用户端薄页面入口
+│   ├── index.php / login.php # 用户面板 / 登录页入口
+│   ├── ajax.php              # 兼容 AJAX 入口（转发至内核路由）
+│   ├── ftp.php / mysql.php   # 在线文件管理 / 数据库管理
+│   ├── crontab.php           # 定时任务
+│   ├── site_stats.php        # 站点统计
+│   ├── monitor.php / monitor_log.php # 监控任务与日志
+│   ├── notice.php            # 通知日志
+│   └── plugin.php            # 用户端插件页面入口
+│
+├── docker/                   # Docker 控制台薄页面入口
+│   ├── head.php              # 公共引导（加载内核/Docker 支撑库/独立认证）
+│   └── console.php 等        # console/appstore/proxy/image/volume/compose/login/index
+│
+├── api/                      # 外部固定地址薄入口
+│   ├── api.php               # A1：MNBT 1.81 兼容 8 个主机动作
+│   └── node.php              # MNBT 节点固定地址薄入口（转发至 Node 模块）
 │
 ├── src/                      # 核心框架（PSR-4: MNBT\）
-│   ├── Kernel/               # 内核引导与公共函数
-│   │   ├── bootstrap.php     # 自动加载注册（MNBT\ PSR-4 + 两棵 vendor 树）
-│   │   ├── Common.php        # 全局初始化（数据库/配置/错误日志/入口引导）
-│   │   ├── Functions.php     # 工具函数（json_exit/logjl/send_post 等）
-│   │   └── Version.php       # 版本号 $WEBQB / $SQLQB 与 PHP 安全版本判定
-│   ├── Database/             # 数据库层
-│   │   ├── Connection.php    # PDO 连接复用
-│   │   ├── Database.php      # 统一 PDO DB 类（MySQL 复用 Connection::pdo / SQLite）
-│   │   ├── Db.php            # 全局 $DB 访问器（MNBT\Database\Db）
-│   │   └── Migrations.php    # 迁移引擎（MN_dbver 游标驱动）
-│   ├── Security/             # 安全与认证
-│   │   ├── Secret.php        # 敏感字段加解密（AES-256-GCM）
-│   │   ├── Member.php        # 登录认证（Cookie Token）
-│   │   ├── DockerMember.php  # Docker 独立用户认证
-│   │   ├── CurrentUser.php   # 当前登录用户访问器
-│   │   ├── Webscan.php       # WAF 防护
-│   │   └── WebscanCache.php  # WAF 规则缓存
-│   ├── Support/              # 通用支撑库
-│   │   ├── BtApi.php         # 宝塔 API 操作类（100+ 方法，12 功能区）
-│   │   ├── BtDocker.php      # 宝塔 Docker API 封装
-│   │   ├── BtProxy.php       # 宝塔反向代理 API 封装
-│   │   ├── BtPhp.php         # 节点 PHP 版本管理
-│   │   ├── Monitor.php       # 监控函数库（自动建表/URL 检测/资源百分比/SSRF 防护/邮件通知）
-│   │   ├── Node.php          # MNBT 节点函数库
-│   │   ├── Crontab.php       # 定时任务函数库
-│   │   ├── DatabaseBackup.php # 数据库备份函数库
-│   │   ├── Updater.php       # 系统在线更新引擎
-│   │   ├── Theme.php         # 主题加载引擎（render / 切换 / 回退）
-│   │   ├── Plugin.php        # PHP 业务插件引擎（钩子 / AJAX / 配置）
-│   │   ├── Payment.php       # 支付公共函数（订单结算）
-│   │   ├── Response.php      # 统一响应处理类
-│   │   ├── Captcha.php / Config.php / Mailer.php / SiteConfig.php
-│   │   └── Shell/            # 节点侧 Shell / Nginx / PHP-FPM 模板
-│   ├── Http/                 # 统一 HTTP 层（Router / Response / ErrorCode / Idempotency / OpenAuth / ScopeGateway）
-│   ├── Modules/              # /v1 业务模块（按域划分，各含 routes.php 与 Http 控制器）
-│   ├── Installer/            # 安装向导后端步骤
+│   ├── Kernel/               # 自动加载、全局初始化、公共函数、版本与 PHP 安全基线
+│   ├── Http/                 # Request/Response/Router/ErrorCode/Idempotency/OpenAuth/ScopeGateway
+│   ├── Database/             # PDO 连接复用、统一 DB 类、迁移引擎
+│   ├── Modules/              # /v1 业务模块（各含 routes.php 与 Http 控制器）
+│   │   ├── Auth / BtNode / Dashboard / Docker / Files / Host
+│   │   ├── Node / Ops / Order / Plugin / Program
+│   │   ├── Provisioning / Settings / Updater / User
+│   │   └── routes.php        # 聚合所有模块路由
+│   ├── Security/             # 敏感字段密文、登录态、Docker 独立认证、WAF
+│   ├── Support/              # 宝塔 API、Docker/Proxy、监控、主题、插件引擎、支付、更新器等
+│   └── Installer/            # 安装向导后端步骤
 │
-├── templates/                # 前端主题（用户端 + 管理端视图）
-│   ├── README.md             # 主题系统说明
-│   ├── THEME_DEV.md          # 主题开发手册
+├── templates/                # 前端主题
 │   ├── active_user_theme     # 当前用户端主题名
 │   ├── active_admin_theme    # 当前管理端主题名
-│   └── tdesign/              # 默认主题（Vue3 SPA，缺页兜底）
-│       ├── theme.json
-│       ├── user/             # 用户控制面板视图
-│       └── admin/            # 管理后台视图
+│   ├── active_docker_theme   # 当前 Docker 端主题名
+│   └── tdesign/              # 默认主题（Vue 3 SPA，vue3-sfc-loader 免构建）
+│       ├── theme.json / theme.php
+│       ├── admin/ user/ docker/ # 各端 PHP 入口壳、插件页 head 壳与 _spa_boot.php
+│       ├── assets/           # td-boot.js 及各端公共样式
+│       └── spa/src/          # 免构建 SPA 源码（admin/user/docker/shared 等）
 │
-├── plugins/              # PHP 业务插件（非宝塔 Python 插件）
-│   ├── README.md             # 插件开发说明
-│   ├── PLUGIN_DEV.md         # 插件开发手册
-│   ├── hello_demo/           # 官方示例（菜单 / AJAX / 配置）
-│   ├── home_demo/            # 首页接管 + 通用路由示例（P2）
-│   ├── epay/                 # 易支付插件（P3，从核心迁移）
-│   └── alipay_official/      # 支付宝官方 API 插件（P3，PC + 当面付）
+├── plugins/                  # PHP 业务插件（与宝塔节点 Python 插件分离）
+│   ├── alipay_official / epay / balance / user_info
+│   ├── hosting_shop / docker_shop / domain_shop / qmzl_domain
+│   ├── shop_frontend / official_site / auto_deploy / resource_pool
+│   ├── realname / mobile_bridge / geetest_captcha / zjmfmanager_reserve / webhook_notify
+│   └── ...                   # 每个插件含 plugin.json、bootstrap.php 及各自视图/逻辑
 │
-├── api/                      # 外部 API 接口
-│   ├── api.php               # RESTful API 入口
-│   └── node.php              # MNBT 节点 API
+├── bt_plugins/               # 宝塔节点侧 Python 插件
+│   └── mnbt_connector/       # MNBT 节点连接器
 │
-├── install/                  # 安装向导
-│   ├── index.php             # 安装步骤页面
-│   ├── install.api.php       # 安装接口（检测 PHP 是否已修复 php2shell，未修复需勾选风险确认，不拦截版本）
-│   └── install.sql           # 完整数据库表结构（含监控表/节点表/违禁词扫描表/插件表）
+├── integrations/             # 第三方对接模块
+│   ├── ZJMF_CBAP/module/mnbthost/
+│   └── zjmf_finance/mnbthost/
 │
-├── jk.php                    # 域名/文件监控
-├── jk_monitor.php            # 监控计划任务执行脚本（URL检测/资源阈值/到期提醒）
-├── config.php                # 数据库与站点配置文件（$dbconfig、$mnbt_secret_key、$mn_conf；仅安装生成，不入库）
-├── composer.json             # Composer（vendor-dir: mail/vendor）
-├── mail/                     # PHPMailer 6.x 邮件库
-├── assets/                   # 公共静态资源（CSS/JS/字体/图标/CodeMirror/FullCalendar/上传 logo/xy.html 用户协议页）
-├── integrations/             # 第三方对接模块（魔方财务新老系统各一份 mnbthost：ZJMF_CBAP/module、zjmf_finance）
-├── tools/                    # 开发与门禁脚本（router.php 为 PHP 内置服务器开发路由）
-├── plugins/                  # MNBT 节点插件（宝塔侧 Python）
-├── runtime/                  # 运行时文件
+├── database/                 # 数据库结构、迁移与修复数据
+│   ├── schema.sql            # 全新安装初始结构唯一来源
+│   ├── repair.sql            # 旧库修复补齐脚本（缺表/缺项）
+│   ├── upgrade_columns.php   # 各版本增量列定义（随发版追加）
+│   ├── legacy/               # 历史版本升级 SQL（如 v179_to_v181.sql）
+│   └── migrations/           # 在线升级迁移脚本（MN_dbver 游标驱动）
+│
+├── install/                  # 安装向导入口
+│   ├── index.php             # 向导页面
+│   ├── install.api.php       # 安装接口
+│   ├── assets/               # 向导静态资源
+│   └── nginx_deny.conf       # 敏感目录 Web 直连防护（随包下发）
+│
+├── assets/                   # 公共静态资源（CSS/JS/字体/图标/CodeMirror/vendor/xy.html 等）
+├── upgrade/                  # 版本升级钩子（如 1900.php）
+├── runtime/                  # 运行时日志与上传（禁止 Web 直连）
 │   ├── logs/                 # PHP 错误日志
-│   └── upload/               # 一键部署程序包与临时上传（不入库，Web 禁止直连）
+│   └── upload/               # 一键部署程序包与临时上传
+├── mail/                     # PHPMailer 6.x 邮件库（vendor-dir）
+├── vendor/                   # 第三方依赖（验证码等）
+├── tools/                    # 开发与门禁脚本（check-structure.php、router.php 等）
+├── tests/contract/           # 契约用例与静态/HTTP 验证
+└── docs/                     # 项目文档站点（VitePress）
 ```
 
-> 说明：上图为源码目录结构描述，其中提到的 `README.md`、`THEME_DEV.md`、`PLUGIN_DEV.md` 等文件位于对应源码目录内，主题开发与插件开发文档已迁移至本文档站，可分别在「主题开发」与「插件开发」章节查阅。
+> 说明：`config.php`、`install/install.lock` 与 `runtime/upload/` 中的运行数据由安装/运行过程生成，不入库；`tools/structure-baseline.json` 记录结构门禁基线。

@@ -8,7 +8,7 @@ use MNBT\Database\Connection;
  * Schema 步骤（R23）：建表 / 升级补齐 / 修复 / 迁移游标播种
  *
  * - 全新安装只读 database/schema.sql（初始结构的唯一来源），安装器不内联 DDL；
- * - repair / upgrade 模式读取 install/ 下随包的补齐 SQL 与增量列定义，只补缺失项；
+ * - repair / upgrade 模式读取 database/ 下随包的补齐 SQL 与增量列定义，只补缺失项；
  * - 语句执行容忍"对象已存在"类错误码（与迁移引擎一致），中断重跑幂等；
  * - 非 skip 模式成功后把迁移游标 MN_dbver 播种到当前版本。
  */
@@ -89,14 +89,14 @@ final class SchemaStep
 	}
 
 	/**
-	 * 各版本增量列定义：数据文件 install/upgrade_columns.php（随发版追加，勿写死当前版本号），
+	 * 各版本增量列定义：数据文件 database/upgrade_columns.php（随发版追加，勿写死当前版本号），
 	 * 实际表名传入闭包（兼容大小写迁移场景）；仅添加缺失列
 	 */
 	private static function upgradeColumns(string $config, string $zj, string $bt, string $dplan, string $duser): array
 	{
-		$fn = include dirname(__DIR__, 2) . '/install/upgrade_columns.php';
+		$fn = include dirname(__DIR__, 2) . '/database/upgrade_columns.php';
 		if (!$fn instanceof \Closure) {
-			throw new \RuntimeException('install/upgrade_columns.php 格式错误（应返回闭包）');
+			throw new \RuntimeException('database/upgrade_columns.php 格式错误（应返回闭包）');
 		}
 		return $fn($config, $zj, $bt, $dplan, $duser);
 	}
@@ -143,7 +143,7 @@ final class SchemaStep
 	}
 
 	/**
-	 * 执行修复：补齐缺失的表（repair_tables.sql）与缺失的列（增量列定义），不覆盖已有数据
+	 * 执行修复：补齐缺失的表（database/repair.sql）与缺失的列（增量列定义），不覆盖已有数据
 	 * @return array ['ok'=>bool,'applied'=>int,'failed'=>int,'error'=>string,'tbl_map'=>array]
 	 */
 	public static function repair(InstallerState $state): array
@@ -161,7 +161,7 @@ final class SchemaStep
 			}
 			return false;
 		};
-		$ok = self::execFile($db, $state->installDir() . '/repair_tables.sql', $skipExisting, $applied, $failed, $error);
+		$ok = self::execFile($db, $state->root() . '/database/repair.sql', $skipExisting, $applied, $failed, $error);
 
 		// 补齐字段（使用实际表名，仅添加缺失列）
 		$alterSqls = self::upgradeColumns(
@@ -193,7 +193,7 @@ final class SchemaStep
 	/**
 	 * 按 install_mode 执行结构变更
 	 * - install：全新安装，只执行 database/schema.sql（初始结构唯一来源）
-	 * - upgrade：旧库补齐（1.79To1.81.sql + repair_tables.sql + 缺失列），保留数据
+	 * - upgrade：旧库补齐（database/legacy/v179_to_v181.sql + database/repair.sql + 缺失列），保留数据
 	 * - skip：只改配置不动表结构，要求旧表存在
 	 * @return array ['ok'=>bool,'applied'=>int,'failed'=>int,'error'=>string]
 	 */
@@ -213,7 +213,7 @@ final class SchemaStep
 
 		if ($mode === 'upgrade') {
 			// 1. 运行 V1.79→V1.81 升级脚本（脚本已幂等化，1.81 库上重跑安全）
-			self::execFile($db, $state->installDir() . '/1.79To1.81.sql', null, $applied, $failed, $error);
+			self::execFile($db, $state->root() . '/database/legacy/v179_to_v181.sql', null, $applied, $failed, $error);
 			// 2. 补齐缺失的表与字段（含 V1.83 Docker 四表 + 增量列）
 			$rep = self::repair($state);
 			$applied += $rep['applied'];

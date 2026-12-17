@@ -58,7 +58,7 @@
         ]
       },
       {
-        "file": "install/repair_tables.sql",
+        "file": "database/repair.sql",
         "contains": [
           "CREATE TABLE IF NOT EXISTS `MN_idempotency_keys`",
           "UNIQUE KEY `uk_idem_lookup` (`scope`,`method`,`path_hash`,`request_id`)"

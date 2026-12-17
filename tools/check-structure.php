@@ -376,7 +376,7 @@ $requiredFiles = [
 	'src/Http/OpenAuth.php',
 	'database/migrations/v190_idempotency_keys.sql',
 	'database/schema.sql',
-	'install/repair_tables.sql',
+	'database/repair.sql',
 	'src/Installer/SchemaStep.php',
 ];
 foreach ($requiredFiles as $rel) {
@@ -387,7 +387,7 @@ foreach ($requiredFiles as $rel) {
 $idemTable = '`MN_idempotency_keys`';
 $schemaNeedles = [
 	'database/migrations/v190_idempotency_keys.sql' => 'CREATE TABLE IF NOT EXISTS ' . $idemTable,
-	'install/repair_tables.sql' => 'CREATE TABLE IF NOT EXISTS ' . $idemTable,
+	'database/repair.sql' => 'CREATE TABLE IF NOT EXISTS ' . $idemTable,
 	'database/schema.sql' => 'CREATE TABLE ' . $idemTable,
 	'src/Installer/SchemaStep.php' => "'MN_idempotency_keys'",
 ];

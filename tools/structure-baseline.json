@@ -1,5 +1,5 @@
 {
-    "updated_at": "2026-12-16",
+    "updated_at": "2026-12-17",
     "stats": {
         "pinyin_files": [],
         "physical_api_files": [
@@ -44,7 +44,6 @@
     "baseline_files": [
         "admin/ajax.php",
         "admin/docker.php",
-        "admin/head.php",
         "admin/index.php",
         "admin/login.php",
         "admin/node.php",
@@ -54,6 +53,7 @@
         "admin/update.php",
         "api/api.php",
         "api/node.php",
+        "database/upgrade_columns.php",
         "docker/appstore.php",
         "docker/compose.php",
         "docker/console.php",
@@ -67,7 +67,6 @@
         "index.php",
         "install/index.php",
         "install/install.api.php",
-        "install/upgrade_columns.php",
         "integrations/ZJMF_CBAP/module/mnbthost/mnbthost.php",
         "integrations/zjmf_finance/mnbthost/mnbthost.php",
         "jk.php",
@@ -413,7 +412,6 @@
         "user/ajax.php",
         "user/crontab.php",
         "user/ftp.php",
-        "user/head.php",
         "user/index.php",
         "user/login.php",
         "user/monitor.php",

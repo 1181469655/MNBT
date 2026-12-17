@@ -325,7 +325,6 @@ mnbt_add_action('host.created', function ($host, $ctx = []) {
 
 | 目录 | 演示点 |
 |------|--------|
-| `hello_demo/` | 菜单、配置读写、Ping AJAX、主机/订单事件本地日志 |
 | `webhook_notify/` | 设置页、事件开关、HTTP POST、HMAC 签名、投递日志、后台小部件 |
 
 更多章节：钩子与数据库、安全清单、FAQ、文件索引见 **[钩子与数据库](./hooks.md)**；支付插件系统见 **[支付插件系统](./payment.md)**。

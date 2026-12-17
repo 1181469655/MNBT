@@ -48,10 +48,8 @@ docs/node_modules/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 
-# 文档备份
-admin/mnbt/*.docx
+# 对接插件静态兜底包（DownloadController 回退路径）
 admin/mnbt/*.zip
-/docs/docs/.vitepress/dist
 
 # tesseract.js OCR 资产改浏览器直连 CDN，不再入库（见 realname/views/apply.php 与 _spa_boot.php）
 plugins/realname/assets/ocr/

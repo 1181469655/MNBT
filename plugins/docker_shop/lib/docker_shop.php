@@ -720,14 +720,8 @@ function docker_shop_sync_container_status($asset)
 	if (!$node || $node['qk'] !== 'true') {
 		return $asset;
 	}
-	// 复用 Docker 控制台的查找辅助函数（docker/head.php）
-	if (!function_exists('docker_find_my_installed_app')) {
-		$headFile = ROOT . 'docker/head.php';
-		if (is_file($headFile)) {
-			include_once $headFile;
-		}
-	}
-	if (!function_exists('docker_find_my_installed_app')) {
+	// 复用 Docker 控制台上下文查找当前用户的应用
+	if (!class_exists(\MNBT\Modules\Docker\Console\ConsoleContext::class)) {
 		return $asset;
 	}
 	$url = ($node['ptl'] === 'true' ? 'https' : 'http') . '://' . $node['btip'] . ':' . $node['btdk'];
@@ -739,7 +733,7 @@ function docker_shop_sync_container_status($asset)
 	try {
 		$bt = new bt_docker($url, $node['btmy']);
 		$apps = $bt->installed_apps();
-		$container = docker_find_my_installed_app($docker_user, $apps);
+		$container = (new \MNBT\Modules\Docker\Console\ConsoleContext())->findInstalledApp($docker_user, $apps);
 		if ($container === false) {
 			// 节点查询失败：不清零、不改库，保留数据库中的现有状态
 			return $asset;

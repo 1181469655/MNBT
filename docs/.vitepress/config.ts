@@ -95,8 +95,6 @@ export default defineConfig({
           { text: 'epay 易支付', link: '/development/plugin/builtin/epay' },
           { text: 'alipay_official 支付宝', link: '/development/plugin/builtin/alipay-official' },
           { text: 'webhook_notify 通知', link: '/development/plugin/builtin/webhook-notify' },
-          { text: 'home_demo 首页示例', link: '/development/plugin/builtin/home-demo' },
-          { text: 'hello_demo 基础示例', link: '/development/plugin/builtin/hello-demo' },
           { text: 'shop_frontend 售卖前端', link: '/development/plugin/builtin/shop-frontend' },
         ]},
       ],

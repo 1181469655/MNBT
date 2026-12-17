@@ -28,6 +28,16 @@
         "integrations/zjmf_finance/mnbtdocker/",
         "database/migrations/v185_api_compat.sql",
         "docs/api/docker-mofang.md",
-        "docs/integration/idcsmart-docker.md"
+        "docs/integration/idcsmart-docker.md",
+        "admin/head.php",
+        "user/head.php",
+        "install/repair_tables.sql",
+        "install/1.79To1.81.sql",
+        "install/upgrade_columns.php",
+        "templates/tdesign/docker/assets/captcha-images/",
+        "templates/tdesign/spa/src/shared/styles/theme.scss",
+        "assets/js/mnbt-uploader.js",
+        "docs/development/plugin/builtin/hello-demo.md",
+        "docs/development/plugin/builtin/home-demo.md"
     ]
 }

@@ -3,9 +3,6 @@
 include("../src/Kernel/Common.php");
 if($islogins==1){}else exit("<script language='javascript'>window.location.href='./login.php';</script>");
 $cert=$DB->get_row_prepare("SELECT * FROM MN_bt WHERE btdh=? limit 1", [$ssbt]);
-?>
-<?php
-$cert=$DB->get_row_prepare("SELECT * FROM MN_bt WHERE btdh=? limit 1", [$ssbt]);
 $btipe=($cert['ptl']=='true'?'https':'http').'://'.$cert['btip'].':'.$cert['btdk'];
 $btkeye=$cert['btmy'];
 

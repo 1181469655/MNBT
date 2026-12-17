@@ -37,7 +37,7 @@ Docker 控制台是独立于用户端/管理端的第三套视图体系,有独�
 
 tdesign 主题下 Docker 端与用户端/管理端一致:`login.php`、`console.php`、`appstore.php`、`proxy.php`、`image.php`、`volume.php`、`compose.php` 均为 SPA 路由入口页,由 `_spa_boot.php` 注入 `window.__TD_BOOT__` 后经 vue3-sfc-loader 挂载 `spa/src/docker/` 下的 Vue 页面。
 
-**静态资源**:`templates/{theme}/docker/assets/`,使用 `mnbt_theme_asset('xxx', 'docker')` 引用(如 `captcha-images/` 滑块验证码图集)。
+**静态资源**：主题专属资源可放在 `templates/{theme}/docker/assets/` 并通过 `mnbt_theme_asset('xxx', 'docker')` 引用；tdesign 的 Docker 端当前复用共享 SPA 资源。
 
 **主题 scope 注册**:`docker` scope 在 `src/Support/Theme.php` 中注册,与 `user`/`admin` 独立。`theme.json` 可声明 `"scope": ["user", "admin", "docker"]`。
 

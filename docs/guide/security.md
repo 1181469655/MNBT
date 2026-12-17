@@ -117,7 +117,7 @@ SELECT COLUMN_NAME, COLUMN_TYPE FROM information_schema.COLUMNS
 SELECT id, user, LENGTH(pass) AS lp, LEFT(pass,5) AS h FROM MN_zj WHERE LEFT(pass,5)='enc1:' ORDER BY id DESC LIMIT 20;
 ```
 
-V1.89 起建表/`repair_tables.sql` 直接给到 `VARCHAR(500)`，`update/update_v189_secret_width.sql` 让存量站随在线更新自动加宽，`mnbt_secret_ensure_columns()` 还会在首次加密写入前补一次检查。**已经被截断的行无法还原**（缺的字节没存过），只能由管理员重新设置主机密码 / 邮箱授权码；列表会显示「密码不可用」（`pass_unreadable` / `sqlpass_unreadable`）而不是空白。
+V1.89 起建表/`database/repair.sql` 直接给到 `VARCHAR(500)`，`update/update_v189_secret_width.sql` 让存量站随在线更新自动加宽，`mnbt_secret_ensure_columns()` 还会在首次加密写入前补一次检查。**已经被截断的行无法还原**（缺的字节没存过），只能由管理员重新设置主机密码 / 邮箱授权码；列表会显示「密码不可用」（`pass_unreadable` / `sqlpass_unreadable`）而不是空白。
 
 恢复顺序：**优先从备份拿回原 `config.php`（或只把原来那行 `$mnbt_secret_key='64位hex';` 补回当前 config.php）**，密钥找回后所有密文自动重新可读，无需迁移。确实找不回来时，只能逐个重录：宝塔/Docker 节点密钥（宝塔面板 → 面板设置 → API接口 里能看到接口密钥；`ktmy/qmk` 由宝塔侧重新生成或手工填一组并同步到魔方财务），主机密码（重设后走面板的改密流程），邮箱授权码，DNS 服务商密钥，资源池密码。重录前别在后台保存任何节点/主机表单。
 

@@ -118,7 +118,7 @@ curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-
 - 幂等键：请求头 `X-Request-Id` 优先，回退请求体/查询参数 `request_id`；长度 1~128，字符白名单 `[A-Za-z0-9._:-]`，非法返回 `code=2000`（HTTP 400）
 - 定位与指纹：`(scope, method, path, request_id)` 唯一；请求指纹为 `sha256("METHOD\nPATH\n规范化查询串\n原始请求体")`
 - 语义：首次执行后若返回 `Response`（含数组自动包络）且 HTTP 状态 `<500` 则落库；同键同指纹重放直接输出首次状态码与 JSON（不执行 handler）；同键不同指纹返回 `code=3100`（HTTP 409，`幂等键冲突：相同 request_id 的请求参数不一致`）；5xx 与异常不缓存
-- 存储：表 `MN_idempotency_keys`；全新安装由 `database/schema.sql` 直接建表（`SchemaStep::standardTables()` 已登记该表），旧库修复走 `install/repair_tables.sql`，在线升级走迁移 `database/migrations/v190_idempotency_keys.sql`（随 `MN_dbver` 迁移链自动应用，无需登记清单）
+- 存储：表 `MN_idempotency_keys`；全新安装由 `database/schema.sql` 直接建表（`SchemaStep::standardTables()` 已登记该表），旧库修复走 `database/repair.sql`，在线升级走迁移 `database/migrations/v190_idempotency_keys.sql`（随 `MN_dbver` 迁移链自动应用，无需登记清单）
 - TTL：默认 86400 秒，可用环境变量 `MNBT_IDEMPOTENCY_TTL` 或 `$config['idempotency_ttl']` 覆盖；过期记录惰性删除并低概率批量清理
 - 容错：数据库不可用或表不存在时 fail-open（写 `error_log` 后继续正常执行，不阻塞业务）
 

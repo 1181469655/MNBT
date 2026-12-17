@@ -42,7 +42,7 @@ return function (string $config, string $zj, string $bt, string $dplan, string $
 			'ftpdz' => "ALTER TABLE `{$bt}` ADD `ftpdz` VARCHAR(50) NOT NULL DEFAULT 'false'",
 			'mrbts_php' => "ALTER TABLE `{$bt}` ADD `mrbts_php` VARCHAR(10) NOT NULL DEFAULT ''",
 		],
-		// V1.83.1 Docker 磁盘配额字段（表已在 repair_tables.sql 中补齐）
+		// V1.83.1 Docker 磁盘配额字段（表已在 database/repair.sql 中补齐）
 		$dplan => [
 			'disk_max' => "ALTER TABLE `{$dplan}` ADD `disk_max` varchar(20) NOT NULL DEFAULT '0' COMMENT '磁盘配额 MB 上限（0=不限制）'",
 			'proxy_max' => "ALTER TABLE `{$dplan}` ADD `proxy_max` varchar(20) NOT NULL DEFAULT '0' COMMENT '反向代理数量上限（0=不限制）'",

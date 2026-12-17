@@ -151,7 +151,7 @@ Docker 容器售卖系统。管理员配置售卖套餐（绑定 Docker 配额�
 | `docker_shop_order_set_status($id, $status, $remark)` | 更新订单状态 |
 | `docker_shop_open_account($order_id)` | 开通 Docker 账号（核心） |
 | `docker_shop_reset_password($asset_id)` | 重置 Docker 密码（同步资产表明文） |
-| `docker_shop_sync_container_status($asset)` | 同步容器状态（复用 `docker_find_my_installed_app`） |
+| `docker_shop_sync_container_status($asset)` | 同步容器状态（复用 `ConsoleContext::findInstalledApp()`） |
 
 ## 文件结构
 

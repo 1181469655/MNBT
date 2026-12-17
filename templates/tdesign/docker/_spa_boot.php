@@ -17,7 +17,7 @@ $td_ver = is_file($td_boot_file) ? (string)@filemtime($td_boot_file) : (string)t
 $dkUser = isset($me) && is_array($me) ? $me : (function_exists('docker_auth_current') ? docker_auth_current() : null);
 $dkPlan = null;
 if ($dkUser) {
-	$dkPlan = isset($plan) && is_array($plan) ? $plan : (function_exists('docker_user_plan') ? docker_user_plan($dkUser) : null);
+	$dkPlan = isset($plan) && is_array($plan) ? $plan : (new \MNBT\Modules\Docker\Console\ConsoleContext())->plan($dkUser);
 }
 
 $boot = [

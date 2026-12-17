@@ -141,7 +141,6 @@ $rows = $DB->get_all_prepare("SELECT * FROM plg_my_plugin_log ORDER BY id DESC L
 | `user/ajax.php` / `admin/ajax.php` | 插件 AJAX 优先分发 |
 | `update/update_v181_plugin.sql` | 已有站点升级表结构（P0-P1） |
 | `update/update_v181_p3_pay.sql` | P3 支付字段迁移（`MN_config.pay_methods`） |
-| `home_demo/` | P2 示例：首页接管 + 通用路由 |
 | `webhook_notify/` | P1 示例：Webhook 推送 |
 | `epay/` | P3 示例：易支付插件（支付宝/微信/QQ） |
 | `alipay_official/` | P3 示例：支付宝官方 API（PC + 当面付） |

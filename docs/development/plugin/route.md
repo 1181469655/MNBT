@@ -128,4 +128,4 @@ http://example.com/index.php?_r=/shop
   </IfModule>
   ```
 
-参考示例：内置插件 [home_demo](./builtin/home-demo.md)（首页接管 + 通用路由演示）。
+参考示例：内置插件 [alipay_official](./builtin/alipay-official.md) 与 [balance](./builtin/balance.md) 通过 `mnbt_register_route()` 注册支付回调与页面路由，[docker_shop](./builtin/docker-shop.md) 注册前台售卖路由（见各插件 `bootstrap.php`）。

@@ -419,7 +419,7 @@ CREATE TABLE `MN_dbver` (
   PRIMARY KEY (`version`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
--- V1.90 写操作幂等键表（R13/P2-4；与 database/migrations/v190_idempotency_keys.sql、install/repair_tables.sql 一致）
+-- V1.90 写操作幂等键表（R13/P2-4；与 database/migrations/v190_idempotency_keys.sql、database/repair.sql 一致）
 DROP TABLE IF EXISTS `MN_idempotency_keys`;
 CREATE TABLE `MN_idempotency_keys` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,

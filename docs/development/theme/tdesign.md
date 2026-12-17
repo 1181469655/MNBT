@@ -105,7 +105,6 @@ templates/tdesign/
 │   └── notice.php             # 公告
 │
 ├── docker/                    # Docker 控制台 PHP 入口(7 视图 + _spa_boot.php)
-│   └── assets/captcha-images/ # 滑块验证码图集
 │
 └── spa/                       # SPA 源码(浏览器内直出,按端分层)
     └── src/
@@ -133,7 +132,7 @@ templates/tdesign/
             ├── api/http.js    # apiGn/postGn/parseResult 统一请求封装
             ├── utils/echarts.js # echarts UMD 全局桥接
             ├── assets/        # login-bg.webp / bg1-3.jpg 等(经 handleModule 以 URL 导入)
-            └── styles/theme.css # 全局样式 + CSS 变量(由 theme.scss 编译,SCSS 源文件已移除)
+            └── styles/theme.css # 全局样式 + CSS 变量（纯 CSS 维护）
 ```
 
 ---
