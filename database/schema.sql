@@ -437,3 +437,20 @@ CREATE TABLE `MN_idempotency_keys` (
   UNIQUE KEY `uk_idem_lookup` (`scope`,`method`,`path_hash`,`request_id`),
   KEY `idx_expire` (`expire_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='写操作幂等键（P2-4）';
+
+-- V1.91 open 通道密钥表（支持渠道 + 节点绑定；secret 密文存储）
+DROP TABLE IF EXISTS `MN_open_key`;
+CREATE TABLE `MN_open_key` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `key_id` varchar(64) NOT NULL COMMENT '公开密钥标识（X-MNBT-Key）',
+  `secret_cipher` varchar(255) NOT NULL DEFAULT '' COMMENT '签名 secret 密文（mnbt_secret_encrypt）',
+  `name` varchar(120) NOT NULL DEFAULT '' COMMENT '备注名',
+  `channel` varchar(16) NOT NULL DEFAULT '' COMMENT '绑定渠道：host/docker',
+  `node_ref` varchar(64) NOT NULL DEFAULT '' COMMENT '绑定节点：主机 btdh / Docker 节点 id',
+  `status` tinyint(1) NOT NULL DEFAULT '1' COMMENT '1 启用 / 0 禁用',
+  `last_used_at` varchar(50) DEFAULT NULL COMMENT '最近使用时间',
+  `created_at` varchar(50) NOT NULL DEFAULT '' COMMENT '创建时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_key_id` (`key_id`),
+  KEY `idx_channel_node` (`channel`,`node_ref`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;

@@ -353,3 +353,19 @@ CREATE TABLE IF NOT EXISTS `MN_idempotency_keys` (
   UNIQUE KEY `uk_idem_lookup` (`scope`,`method`,`path_hash`,`request_id`),
   KEY `idx_expire` (`expire_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- V1.91 open 通道密钥表（与 database/migrations/v191_open_keys.sql、database/schema.sql 一致）
+CREATE TABLE IF NOT EXISTS `MN_open_key` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `key_id` varchar(64) NOT NULL,
+  `secret_cipher` varchar(255) NOT NULL DEFAULT '',
+  `name` varchar(120) NOT NULL DEFAULT '',
+  `channel` varchar(16) NOT NULL DEFAULT '',
+  `node_ref` varchar(64) NOT NULL DEFAULT '',
+  `status` tinyint(1) NOT NULL DEFAULT '1',
+  `last_used_at` varchar(50) DEFAULT NULL,
+  `created_at` varchar(50) NOT NULL DEFAULT '',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_key_id` (`key_id`),
+  KEY `idx_channel_node` (`channel`,`node_ref`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;

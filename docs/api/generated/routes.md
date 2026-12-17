@@ -6,7 +6,7 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 # API 路由参考
 
 > 本文件由 `php tools/gen-api-docs.php` 根据 `Router::routes(null)` 自动生成，请勿手工修改。
-> 共 191 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
+> 共 204 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
 
 ## Scope 分布
 
@@ -14,7 +14,7 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | --- | --- |
 | `admin` | 94 |
 | `docker` | 18 |
-| `open` | 1 |
+| `open` | 14 |
 | `public` | 3 |
 | `user` | 75 |
 
@@ -140,10 +140,23 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | POST | `/v1/docker/session` | Docker 控制台登录 | none | json | docker, auth | 1000, 1100, 2000 | 是 |
 | GET | `/v1/docker/volumes` | 存储卷列表 | docker | json | docker, console | 1000, 3000 | 否 |
 
-## `open`（1 条）
+## `open`（14 条）
 
 | Method | Path | Summary | Auth | Response | Tags | Errors | Idempotent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| POST | `/v1/open/docker/accounts` | 开通 Docker 账户 | open | json | open, docker | 1000, 1100, 2000, 3000, 3100, 5000 | 是 |
+| POST | `/v1/open/docker/accounts/verify` | Docker 连接验证 | open | json | open, docker | 1000, 1100, 2000 | 是 |
+| DELETE | `/v1/open/docker/accounts/{username}` | 删除 Docker 账户 | open | json | open, docker | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
+| GET | `/v1/open/docker/accounts/{username}` | 查询 Docker 账户与容器状态 | open | json | open, docker | 1000, 1100, 2000, 3000, 5100 | 否 |
+| POST | `/v1/open/docker/accounts/{username}/container/restart` | 重启 Docker 账户容器 | open | json | open, docker | 1000, 1100, 2000, 3000, 4000, 5000, 5100 | 是 |
+| POST | `/v1/open/docker/accounts/{username}/container/start` | 启动 Docker 账户容器 | open | json | open, docker | 1000, 1100, 2000, 3000, 4000, 5000, 5100 | 是 |
+| POST | `/v1/open/docker/accounts/{username}/container/stop` | 停止 Docker 账户容器 | open | json | open, docker | 1000, 1100, 2000, 3000, 4000, 5000, 5100 | 是 |
+| POST | `/v1/open/docker/accounts/{username}/password` | 重置 Docker 账户密码 | open | json | open, docker | 1000, 1100, 2000, 3000, 5000 | 是 |
+| PUT | `/v1/open/docker/accounts/{username}/plan` | 变更 Docker 账户套餐 | open | json | open, docker | 1000, 1100, 2000, 3000, 5000 | 是 |
+| POST | `/v1/open/docker/accounts/{username}/renew` | 续费 Docker 账户 | open | json | open, docker | 1000, 1100, 2000, 3000, 5000 | 是 |
+| POST | `/v1/open/docker/accounts/{username}/suspend` | 暂停 Docker 账户 | open | json | open, docker | 1000, 1100, 2000, 3000, 5000, 5100 | 是 |
+| POST | `/v1/open/docker/accounts/{username}/unsuspend` | 恢复 Docker 账户 | open | json | open, docker | 1000, 1100, 2000, 3000, 4000, 5000, 5100 | 是 |
+| GET | `/v1/open/docker/accounts/{username}/usage` | 查询 Docker 账户磁盘用量 | open | json | open, docker | 1000, 1100, 2000, 3000, 5100 | 否 |
 | GET | `/v1/open/ping` | 开放 API 连通性探测 | open | json | open | 1000, 1100 | 否 |
 
 ## `public`（3 条）

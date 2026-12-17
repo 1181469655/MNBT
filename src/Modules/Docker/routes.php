@@ -17,6 +17,7 @@ $mnbtDockerContainer = new \MNBT\Modules\Docker\Http\ConsoleContainerController(
 $mnbtDockerApp = new \MNBT\Modules\Docker\Http\ConsoleAppController();
 $mnbtDockerResource = new \MNBT\Modules\Docker\Http\ConsoleResourceController();
 $mnbtDockerProxy = new \MNBT\Modules\Docker\Http\ConsoleProxyController();
+$mnbtOpenDocker = new \MNBT\Modules\Docker\Http\OpenDockerController();
 
 // 控制台会话（原 docker/ajax.php 的 login/logout）
 \MNBT\Http\Router::add('POST', '/v1/docker/session', [$mnbtDockerConsoleSession, 'store'], ['scope' => 'docker', 'auth' => 'none', 'summary' => 'Docker 控制台登录', 'tags' => ['docker', 'auth'], 'errors' => [1000, 1100, 2000], 'idempotent' => true]);
@@ -45,6 +46,21 @@ $mnbtDockerProxy = new \MNBT\Modules\Docker\Http\ConsoleProxyController();
 \MNBT\Http\Router::add('GET', '/v1/docker/proxies', [$mnbtDockerProxy, 'index'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '反向代理列表', 'tags' => ['docker', 'console'], 'errors' => [1000, 5100]]);
 \MNBT\Http\Router::add('POST', '/v1/docker/proxies', [$mnbtDockerProxy, 'store'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '创建反向代理', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 2000, 4000, 5100], 'idempotent' => true]);
 \MNBT\Http\Router::add('DELETE', '/v1/docker/proxies/{id}', [$mnbtDockerProxy, 'destroy'], ['scope' => 'docker', 'auth' => 'docker', 'summary' => '删除反向代理', 'tags' => ['docker', 'console'], 'errors' => [1000, 1100, 2000, 5100], 'idempotent' => true]);
+
+// 开放 API（/v1/open/docker/*，D1-D13）：密钥绑定节点，D3/D10 只读，其余写操作幂等
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/verify', [$mnbtOpenDocker, 'verify'], ['scope' => 'open', 'auth' => 'open', 'summary' => 'Docker 连接验证', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts', [$mnbtOpenDocker, 'store'], ['scope' => 'open', 'auth' => 'open', 'summary' => '开通 Docker 账户', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 3100, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('GET', '/v1/open/docker/accounts/{username}', [$mnbtOpenDocker, 'show'], ['scope' => 'open', 'auth' => 'open', 'summary' => '查询 Docker 账户与容器状态', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5100]]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/{username}/suspend', [$mnbtOpenDocker, 'suspend'], ['scope' => 'open', 'auth' => 'open', 'summary' => '暂停 Docker 账户', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/{username}/unsuspend', [$mnbtOpenDocker, 'unsuspend'], ['scope' => 'open', 'auth' => 'open', 'summary' => '恢复 Docker 账户', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 4000, 5000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('DELETE', '/v1/open/docker/accounts/{username}', [$mnbtOpenDocker, 'destroy'], ['scope' => 'open', 'auth' => 'open', 'summary' => '删除 Docker 账户', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/{username}/renew', [$mnbtOpenDocker, 'renew'], ['scope' => 'open', 'auth' => 'open', 'summary' => '续费 Docker 账户', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('PUT', '/v1/open/docker/accounts/{username}/plan', [$mnbtOpenDocker, 'changePlan'], ['scope' => 'open', 'auth' => 'open', 'summary' => '变更 Docker 账户套餐', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/{username}/password', [$mnbtOpenDocker, 'resetPassword'], ['scope' => 'open', 'auth' => 'open', 'summary' => '重置 Docker 账户密码', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5000], 'idempotent' => true]);
+\MNBT\Http\Router::add('GET', '/v1/open/docker/accounts/{username}/usage', [$mnbtOpenDocker, 'usage'], ['scope' => 'open', 'auth' => 'open', 'summary' => '查询 Docker 账户磁盘用量', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 5100]]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/{username}/container/start', [$mnbtOpenDocker, 'containerStart'], ['scope' => 'open', 'auth' => 'open', 'summary' => '启动 Docker 账户容器', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 4000, 5000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/{username}/container/stop', [$mnbtOpenDocker, 'containerStop'], ['scope' => 'open', 'auth' => 'open', 'summary' => '停止 Docker 账户容器', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 4000, 5000, 5100], 'idempotent' => true]);
+\MNBT\Http\Router::add('POST', '/v1/open/docker/accounts/{username}/container/restart', [$mnbtOpenDocker, 'containerRestart'], ['scope' => 'open', 'auth' => 'open', 'summary' => '重启 Docker 账户容器', 'tags' => ['open', 'docker'], 'errors' => [1000, 1100, 2000, 3000, 4000, 5000, 5100], 'idempotent' => true]);
 
 // 节点
 \MNBT\Http\Router::add('GET', '/v1/admin/docker/nodes', [$mnbtDockerNodeController, 'index'], ['scope' => 'admin', 'auth' => 'admin', 'summary' => 'Docker 节点列表', 'tags' => ['admin', 'docker'], 'errors' => [1000]]);

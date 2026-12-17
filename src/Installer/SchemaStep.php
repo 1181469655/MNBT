@@ -27,7 +27,7 @@ final class SchemaStep
 			'MN_forbidden_scan', 'MN_forbidden_match',
 			'MN_plugin', 'MN_plugin_option',
 			'MN_docker_node', 'MN_docker_user', 'MN_docker_plan', 'MN_docker_order', 'MN_dbver',
-			'MN_idempotency_keys',
+			'MN_idempotency_keys', 'MN_open_key',
 		];
 	}
 

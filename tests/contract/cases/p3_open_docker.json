@@ -1,0 +1,405 @@
+[
+  {
+    "id": "p3-open-docker-static",
+    "channel": "static",
+    "note": "Docker /v1/open 通道（D1-D13）静态检查：13 条 open 路由、密钥绑定 channel=docker 与 node_ref、禁止旧 mn_bh/mn_key 字段、统一包络与错误码、状态机与脱敏、MN_open_key 密钥表 schema/repair/迁移/安装清单同步。",
+    "static_checks": [
+      {
+        "file": "src/Modules/Docker/routes.php",
+        "contains": [
+          "'/v1/open/docker/accounts/verify'",
+          "'/v1/open/docker/accounts'",
+          "'/v1/open/docker/accounts/{username}'",
+          "'/v1/open/docker/accounts/{username}/suspend'",
+          "'/v1/open/docker/accounts/{username}/unsuspend'",
+          "'/v1/open/docker/accounts/{username}/renew'",
+          "'/v1/open/docker/accounts/{username}/plan'",
+          "'/v1/open/docker/accounts/{username}/password'",
+          "'/v1/open/docker/accounts/{username}/usage'",
+          "'/v1/open/docker/accounts/{username}/container/start'",
+          "'/v1/open/docker/accounts/{username}/container/stop'",
+          "'/v1/open/docker/accounts/{username}/container/restart'",
+          "'scope' => 'open'",
+          "'auth' => 'open'",
+          "OpenDockerController"
+        ],
+        "regex": [
+          "/POST', '\\/v1\\/open\\/docker\\/accounts\\/verify'.*'idempotent' => true/",
+          "/PUT', '\\/v1\\/open\\/docker\\/accounts\\/\\{username\\}\\/plan'.*'idempotent' => true/"
+        ]
+      },
+      {
+        "file": "src/Modules/Docker/Http/OpenDockerController.php",
+        "contains": [
+          "private const USERNAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._-]{2,63}$/';",
+          "OpenAuth::credential($request)",
+          "!== 'docker'",
+          "请求节点与密钥绑定节点不一致",
+          "Response::validation($errors)",
+          "Response::ok($data",
+          "Response::fail($code"
+        ],
+        "not_contains": [
+          "mn_bh",
+          "mn_key",
+          "mn_keye",
+          "mn_vs"
+        ]
+      },
+      {
+        "file": "src/Modules/Docker/Open/DockerOpenContext.php",
+        "contains": [
+          "new \\bt_docker(",
+          "public function upstreamOk($result): bool",
+          "public function upstreamMessage($result, string $fallback",
+          "public function sanitize(string $text, string $fallback = ''): string",
+          "DockerAPI-' . $this->nodeId",
+          "public function action(string $hook, $payload, array $context): void"
+        ]
+      },
+      {
+        "file": "src/Modules/Docker/Open/DockerAccountService.php",
+        "contains": [
+          "if (($user['qk'] ?? '') !== 'paused') {",
+          "账户状态未变更",
+          "DELETE FROM MN_docker_user WHERE id=? LIMIT 1",
+          "续费成功，原容器已被清理，请重新创建容器",
+          "docker.user.renewed",
+          "docker.user.package_changed",
+          "docker.user.password_reset",
+          "该 Docker 账号不存在",
+          "无权操作其他节点的账号"
+        ]
+      },
+      {
+        "file": "src/Modules/Docker/Open/DockerQueryService.php",
+        "contains": [
+          "quota_reached",
+          "'disk_max' => $diskMax * 1048576",
+          "'unit' => 'bytes'",
+          "错误！该账户尚未创建容器",
+          "DockerAPI容器操作",
+          "container_status",
+          "无权操作其他节点的账号"
+        ]
+      },
+      {
+        "file": "src/Http/OpenAuth.php",
+        "contains": [
+          "public static function credential(Request $request): ?array",
+          "SELECT `key_id`,`secret_cipher`,`channel`,`node_ref`,`status` FROM `MN_open_key`",
+          "mnbt_secret_decrypt",
+          "UPDATE `MN_open_key` SET `last_used_at`=?"
+        ]
+      },
+      {
+        "file": "database/schema.sql",
+        "contains": [
+          "CREATE TABLE `MN_open_key`",
+          "`secret_cipher` varchar(255)",
+          "`channel` varchar(16)",
+          "`node_ref` varchar(64)",
+          "UNIQUE KEY `uk_key_id` (`key_id`)"
+        ]
+      },
+      {
+        "file": "database/repair.sql",
+        "contains": [
+          "CREATE TABLE IF NOT EXISTS `MN_open_key`",
+          "UNIQUE KEY `uk_key_id` (`key_id`)"
+        ]
+      },
+      {
+        "file": "database/migrations/v191_open_keys.sql",
+        "contains": [
+          "CREATE TABLE IF NOT EXISTS `MN_open_key`",
+          "`secret_cipher`",
+          "DROP TABLE IF EXISTS `MN_open_key`"
+        ]
+      },
+      {
+        "file": "src/Installer/SchemaStep.php",
+        "contains": [
+          "'MN_open_key'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p3-open-docker-no-auth",
+    "channel": "open",
+    "note": "Docker open 路由缺少签名头：统一包络 code=1000、HTTP 401（与 ping 一致）。",
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/docker/accounts/verify"
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-bad-signature",
+    "channel": "open",
+    "note": "Docker open 路由签名无效：统一包络 code=1100、HTTP 403。",
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/docker/accounts/verify",
+      "headers": {
+        "X-MNBT-Key": "contract-unknown-key",
+        "X-MNBT-Timestamp": "1700000000",
+        "X-MNBT-Signature": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-expired-timestamp",
+    "channel": "open",
+    "note": "Docker open 路由时间戳过期：code=1100、HTTP 403。需要服务端配置 MNBT_OPEN_TEST_KEY 对应密钥；缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_TEST_KEY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/docker/accounts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_TEST_KEY}",
+        "X-MNBT-Timestamp": "1700000000",
+        "X-MNBT-Signature": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "msg": "请求时间戳已过期或超前",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-username-validation",
+    "channel": "open",
+    "note": "路径 username 不满足白名单（长度不足）：字段级校验错误 code=2000、HTTP 400，data.errors.username 存在。需要 channel=docker 的测试密钥现算 GET /v1/open/docker/accounts/ab 签名（环境变量见 README），缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_DOCKER_KEY",
+      "MNBT_OPEN_DOCKER_TIMESTAMP",
+      "MNBT_OPEN_DOCKER_SIGNATURE_AB"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/docker/accounts/ab",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_DOCKER_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_DOCKER_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_DOCKER_SIGNATURE_AB}"
+      }
+    },
+    "expect": {
+      "http": 400,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 2000,
+        "data.errors.username": "账号格式不正确（需匹配字母数字开头，长度 3-64，仅含 . _ -）"
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-node-mismatch",
+    "channel": "open",
+    "note": "请求携带 node 与密钥绑定节点不一致：code=1100、HTTP 403。复用 GET /v1/open/docker/accounts/ab 的签名（查询串不参与签名），node 参数通过查询串传入。",
+    "requires": [
+      "MNBT_OPEN_DOCKER_KEY",
+      "MNBT_OPEN_DOCKER_TIMESTAMP",
+      "MNBT_OPEN_DOCKER_SIGNATURE_AB"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/docker/accounts/ab?node=999999",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_DOCKER_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_DOCKER_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_DOCKER_SIGNATURE_AB}"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "msg": "请求节点与密钥绑定节点不一致",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-verify-ok",
+    "channel": "open",
+    "note": "Docker 连接验证正例：channel=docker 且绑定启用节点的密钥签名 POST /v1/open/docker/accounts/verify，返回 connected=true 与绑定节点 id。需要现算签名环境变量，缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_DOCKER_KEY",
+      "MNBT_OPEN_DOCKER_TIMESTAMP",
+      "MNBT_OPEN_DOCKER_SIGNATURE_VERIFY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/docker/accounts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_DOCKER_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_DOCKER_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_DOCKER_SIGNATURE_VERIFY}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "msg": "连接验证成功！",
+        "data.connected": true
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-not-found",
+    "channel": "open",
+    "note": "查询不存在的 Docker 账户：code=3000、HTTP 404。需要现算 GET /v1/open/docker/accounts/contract-missing 签名，缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_DOCKER_KEY",
+      "MNBT_OPEN_DOCKER_TIMESTAMP",
+      "MNBT_OPEN_DOCKER_SIGNATURE_MISSING"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/docker/accounts/contract-missing",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_DOCKER_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_DOCKER_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_DOCKER_SIGNATURE_MISSING}"
+      }
+    },
+    "expect": {
+      "http": 404,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 3000,
+        "msg": "该 Docker 账号不存在",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-idempotent-first",
+    "channel": "open",
+    "note": "Docker 写路由幂等首跑：POST /v1/open/docker/accounts/verify（idempotent=true）携带固定 X-Request-Id：首次执行或重放均返回 connected=true。需要现算签名环境变量，缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_DOCKER_KEY",
+      "MNBT_OPEN_DOCKER_TIMESTAMP",
+      "MNBT_OPEN_DOCKER_SIGNATURE_VERIFY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/docker/accounts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_DOCKER_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_DOCKER_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_DOCKER_SIGNATURE_VERIFY}",
+        "X-Request-Id": "contract-open-docker-verify-0001"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "data.connected": true
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-docker-idempotent-replay",
+    "channel": "open",
+    "note": "Docker 写路由幂等重放：与首跑完全相同的路径、请求头与 X-Request-Id，命中幂等记录时直接回放首次 JSON（handler 不再执行）；表未迁移时退化为正常执行，仍返回相同成功包络。",
+    "requires": [
+      "MNBT_OPEN_DOCKER_KEY",
+      "MNBT_OPEN_DOCKER_TIMESTAMP",
+      "MNBT_OPEN_DOCKER_SIGNATURE_VERIFY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/docker/accounts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_DOCKER_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_DOCKER_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_DOCKER_SIGNATURE_VERIFY}",
+        "X-Request-Id": "contract-open-docker-verify-0001"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "data.connected": true
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  }
+]

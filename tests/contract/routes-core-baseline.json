@@ -1,11 +1,11 @@
 {
     "generated_by": "tools/route-inventory.php",
     "version": 1,
-    "count": 191,
+    "count": 204,
     "counts_by_scope": {
         "admin": 94,
         "docker": 18,
-        "open": 1,
+        "open": 14,
         "public": 3,
         "user": 75
     },
@@ -1335,6 +1335,362 @@
                 1000,
                 1100,
                 2000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/verify",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "Docker 连接验证",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "开通 Docker 账户",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                3100,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/open/docker/accounts/{username}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "查询 Docker 账户与容器状态",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5100
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/{username}/suspend",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "暂停 Docker 账户",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/{username}/unsuspend",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "恢复 Docker 账户",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/open/docker/accounts/{username}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "删除 Docker 账户",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/{username}/renew",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "续费 Docker 账户",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/open/docker/accounts/{username}/plan",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "变更 Docker 账户套餐",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/{username}/password",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "重置 Docker 账户密码",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/open/docker/accounts/{username}/usage",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "查询 Docker 账户磁盘用量",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5100
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/{username}/container/start",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "启动 Docker 账户容器",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/{username}/container/stop",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "停止 Docker 账户容器",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000,
+                5100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/open/docker/accounts/{username}/container/restart",
+            "priority": 10,
+            "channel": "core",
+            "scope": "open",
+            "plugin": "",
+            "auth": "open",
+            "csrf_exempt": false,
+            "params": [
+                "username"
+            ],
+            "summary": "重启 Docker 账户容器",
+            "response": "json",
+            "tags": [
+                "open",
+                "docker"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                4000,
+                5000,
                 5100
             ],
             "idempotent": true
