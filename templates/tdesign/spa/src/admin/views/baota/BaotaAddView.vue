@@ -61,6 +61,15 @@
             </div>
 
             <div class="td-form-row">
+              <label>建站目录</label>
+              <t-input
+                v-model="form.wwwroot"
+                placeholder="留空使用默认: Linux /www/wwwroot, Windows D:/wwwroot"
+              />
+              <div class="td-form-hint">该节点新开站点创建在此目录下；留空回退系统默认目录</div>
+            </div>
+
+            <div class="td-form-row">
               <label>域名解析说明</label>
               <t-textarea v-model="form.urlla" :autosize="{ minRows: 2, maxRows: 4 }" />
             </div>
@@ -117,6 +126,7 @@ const form = reactive({
   urlla: '',
   bh: '',
   btos: 1,
+  wwwroot: '',
   xieyi: false,
   kg: true,
 })
@@ -154,6 +164,7 @@ async function submit() {
     key: form.key,
     bh: form.bh.trim(),
     btos: form.btos,
+    wwwroot: form.wwwroot,
     urlla: form.urlla,
     ftpdz: form.ftpdz,
     xieyi: form.xieyi ? 'true' : 'false',

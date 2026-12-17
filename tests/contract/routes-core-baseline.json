@@ -1,9 +1,9 @@
 {
     "generated_by": "tools/route-inventory.php",
     "version": 1,
-    "count": 235,
+    "count": 240,
     "counts_by_scope": {
-        "admin": 106,
+        "admin": 111,
         "docker": 18,
         "open": 25,
         "public": 3,
@@ -3372,6 +3372,135 @@
             "errors": [
                 1000,
                 1100
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "GET",
+            "path": "/v1/admin/open-keys",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "开放密钥列表",
+            "response": "json",
+            "tags": [
+                "admin",
+                "open-keys"
+            ],
+            "errors": [
+                1000,
+                1100,
+                5000
+            ],
+            "idempotent": false
+        },
+        {
+            "method": "POST",
+            "path": "/v1/admin/open-keys",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [],
+            "summary": "创建开放密钥",
+            "response": "json",
+            "tags": [
+                "admin",
+                "open-keys"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "PUT",
+            "path": "/v1/admin/open-keys/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "编辑开放密钥",
+            "response": "json",
+            "tags": [
+                "admin",
+                "open-keys"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "POST",
+            "path": "/v1/admin/open-keys/{id}/rotate",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "轮换开放密钥",
+            "response": "json",
+            "tags": [
+                "admin",
+                "open-keys"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
+            ],
+            "idempotent": true
+        },
+        {
+            "method": "DELETE",
+            "path": "/v1/admin/open-keys/{id}",
+            "priority": 10,
+            "channel": "core",
+            "scope": "admin",
+            "plugin": "",
+            "auth": "admin",
+            "csrf_exempt": false,
+            "params": [
+                "id"
+            ],
+            "summary": "删除开放密钥",
+            "response": "json",
+            "tags": [
+                "admin",
+                "open-keys"
+            ],
+            "errors": [
+                1000,
+                1100,
+                2000,
+                3000,
+                5000
             ],
             "idempotent": true
         },

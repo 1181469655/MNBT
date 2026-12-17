@@ -75,7 +75,7 @@ mn_bh=1&mn_key=YOUR_API_KEY&mn_keye=MD5_OF_BT_KEY&mn_vs=15&username=testuser&pas
 
 ### 协议与兼容边界
 
-`api/api.php` 固定保留 MNBT 1.81 的 8 个动作（`cfif/kt/zt/jc/tz/xf/czmm/zjmode`）及原有请求/响应契约，不再提供 1.83+ 严格模式与协议兼容开关（已移除 `MN_config.api_compat`、`mnbt_api_compat_mode()`，后台 API 设置页不再有协议模式选项）。1.83/1.84 新增的 `start/stop/ztcx` 与 Docker 外部 API `api/docker.php` 均已下线；第三方与插件对接应使用本页 1.81 契约或新的 `/v1/open` 开放接口。
+`api/api.php` 固定保留 MNBT 1.81 的 8 个动作（`cfif/kt/zt/jc/tz/xf/czmm/zjmode`）及原有请求/响应契约，不再提供 1.83+ 严格模式与协议兼容开关（已移除 `MN_config.api_compat`、`mnbt_api_compat_mode()`，后台旧版API 页不再有协议模式选项）。1.83/1.84 新增的 `start/stop/ztcx` 与 Docker 外部 API `api/docker.php` 均已下线；第三方与插件对接应使用本页 1.81 契约或新的 `/v1/open` 开放接口。
 
 ---
 

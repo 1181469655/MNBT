@@ -6,19 +6,19 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 # API 路由参考
 
 > 本文件由 `php tools/gen-api-docs.php` 根据 `Router::routes(null)` 自动生成，请勿手工修改。
-> 共 235 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
+> 共 240 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
 
 ## Scope 分布
 
 | Scope | 路由数 |
 | --- | --- |
-| `admin` | 106 |
+| `admin` | 111 |
 | `docker` | 18 |
 | `open` | 25 |
 | `public` | 3 |
 | `user` | 83 |
 
-## `admin`（106 条）
+## `admin`（111 条）
 
 | Method | Path | Summary | Auth | Response | Tags | Errors | Idempotent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -97,6 +97,11 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | POST | `/v1/admin/nodes/{id}/ping` | 下发 Ping 任务 | admin | json | admin, nodes | 1000, 1100, 3000, 4000 | 是 |
 | POST | `/v1/admin/nodes/{id}/scan` | 下发违禁词扫描任务 | admin | json | admin, nodes | 1000, 1100, 2000, 3000, 4000 | 是 |
 | POST | `/v1/admin/nodes/{id}/status` | 启用或停用节点 | admin | json | admin, nodes | 1000, 1100, 3000, 4000 | 是 |
+| GET | `/v1/admin/open-keys` | 开放密钥列表 | admin | json | admin, open-keys | 1000, 1100, 5000 | 否 |
+| POST | `/v1/admin/open-keys` | 创建开放密钥 | admin | json | admin, open-keys | 1000, 1100, 2000, 3000, 5000 | 是 |
+| DELETE | `/v1/admin/open-keys/{id}` | 删除开放密钥 | admin | json | admin, open-keys | 1000, 1100, 2000, 3000, 5000 | 是 |
+| PUT | `/v1/admin/open-keys/{id}` | 编辑开放密钥 | admin | json | admin, open-keys | 1000, 1100, 2000, 3000, 5000 | 是 |
+| POST | `/v1/admin/open-keys/{id}/rotate` | 轮换开放密钥 | admin | json | admin, open-keys | 1000, 1100, 2000, 3000, 5000 | 是 |
 | DELETE | `/v1/admin/orders` | 批量删除订单 | admin | json | admin, orders | 1000, 1100 | 是 |
 | GET | `/v1/admin/orders` | 订单列表 | admin | json | admin, orders | 1000 | 否 |
 | DELETE | `/v1/admin/orders/{id}` | 删除订单 | admin | json | admin, orders | 1000, 1100, 2000, 5000 | 是 |

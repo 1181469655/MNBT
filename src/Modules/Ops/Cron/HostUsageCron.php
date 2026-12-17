@@ -213,8 +213,7 @@ final class HostUsageCron
 
 	private function osPrefix(array $cert): string
 	{
-		$conf = $this->conf;
-		return $cert['btos'] == '1' ? $conf['hxi'] . '/' : $conf['hxo'] . '/';
+		return mnbt_node_site_dir($cert, $this->conf) . '/';
 	}
 
 	private function isExpired(array $yhc): bool

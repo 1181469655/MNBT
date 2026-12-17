@@ -110,7 +110,7 @@
         ]
       },
       {
-        "file": "database/migrations/v191_open_keys.sql",
+        "file": "database/migrations/v190_idempotency_keys.sql",
         "contains": [
           "CREATE TABLE IF NOT EXISTS `MN_open_key`",
           "`secret_cipher`",

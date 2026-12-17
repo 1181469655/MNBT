@@ -74,6 +74,7 @@
           </span>
         </template>
         <template #date="{ row }">{{ fmtTime(row.date) }}</template>
+        <template #wwwroot="{ row }">{{ siteDirText(row) }}</template>
         <template #operate="{ row }">
           <div class="td-row-actions">
             <t-button theme="default" variant="outline" size="small" @click="edit(row)" title="编辑">
@@ -122,6 +123,14 @@
             <t-option :value="1" label="Linux" />
             <t-option :value="2" label="Windows" />
           </t-select>
+        </div>
+        <div class="td-form-row">
+          <label>建站目录</label>
+          <t-input
+            v-model="editForm.wwwroot"
+            placeholder="留空使用默认: Linux /www/wwwroot, Windows D:/wwwroot"
+          />
+          <div class="td-form-hint">该节点新开站点创建在此目录下（如 /www/wwwroot 或 D:/wwwroot）；已有站点不受影响</div>
         </div>
         <div class="td-form-row">
           <label>域名解析说明</label>
@@ -202,7 +211,7 @@ const editVisible = ref(false)
 const editKeyUnreadable = ref(false)
 const editForm = reactive({
   id: null, ip: '', dk: '', key: '', btos: 1,
-  urlla: '', ftpdz: '', xieyi: false, kg: true,
+  wwwroot: '', urlla: '', ftpdz: '', xieyi: false, kg: true,
 })
 
 const phpVisible = ref(false)
@@ -219,6 +228,7 @@ const columns = [
   { colKey: 'status', title: '通信状态', width: 110 },
   { colKey: 'btdh', title: '宝塔编号', width: 140, ellipsis: true },
   { colKey: 'btip', title: '宝塔IP', width: 140 },
+  { colKey: 'wwwroot', title: '建站目录', width: 180, ellipsis: true },
   { colKey: 'ktmy', title: '调用密钥', width: 180 },
   { colKey: 'date', title: '添加时间', width: 150 },
   { colKey: 'btdk', title: '端口', width: 80 },
@@ -236,6 +246,11 @@ function fmtTime(v) {
   const d = new Date(v)
   if (isNaN(d.getTime())) return String(v)
   return d.toLocaleString('zh-CN', { hour12: false })
+}
+
+function siteDirText(row) {
+  if (row.wwwroot) return row.wwwroot
+  return Number(row.btos) === 1 ? '默认 /www/wwwroot' : '默认 D:/wwwroot'
 }
 
 function toggleKtmy(id) {
@@ -302,6 +317,7 @@ function edit(row) {
   editForm.key = row.btmy || ''
   editKeyUnreadable.value = Number(row.sec_unreadable) === 1
   editForm.btos = Number(row.btos) || 1
+  editForm.wwwroot = row.wwwroot || ''
   editForm.urlla = row.als || ''
   editForm.ftpdz = row.ftpdz || ''
   editForm.xieyi = row.ptl === true || row.ptl === 'true'
@@ -317,6 +333,7 @@ async function onSave() {
     dk: editForm.dk,
     key: editForm.key,
     btos: editForm.btos,
+    wwwroot: editForm.wwwroot,
     urlla: editForm.urlla,
     ftpdz: editForm.ftpdz,
     xieyi: editForm.xieyi ? 'true' : 'false',

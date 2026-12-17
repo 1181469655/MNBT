@@ -35,17 +35,15 @@ final class SettingsController
 		return $ok ? Response::ok(null, '修改成功') : Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
 	}
 
-	/** POST /v1/admin/settings/api API 设置：apikey / apiqk / linux / windows */
+	/** POST /v1/admin/settings/api 旧版 API 设置：apikey / apiqk */
 	public function saveApi(array $params, array $ctx): Response
 	{
 		$request = $ctx['request'] ?? Request::current();
 		$ok = Db::execute(
-			'update `MN_config` set `api` =?, `apiqk` =?, `hxi` =?, `hxo` =? where `id`=?',
+			'update `MN_config` set `api` =?, `apiqk` =? where `id`=?',
 			[
 				(string)$request->input('apikey', ''),
 				(string)$request->input('apiqk', ''),
-				(string)$request->input('linux', ''),
-				(string)$request->input('windows', ''),
 				$this->siteId(),
 			]
 		);

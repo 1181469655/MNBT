@@ -245,7 +245,7 @@ Docker 客户端 ──> /v1/open/docker/*（唯一通道，无 A1 兼容壳）
 | T0-1 | 固化旧行为基线（含 1.81 兼容差异用例）：运行并确认 A1/Docker 契约与核心链路用例 | `tests/contract/cases/a1_api_freeze.json`、`p0_core_flows.json` | — | 0.5 人日 |
 | T0-2 | 刷新路由基线并补旧 open 契约说明 | `tests/contract/routes-core-baseline.json`（`route-inventory.php --write`） | PHP 8.2 环境 | 0.5 人日 |
 | T1-1 | 扩展 `OpenAuth` 鉴权上下文（key → channel/node 绑定），保留 `verify/failure` 与 ping 行为 | `src/Http/OpenAuth.php`、`src/Http/ScopeGateway.php` | — | 1 人日 |
-| T1-2 | 新增 open 密钥表与迁移/首装/修复 SQL | `database/schema.sql`、`database/repair.sql`、`database/migrations/v191_open_keys.sql`（编号按发版确定） | T1-1 | 0.5 人日 |
+| T1-2 | 新增 open 密钥表与迁移/首装/修复 SQL | `database/schema.sql`、`database/repair.sql`、`database/migrations/v190_idempotency_keys.sql`（1.90 未发版期间增量合并） | T1-1 | 0.5 人日 |
 | T1-3 | 后台密钥管理接口与路由 | `src/Modules/OpenKey/Http/OpenKeyController.php`、`src/Modules/OpenKey/routes.php`、`src/Modules/routes.php` | T1-2 | 1.5 人日 |
 | T1-4 | open 通道公共辅助（节点/账号校验、错误映射、脱敏、日志） | `src/Modules/Host/Open/`、`src/Modules/Docker/Open/` 公共方法 | T1-1 | 1 人日 |
 | T2-1 | 实现 Host 统一业务服务，并将 `api/api.php` 改为 A1 兼容壳（旧 `gn`/参数/响应映射 + 1.81 兼容差异适配，不保留旧业务实现） | `src/Modules/Host/Open/HostProvisionService.php`、`api/api.php` | T1-4 | 2 人日 |

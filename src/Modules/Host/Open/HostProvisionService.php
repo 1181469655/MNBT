@@ -15,13 +15,15 @@ final class HostProvisionService
 	private array $conf;
 	private string $date;
 	private string $bh;
+	private string $source;
 
-	public function __construct(array $node, array $conf, string $date)
+	public function __construct(array $node, array $conf, string $date, string $source = 'api')
 	{
 		$this->node = $node;
 		$this->conf = $conf;
 		$this->date = $date;
 		$this->bh = (string)($node['btdh'] ?? '');
+		$this->source = $source === '' ? 'api' : $source;
 	}
 
 	/** @return array{code:int,msg:string} */
@@ -75,9 +77,7 @@ final class HostProvisionService
 		$id = (int)(is_array($last) ? ($last['id'] ?? 0) : 0) + 1;
 		$suffix = substr(md5($this->date . $user), mt_rand(4, 10), 3);
 		$site = 'mnbt.' . $id . mt_rand(1, 999) . $suffix;
-		$root = (string)($this->node['btos'] ?? '') === '1'
-			? (string)($this->conf['hxi'] ?? '') . '/' . $site
-			: (string)($this->conf['hxo'] ?? '') . '/' . $site;
+		$root = mnbt_node_site_dir($this->node, $this->conf) . '/' . $site;
 
 		$rData = $api->webkt($user, $pass, $site, '主机', 'true', 'true', $phpVersion, $root);
 		$cjqk = $rData['siteStatus'] ?? false;
@@ -109,7 +109,7 @@ final class HostProvisionService
 
 		$this->log($user, 'API开通主机', '开通' . $user . '成功，站点' . $site, '开通成功');
 		$row = Db::row('SELECT * FROM MN_zj WHERE id=? limit 1', [$id]);
-		$this->action('host.created', is_array($row) ? $row : ['id' => $id, 'user' => $user, 'ssbt' => $this->bh, 'btid' => $siteId, 'sqldz' => $site], ['source' => 'api']);
+		$this->action('host.created', is_array($row) ? $row : ['id' => $id, 'user' => $user, 'ssbt' => $this->bh, 'btid' => $siteId, 'sqldz' => $site], ['source' => $this->source]);
 		return $this->result(200, '主机开通成功！');
 	}
 
@@ -119,7 +119,7 @@ final class HostProvisionService
 		$api->siteqt($host['btid'], $host['sqldz'], false);
 		$api->setftpzt($host['ftpid'], $host['user'], '0');
 		Db::execute('update `MN_zj` set `qk` =? where `user`=?', ['false', $user]);
-		$this->action('host.paused', $host, ['source' => 'api']);
+		$this->action('host.paused', $host, ['source' => $this->source]);
 		return $this->result(200, '主机暂停成功！');
 	}
 
@@ -137,7 +137,7 @@ final class HostProvisionService
 		if (Db::execute('update `MN_zj` set `datae` =? where `user`=?', [$newDate, $user])) {
 			$this->log($user, 'API续费主机', '续费' . $user . ' ' . $oldDate . '=>' . $newDate, '续费成功');
 			$row = Db::row('SELECT * FROM MN_zj WHERE user=? limit 1', [$user]);
-			$this->action('host.renewed', is_array($row) ? $row : array_merge($host, ['datae' => $newDate]), ['source' => 'api', 'old_date' => $oldDate, 'new_date' => $newDate]);
+			$this->action('host.renewed', is_array($row) ? $row : array_merge($host, ['datae' => $newDate]), ['source' => $this->source, 'old_date' => $oldDate, 'new_date' => $newDate]);
 			return $this->result(200, '主机续费成功！');
 		}
 		$this->log($user, 'API续费主机', '续费' . $user . '数据库写入失败', '续费失败');
@@ -150,7 +150,7 @@ final class HostProvisionService
 		$api->siteqt($host['btid'], $host['sqldz'], true);
 		$api->setftpzt($host['ftpid'], $host['user'], '1');
 		if (Db::execute('update `MN_zj` set `qk` =? where `user`=?', ['true', $user])) {
-			$this->action('host.unpaused', $host, ['source' => 'api']);
+			$this->action('host.unpaused', $host, ['source' => $this->source]);
 			return $this->result(200, '主机暂停解除成功！');
 		}
 		return $this->result(100, '主机暂停解除成功！但是写入数据库时出现错误！请站长排查！');
@@ -169,7 +169,7 @@ final class HostProvisionService
 		if (Db::execute('DELETE FROM MN_zj WHERE user=? limit 1', [$user])) {
 			$this->log($user, 'API删除主机', '删除' . $user . '成功', '删除成功');
 			Db::execute('DELETE FROM MN_plugin_hosting_asset WHERE host_id=?', [$host['id'] ?? 0]);
-			$this->action('host.deleted', $host, ['source' => 'api']);
+			$this->action('host.deleted', $host, ['source' => $this->source]);
 			return $this->result(200, '主机删除成功！');
 		}
 		$this->log($user, 'API删除主机', '删除' . $user . '数据库写入失败', '删除失败');
@@ -203,6 +203,131 @@ final class HostProvisionService
 			[json_encode($hxa), json_encode($hxb), json_encode($llmax), $user]
 		);
 		return $ok ? $this->result(200, '主机修改成功') : $this->result(100, '主机修改失败我也不知道什么问题，请联系开发者');
+	}
+
+	/** 绑定节点对外的非敏感信息 */
+	public function nodeInfo(): array
+	{
+		return [
+			'node' => $this->bh,
+			'btip' => (string)($this->node['btip'] ?? ''),
+			'ptl' => (string)($this->node['ptl'] ?? 'false'),
+			'os' => (int)($this->node['btos'] ?? 1),
+		];
+	}
+
+	/** 主机状态与配额（H3，只读，不返回密码等敏感字段） */
+	public function status(array $host): array
+	{
+		$web = json_decode((string)($host['hxa'] ?? ''), true);
+		$web = is_array($web) ? $web : [];
+		$sql = json_decode((string)($host['hxb'] ?? ''), true);
+		$sql = is_array($sql) ? $sql : [];
+		$flow = json_decode((string)($host['llmax'] ?? ''), true);
+		$flow = is_array($flow) ? $flow : [];
+		$flowMax = (int)($flow['max'] ?? 0);
+		return [
+			'user' => [
+				'id' => (int)($host['id'] ?? 0),
+				'username' => (string)($host['user'] ?? ''),
+				'status' => ((string)($host['qk'] ?? '') === 'true') ? 'active' : 'suspended',
+				'site_name' => (string)($host['sqldz'] ?? ''),
+				'site_id' => (string)($host['btid'] ?? ''),
+				'created_at' => (string)($host['data'] ?? ''),
+				'expires_at' => (string)($host['datae'] ?? ''),
+			],
+			'quota' => [
+				'websize' => (int)($web['max'] ?? 0),
+				'websize_used' => (int)($web['dq'] ?? 0),
+				'sqlsize' => (int)($sql['max'] ?? 0),
+				'sqlsize_used' => (int)($sql['dq'] ?? 0),
+				'll' => $flowMax,
+				'll_used' => (int)($flow['dq'] ?? 0),
+				'sizemax' => $flowMax,
+				'ymbds' => (int)($host['ymbds'] ?? 0),
+			],
+			'node' => $this->nodeInfo(),
+		];
+	}
+
+	/** H10 启动站点（仅启停站点进程，不改变 qk 账户状态） */
+	public function siteStart(string $user, array $host): array
+	{
+		return $this->siteToggle($user, $host, true);
+	}
+
+	/** H11 停止站点 */
+	public function siteStop(string $user, array $host): array
+	{
+		return $this->siteToggle($user, $host, false);
+	}
+
+	/** 脱敏上游/日志文本，避免密钥与敏感键值回显 */
+	public function redact(string $text): string
+	{
+		$text = preg_replace('/[\x00-\x1F\x7F]+/', ' ', $text) ?? '';
+		$secrets = [];
+		foreach (['btmy', 'ktmy', 'qmk'] as $field) {
+			$raw = (string)($this->node[$field] ?? '');
+			if ($raw === '') {
+				continue;
+			}
+			$secrets[] = $raw;
+			if (function_exists('mnbt_secret_decrypt')) {
+				$plain = mnbt_secret_decrypt($raw);
+				if (is_string($plain) && $plain !== '') {
+					$secrets[] = $plain;
+				}
+			}
+		}
+		foreach (['api', 'mnbt_secret_key'] as $key) {
+			$val = $this->conf[$key] ?? null;
+			if (is_string($val) && $val !== '') {
+				$secrets[] = $val;
+			}
+		}
+		foreach (array_unique($secrets) as $secret) {
+			if (strlen($secret) >= 4) {
+				$text = str_replace($secret, '***', $text);
+			}
+		}
+		$text = preg_replace('/((?:password|passwd|pwd|secret|token|api[_-]?key|authorization|request_token)["\']?\s*[:=]\s*["\']?)[^\s,;"\'}]+/i', '$1***', $text) ?? $text;
+		$text = preg_replace('/\b[0-9a-fA-F]{32,}\b/', '***', $text) ?? $text;
+		$text = trim($text);
+		if (mb_strlen($text) > 300) {
+			$text = mb_substr($text, 0, 300) . '...';
+		}
+		return $text;
+	}
+
+	private function siteToggle(string $user, array $host, bool $start): array
+	{
+		$api = NodeApi::fromRow($this->node);
+		$result = $api->siteqt($host['btid'] ?? 0, $host['sqldz'] ?? '', $start);
+		$label = $start ? '启动' : '停止';
+		if (!$this->upstreamOk($result)) {
+			$msg = $this->redact((string)(is_array($result) ? ($result['msg'] ?? $result['message'] ?? '未知错误') : '未知错误'));
+			$this->log($user, 'API站点操作', $label . $user . '失败：' . $msg, '操作失败');
+			return $this->result(100, '站点' . $label . '失败：' . $msg);
+		}
+		$this->log($user, 'API站点操作', $label . $user . '成功', '操作成功');
+		$this->action($start ? 'host.started' : 'host.stopped', $host, ['source' => $this->source]);
+		return $this->result(200, '站点' . $label . '成功！');
+	}
+
+	private function upstreamOk($result): bool
+	{
+		if (!is_array($result)) {
+			return false;
+		}
+		if (array_key_exists('status', $result)) {
+			$status = $result['status'];
+			return $status === true || $status === 1 || $status === '1' || $status === 'true';
+		}
+		if (array_key_exists('code', $result)) {
+			return (int)$result['code'] === 0;
+		}
+		return false;
 	}
 
 	/** @return array{code:int,msg:string} */

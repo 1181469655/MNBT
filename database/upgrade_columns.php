@@ -41,6 +41,7 @@ return function (string $config, string $zj, string $bt, string $dplan, string $
 		$bt => [
 			'ftpdz' => "ALTER TABLE `{$bt}` ADD `ftpdz` VARCHAR(50) NOT NULL DEFAULT 'false'",
 			'mrbts_php' => "ALTER TABLE `{$bt}` ADD `mrbts_php` VARCHAR(10) NOT NULL DEFAULT ''",
+			'wwwroot' => "ALTER TABLE `{$bt}` ADD `wwwroot` VARCHAR(250) NOT NULL DEFAULT ''",
 		],
 		// V1.83.1 Docker 磁盘配额字段（表已在 database/repair.sql 中补齐）
 		$dplan => [

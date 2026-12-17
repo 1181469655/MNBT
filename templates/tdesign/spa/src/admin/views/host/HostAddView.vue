@@ -24,6 +24,9 @@
                   :label="`${b.btdh} (${b.btip})`"
                 />
               </t-select>
+              <div v-if="selectedNode" class="td-form-hint">
+                站点将创建在节点建站目录：{{ selectedNodeDir }}（可在「宝塔列表」编辑节点修改）
+              </div>
             </div>
 
             <div class="td-form-grid">
@@ -112,7 +115,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { computed, ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { addHost } from '@/admin/api/host'
@@ -133,6 +136,14 @@ const form = reactive({
   ymbds: 0,
   datae: '',
   kg: true,
+})
+
+const selectedNode = computed(() => baotaList.value.find((b) => b.btdh === form.btdh) || null)
+const selectedNodeDir = computed(() => {
+  const node = selectedNode.value
+  if (!node) return ''
+  if (node.wwwroot) return node.wwwroot
+  return Number(node.btos) === 1 ? '/www/wwwroot' : 'D:/wwwroot'
 })
 
 function rand(len) {

@@ -40,11 +40,10 @@ if (!function_exists('mnbt_app_build_context')) {
 
 		$btipe = ($cert['ptl'] === 'true' ? 'https' : 'http') . '://' . $cert['btip'] . ':' . $cert['btdk'];
 		$btkeye = $cert['btmy'];
+		$os_xt = mnbt_node_site_dir($cert, $conf) . '/';
 		if ($cert['btos'] === '1' || (int)$cert['btos'] === 1) {
-			$os_xt = $conf['hxi'] . '/';
 			$l_ler_a = '/etc/hosts';
 		} else {
-			$os_xt = $conf['hxo'] . '/';
 			$l_ler_a = 'C:\\Windows\\System32\\drivers\\etc\\hosts';
 		}
 

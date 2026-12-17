@@ -97,7 +97,7 @@ gn=listzj&page=1&limit=20&sortOrder=desc&sort=id
 
 外部 API（`api/api.php`）需要同时验证：
 
-1. **系统密钥**：`mn_key` == `MN_config.api`（后台「系统设置 → API 密钥」）
+1. **系统密钥**：`mn_key` == `MN_config.api`（后台「系统管理 → 旧版API」）
 2. **宝塔调用密钥**：`mn_keye` == `md5(MN_bt.ktmy . MN_bt.qmk)`（每个宝塔节点独立）
 
 ### MNBT 节点 API 鉴权

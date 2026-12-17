@@ -17,7 +17,9 @@ API 文档生成器为 `tools/gen-api-docs.php`：由 `Router::routes(null)` 生
   - `p0_core_flows.json`：admin/user 登录、CSRF 拒绝、`/v1/user/pay`、`/v1/admin/hosts`（内部 `/v1` 已按 P2-2 统一包络断言；1.84 Docker 外部用例已移除）
   - `p2_4_open_channel.json`：`/v1/open/ping` 签名鉴权静态检查与无头 1000/401、缺头、错误签名/过期时间戳 1100/403、正确签名成功（环境缺失 SKIP）
   - `p2_4_idempotency.json`：写操作幂等键静态检查与非法键 2000/400、同 `X-Request-Id` 首跑/重放、同键不同参数 3100/409 冲突（需数据库与 v190 迁移，缺失 SKIP）
-  - `p3_open_docker.json`：Docker `/v1/open/docker/*`（D1–D13）静态检查（路由、密钥绑定节点、旧字段禁令、状态机/脱敏、`MN_open_key` schema/repair/v191 迁移同步）与 HTTP 用例（无签名 1000/401、坏签名/过期时间戳/节点不一致 1100/403、账号校验 2000/400、不存在 3000/404、签名验证正例；签名类用例需现算环境变量，缺失 SKIP）
+  - `p3_open_docker.json`：Docker `/v1/open/docker/*`（D1–D13）静态检查（路由、密钥绑定节点、旧字段禁令、状态机/脱敏、`MN_open_key` schema/repair/v190 迁移同步）与 HTTP 用例（无签名 1000/401、坏签名/过期时间戳/节点不一致 1100/403、账号校验 2000/400、不存在 3000/404、签名验证正例；签名类用例需现算环境变量，缺失 SKIP）
+  - `p3_open_hosts.json`：Host `/v1/open/hosts/*`（H1–H11）静态检查（路由、channel=host 与 `MN_bt.btdh` 节点绑定、旧字段禁令、统一包络/错误码映射、与 A1 共用 `HostProvisionService`、脱敏）与 HTTP 用例（无签名 1000/401、坏签名/过期时间戳/节点不一致 1100/403、username 校验 2000/400、不存在 3000/404、连接验证正例与幂等重放；签名类用例需现算环境变量，缺失 SKIP）
+  - `p3_open_keys.json`：后台开放密钥管理（K1–K5）静态检查（5 条 admin 路由与幂等元数据、列表不返回 secret/secret_cipher、创建与轮换仅返回一次性明文并加密存储、模块路由注册与 `MN_open_key` schema/repair/迁移同步）及未登录列表 1000/401 用例
 
 ## 运行
 
@@ -110,7 +112,7 @@ curl -H "X-MNBT-Key: $MNBT_OPEN_TEST_KEY" -H "X-MNBT-Timestamp: $ts" -H "X-MNBT-
 
 - 环境变量 `MNBT_OPEN_KEYS`：JSON 对象，`{"{key}":"{secret}",...}` 或结构化条目 `{"{key}":{"secret":"...","channel":"docker","node_ref":"1","status":1}}`
 - 或站点 `config.php` 中的 `$config['open_keys'] = ['{key}' => '{secret}']` / 结构化条目
-- 或数据库表 `MN_open_key`（`secret_cipher` 由 `mnbt_secret_encrypt()` 加密；随包 schema/repair 建表，在线升级走迁移 `database/migrations/v191_open_keys.sql`），同 key_id 以环境变量/配置优先
+- 或数据库表 `MN_open_key`（`secret_cipher` 由 `mnbt_secret_encrypt()` 加密；随包 schema/repair 建表，在线升级走迁移 `database/migrations/v190_idempotency_keys.sql`（1.90 未发版期间增量合并）），同 key_id 以环境变量/配置优先
 - 两处都未配置有效密钥时 fail-closed，所有 open 请求一律拒绝（1100）
 
 ## `/v1/open/docker/*` 开放通道（V1 Docker 切片）
@@ -134,6 +136,38 @@ export MNBT_OPEN_DOCKER_SIGNATURE_VERIFY=$(printf 'POST\n/v1/open/docker/account
 ```
 
 - Docker 测试环境变量：`MNBT_OPEN_DOCKER_KEY`、`MNBT_OPEN_DOCKER_TIMESTAMP`、`MNBT_OPEN_DOCKER_SIGNATURE_AB`（`GET /v1/open/docker/accounts/ab`）、`MNBT_OPEN_DOCKER_SIGNATURE_VERIFY`（`POST /v1/open/docker/accounts/verify`）、`MNBT_OPEN_DOCKER_SIGNATURE_MISSING`（`GET /v1/open/docker/accounts/contract-missing`）；缺任一对应变量即 SKIP
+
+## `/v1/open/hosts/*` 开放通道（V1 Host 切片）
+
+虚拟主机外部接口只保留 `/v1/open/hosts/*`（H1–H11），与 1.81 A1 `api/api.php` 共用 `HostProvisionService` 业务实现，不接收 `mn_bh`/`mn_key`/`mn_keye`/`mn_vs` 字段。节点由密钥绑定信息决定：
+
+- 密钥必须配置 `channel=host` 且 `node_ref` 为启用的 `MN_bt.btdh`；未绑定/通道不符/节点不存在或停用/请求携带 `node` 与绑定不一致均返回 `1100/403`
+- 跨节点主机操作（主机 `ssbt` 与绑定节点不一致）返回 `1100/403`；主机不存在返回 `3000/404`
+- 路径 `username` 白名单 `^[A-Za-z0-9][A-Za-z0-9._-]{5,63}$`（首字符字母数字，长度 6-64），密码不少于 6 位，日期为 `Y-m-d` 或 `0`/`0000-00-00`，非法参数返回 `2000/400` 且字段错误在 `data.errors`
+- 单位口径与 A1 一致：`webdx`/`sqldx`/`websize`/`sqlsize` 为 MB，`sizemax`/`ll` 为 GB；H8 可选字段缺省不覆盖（旧 `zjmode` 为全量覆盖）
+- 业务错误映射：重复开通 `3100/409`、本地失败 `5000/500`、上游失败（PHP 版本/建站/到期时间/删除/站点启停）`5100/502`（消息脱敏）
+- H3 只读且不返回密码等敏感字段；其余 10 条写路由 `idempotent=true`，支持 `X-Request-Id` 幂等键
+
+现算测试签名示例（服务端密钥需绑定 `channel=host` 与有效 `MN_bt.btdh`）：
+
+```bash
+sig_get() { printf 'GET\n%s\n%s\n\n' "$1" "$MNBT_OPEN_HOST_TIMESTAMP" | openssl dgst -sha256 -hmac "$MNBT_OPEN_HOST_SECRET" -r | cut -d' ' -f1; }
+export MNBT_OPEN_HOST_TIMESTAMP=$(date +%s)
+export MNBT_OPEN_HOST_SIGNATURE_AB=$(sig_get /v1/open/hosts/ab)
+export MNBT_OPEN_HOST_SIGNATURE_VERIFY=$(printf 'POST\n/v1/open/hosts/verify\n%s\n\n' "$MNBT_OPEN_HOST_TIMESTAMP" | openssl dgst -sha256 -hmac "$MNBT_OPEN_HOST_SECRET" -r | cut -d' ' -f1)
+```
+
+- Host 测试环境变量：`MNBT_OPEN_HOST_KEY`、`MNBT_OPEN_HOST_TIMESTAMP`、`MNBT_OPEN_HOST_SIGNATURE_AB`（`GET /v1/open/hosts/ab`）、`MNBT_OPEN_HOST_SIGNATURE_VERIFY`（`POST /v1/open/hosts/verify`）、`MNBT_OPEN_HOST_SIGNATURE_MISSING`（`GET /v1/open/hosts/contract-missing`）；缺任一对应变量即 SKIP
+
+## 后台开放密钥管理（K1–K5）
+
+后台 `admin` scope（Cookie + CSRF）管理 `MN_open_key`：
+
+- `GET /v1/admin/open-keys`：密钥列表，只返回 `id`/`key_id`/`name`/`channel`/`node_ref`/`status`/`last_used_at`/`created_at`，永不返回 `secret`/`secret_cipher`
+- `POST /v1/admin/open-keys`：创建密钥，校验 `name`、`channel`（`host`/`docker`）与 `node_ref` 对应节点存在；`secret` 仅本次响应返回一次明文，库内保存 `mnbt_secret_encrypt()` 密文
+- `PUT /v1/admin/open-keys/{id}`：仅允许修改 `name`/`status`
+- `POST /v1/admin/open-keys/{id}/rotate`：轮换 `secret`，新明文仅返回一次；鉴权每次请求读取数据库密钥，旧 secret 立即失效
+- `DELETE /v1/admin/open-keys/{id}`：删除密钥后立即失效
 
 ## 写操作幂等键（P2-4 / R13）
 
@@ -161,11 +195,12 @@ export MNBT_OPEN_DOCKER_SIGNATURE_VERIFY=$(printf 'POST\n/v1/open/docker/account
   - 用户支付下单：`MNBT_PAY_TYPE`、`MNBT_PAY_PROGRAM_ID`
   - 开放 API 签名：`MNBT_OPEN_TEST_KEY`、`MNBT_OPEN_TEST_TIMESTAMP`、`MNBT_OPEN_TEST_SIGNATURE`（由测试人员按上文命令现算，时间戳需在 ±300 秒内；缺任一即 SKIP）
   - Docker 开放 API 签名：`MNBT_OPEN_DOCKER_KEY`、`MNBT_OPEN_DOCKER_TIMESTAMP`、`MNBT_OPEN_DOCKER_SIGNATURE_AB`/`MNBT_OPEN_DOCKER_SIGNATURE_VERIFY`/`MNBT_OPEN_DOCKER_SIGNATURE_MISSING`（按上文命令现算；缺少对应变量即 SKIP）
+  - Host 开放 API 签名：`MNBT_OPEN_HOST_KEY`、`MNBT_OPEN_HOST_TIMESTAMP`、`MNBT_OPEN_HOST_SIGNATURE_AB`/`MNBT_OPEN_HOST_SIGNATURE_VERIFY`/`MNBT_OPEN_HOST_SIGNATURE_MISSING`（按上文命令现算；缺少对应变量即 SKIP）
   - 幂等键用例：复用 `MNBT_ADMIN_CSRF`、`MNBT_ADMIN_LOGIN_COOKIE` 与数据库 `MNBT_DB_HOST`/`MNBT_DB_NAME`（缺会话或数据库环境即 SKIP；冲突用例带 `dbDelta` 断言并需已应用 v190 迁移）
 
 ## 约定与注意
 
-- `routes-core-baseline.json` 由 `tools/route-inventory.php --write` 生成，当前为 count=204（包含 P2-3 元数据补齐、P2-4 `/v1/open/ping` 与 Docker open D1–D13）；路由或响应元数据变更后，需在具备 PHP >= 8.2 的环境执行 `php tools/route-inventory.php --write` 重新生成（勿手工编辑该基线）。
+- `routes-core-baseline.json` 由 `tools/route-inventory.php --write` 生成，当前为 count=220（包含 P2-3 元数据补齐、P2-4 `/v1/open/ping`、Docker open D1–D13、Host open H1–H11 与后台开放密钥管理 K1–K5）；路由或响应元数据变更后，需在具备 PHP >= 8.2 的环境执行 `php tools/route-inventory.php --write` 重新生成（勿手工编辑该基线）。
 - P2-6 前端响应解析：`templates/tdesign/spa/src/shared/api/http.js` 仅接受统一包络 `{success,code,msg,data,meta}`（`code` 为数字），`parseResult` 返回 `{ok,message,data,raw}`；除 `response=text` 原生文本通道（如 `/v1/user/site/rewrite`）外不再兼容旧 `qk`/字符串 `code`/A~E 数据载荷形态。A9 插件 AJAX 由插件页面 iframe 直接调用，不走 SPA `parseResult`。
 - 结构门禁 PHP 复验命令（需 PHP >= 8.2）：`php tools/check-structure.php`、`php tools/audit-routes.php`、`php tools/gen-api-docs.php --check`、`php tools/route-inventory.php --write`、`php tools/run-contracts.php`。
 - 阶段 2 P2-2 之后内部 `/v1` 接口统一返回 `success` 形状（`success/code/msg/data/meta`，`code` 为数字）；A1 `/api/api.php`（固定 1.81 主机契约）返回 `a1` 形状；`/app/v1` 返回 `a2` 形状；新 `/v1/open` 通道统一 `success` 形状。

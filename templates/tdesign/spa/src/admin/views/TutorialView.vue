@@ -14,7 +14,7 @@
           <t-tab-panel value="monitor" label="监控教程">
             <div class="tab-inner">
               <div v-if="!apiKey" class="td-form-note">
-                <b>提示:</b> 当前未配置 API 密钥,请先在「API 设置」生成密钥后再使用监控功能。
+                <b>提示:</b> 当前未配置旧版 API 密钥,请先在「旧版API」生成密钥后再使用监控功能。
               </div>
 
               <div v-for="m in monitorItems" :key="m.cmd" class="mono-block">
@@ -39,6 +39,7 @@
               <ol class="step-list">
                 <li>登录宝塔面板,进入「软件商店」搜索并安装对应版本的宝塔插件。</li>
                 <li>在 MNBT 后台「宝塔列表 → 添加宝塔」中填写宝塔面板地址、登录账号与 API Key。</li>
+                <li>按需填写该节点的建站目录（留空使用默认 Linux /www/wwwroot 或 Windows D:/wwwroot）。</li>
                 <li>确认宝塔面板已开启 API 接口,并将本服务器 IP 加入宝塔 IP 白名单。</li>
                 <li>保存后系统会自动测试连接,连接成功后即可在主机管理中调用宝塔接口。</li>
                 <li>如出现连接失败,请检查面板端口是否放行、API Key 是否正确。</li>
@@ -52,7 +53,7 @@
               <ol class="step-list">
                 <li>先在「节点与宝塔 → 宝塔列表」中添加一台可用宝塔面板。</li>
                 <li>进入「主机管理 → 添加主机」,填写主机域名、绑定目录、套餐空间等。</li>
-                <li>选择对应的宝塔面板与节点,系统将通过宝塔 API 自动创建站点。</li>
+                <li>选择对应的宝塔面板与节点,系统会按该节点的建站目录自动创建站点。</li>
                 <li>配置数据库与 FTP(可选),提交后等待系统部署完成。</li>
                 <li>部署完成后,可在主机列表中查看主机状态,并管理到期、续费等。</li>
               </ol>
@@ -65,7 +66,7 @@
               <ol class="step-list">
                 <li>下载 SWAPIDC 对接模块压缩包,解压后将文件上传至 SWAPIDC 对应目录。</li>
                 <li>在 SWAPIDC 后台「模块管理」中启用 MNBT 对接模块。</li>
-                <li>填写 MNBT 系统的 API 地址与本服务器的 API 密钥(在「API 设置」获取)。</li>
+                <li>填写 MNBT 系统的 API 地址与本服务器的旧版 API 密钥(在「旧版API」获取)。</li>
                 <li>配置对应商品与套餐,绑定到 MNBT 中的程序或主机规格。</li>
                 <li>测试下单流程,确认订单能正确回执到 MNBT 系统。</li>
               </ol>
@@ -83,7 +84,8 @@
               <ol class="step-list">
                 <li>下载魔方对接模块压缩包,按说明上传到魔方系统对应目录。</li>
                 <li>在魔方后台「服务器管理」新增服务器,接口地址填写本 MNBT 系统 API。</li>
-                <li>填入在「API 设置」中获取的 API 密钥,并配置好套餐映射。</li>
+                <li>填入在「旧版API」中获取的 API 密钥,并配置好套餐映射。</li>
+                <li>既有 mnbthost 模块走旧版接口；若使用新接口 /v1/open，请到「API 密钥」创建密钥并按渠道绑定节点。</li>
                 <li>保存后进行连接测试,确认接口通信正常。</li>
                 <li>在前台下单测试,验证开通 / 到期 / 续费流程是否同步。</li>
               </ol>

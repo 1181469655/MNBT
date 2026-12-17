@@ -72,7 +72,7 @@ final class HostProvisionController
 		}
 
 		// 目录设置
-		$mrwww = ((string)($node['btos'] ?? '') === '1' ? (string)($conf['hxi'] ?? '') : (string)($conf['hxo'] ?? '')) . '/' . $btserw;
+		$mrwww = mnbt_node_site_dir($node, $conf) . '/' . $btserw;
 		if (mb_strlen($hostUser) < 6 || mb_strlen($pass) < 6) {
 			return Response::fail(ErrorCode::VALIDATION_FAILED, '错误！账号和密码位数均不能小于6位！');
 		}

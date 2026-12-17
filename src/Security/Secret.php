@@ -39,7 +39,7 @@ function mnbt_secret_has_cipher()
 		['MN_bt', 'btmy'], ['MN_bt', 'ktmy'], ['MN_bt', 'qmk'],
 		['MN_docker_node', 'btmy'], ['MN_docker_node', 'ktmy'], ['MN_docker_node', 'qmk'],
 		['MN_config', 'mailpassword'],
-		['plg_dns_provider', 'api_secret'],
+		['MN_dns_provider', 'api_secret'],
 		['MN_plugin_respool', 'password'],
 	];
 	foreach ($targets as $t) {
@@ -84,7 +84,7 @@ function mnbt_secret_key()
 /** 密文比明文长，这些列必须留够宽度（表 => 列） */
 function mnbt_secret_columns()
 {
-	return [['MN_zj', 'pass'], ['MN_config', 'mailpassword']];
+	return [['MN_zj', 'pass'], ['MN_config', 'mailpassword'], ['MN_dns_provider', 'api_secret']];
 }
 
 /**

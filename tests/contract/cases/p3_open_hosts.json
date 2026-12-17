@@ -1,0 +1,376 @@
+[
+  {
+    "id": "p3-open-hosts-static",
+    "channel": "static",
+    "note": "Host /v1/open 通道（H1-H11）静态检查：11 条 open 路由、密钥绑定 channel=host 与 node_ref=MN_bt.btdh、禁止旧 mn_bh/mn_key 字段、统一包络与错误码映射、与 A1 共用 HostProvisionService、密码/密钥脱敏与状态查询不含敏感字段。",
+    "static_checks": [
+      {
+        "file": "src/Modules/Host/routes.php",
+        "contains": [
+          "'/v1/open/hosts/verify'",
+          "'/v1/open/hosts'",
+          "'/v1/open/hosts/{username}'",
+          "'/v1/open/hosts/{username}/suspend'",
+          "'/v1/open/hosts/{username}/unsuspend'",
+          "'/v1/open/hosts/{username}/renew'",
+          "'/v1/open/hosts/{username}/quota'",
+          "'/v1/open/hosts/{username}/password'",
+          "'/v1/open/hosts/{username}/start'",
+          "'/v1/open/hosts/{username}/stop'",
+          "'scope' => 'open'",
+          "'auth' => 'open'",
+          "OpenHostController"
+        ],
+        "regex": [
+          "/POST', '\\/v1\\/open\\/hosts\\/verify'.*'idempotent' => true/",
+          "/POST', '\\/v1\\/open\\/hosts\\/\\{username\\}\\/start'.*'idempotent' => true/",
+          "/GET', '\\/v1\\/open\\/hosts\\/\\{username\\}'[^\\n]*\\]\\);/"
+        ]
+      },
+      {
+        "file": "src/Modules/Host/Http/OpenHostController.php",
+        "contains": [
+          "HostOpenContext::fromCtx($ctx)",
+          "HostProvisionService $service",
+          "Response::validation($errors)",
+          "ErrorCode::CONFLICT",
+          "ErrorCode::UPSTREAM_ERROR",
+          "'deleted' => true",
+          "siteStart",
+          "resetPassword"
+        ],
+        "not_contains": [
+          "mn_bh",
+          "mn_key",
+          "mn_keye",
+          "mn_vs"
+        ]
+      },
+      {
+        "file": "src/Modules/Host/Open/HostOpenContext.php",
+        "contains": [
+          "OpenAuth::credential($request)",
+          "!== 'host'",
+          "SELECT * FROM MN_bt WHERE btdh=? LIMIT 1",
+          "请求节点与密钥绑定节点不一致",
+          "ErrorCode::NOT_FOUND",
+          "无权操作其他节点的账号",
+          "public static function usernameInput",
+          "public static function passwordInput",
+          "public static function quotaInput",
+          "public static function optionalQuotaInput",
+          "public static function normalizeDate"
+        ]
+      },
+      {
+        "file": "src/Modules/Host/Open/HostProvisionService.php",
+        "contains": [
+          "public function __construct(array $node, array $conf, string $date, string $source = 'api')",
+          "public function nodeInfo(): array",
+          "public function status(array $host): array",
+          "public function siteStart(string $user, array $host): array",
+          "public function siteStop(string $user, array $host): array",
+          "public function redact(string $text): string",
+          "host.started",
+          "host.stopped",
+          "'source' => $this->source"
+        ],
+        "not_contains": [
+          "\\MNBT\\Http\\",
+          "ErrorCode::",
+          "'meta' =>",
+          "api_compat",
+          "ztcx"
+        ]
+      },
+      {
+        "file": "api/api.php",
+        "contains": [
+          "new \\MNBT\\Modules\\Host\\Open\\HostProvisionService("
+        ],
+        "not_contains": [
+          "\\MNBT\\Http\\",
+          "ErrorCode::",
+          "api_compat"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p3-open-hosts-no-auth",
+    "channel": "open",
+    "note": "Host open 路由缺少签名头：统一包络 code=1000、HTTP 401。",
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/hosts/verify"
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-bad-signature",
+    "channel": "open",
+    "note": "Host open 路由签名无效：统一包络 code=1100、HTTP 403。",
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/hosts/verify",
+      "headers": {
+        "X-MNBT-Key": "contract-unknown-key",
+        "X-MNBT-Timestamp": "1700000000",
+        "X-MNBT-Signature": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-expired-timestamp",
+    "channel": "open",
+    "note": "Host open 路由时间戳过期：code=1100、HTTP 403。需要服务端配置 MNBT_OPEN_TEST_KEY 对应密钥；缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_TEST_KEY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/hosts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_TEST_KEY}",
+        "X-MNBT-Timestamp": "1700000000",
+        "X-MNBT-Signature": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "msg": "请求时间戳已过期或超前",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-username-validation",
+    "channel": "open",
+    "note": "路径 username 不满足白名单（长度不足 6）：字段级校验错误 code=2000、HTTP 400，data.errors.username 存在。需要 channel=host 的测试密钥现算 GET /v1/open/hosts/ab 签名，缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_HOST_KEY",
+      "MNBT_OPEN_HOST_TIMESTAMP",
+      "MNBT_OPEN_HOST_SIGNATURE_AB"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/hosts/ab",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_HOST_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_HOST_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_HOST_SIGNATURE_AB}"
+      }
+    },
+    "expect": {
+      "http": 400,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 2000,
+        "data.errors.username": "账号格式不正确（需匹配字母数字开头，长度 6-64，仅含 . _ -）"
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-node-mismatch",
+    "channel": "open",
+    "note": "请求携带 node 与密钥绑定节点不一致：code=1100、HTTP 403。复用 GET /v1/open/hosts/ab 的签名（查询串不参与签名）。",
+    "requires": [
+      "MNBT_OPEN_HOST_KEY",
+      "MNBT_OPEN_HOST_TIMESTAMP",
+      "MNBT_OPEN_HOST_SIGNATURE_AB"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/hosts/ab?node=other-node",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_HOST_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_HOST_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_HOST_SIGNATURE_AB}"
+      }
+    },
+    "expect": {
+      "http": 403,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1100,
+        "msg": "请求节点与密钥绑定节点不一致",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-verify-ok",
+    "channel": "open",
+    "note": "Host 连接验证正例：channel=host 且绑定启用节点的密钥签名 POST /v1/open/hosts/verify，返回 connected=true 与绑定节点 btdh。需要现算签名环境变量，缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_HOST_KEY",
+      "MNBT_OPEN_HOST_TIMESTAMP",
+      "MNBT_OPEN_HOST_SIGNATURE_VERIFY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/hosts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_HOST_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_HOST_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_HOST_SIGNATURE_VERIFY}"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "msg": "连接验证成功！",
+        "data.connected": true
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-not-found",
+    "channel": "open",
+    "note": "查询不存在的主机：code=3000、HTTP 404。需要现算 GET /v1/open/hosts/contract-missing 签名，缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_HOST_KEY",
+      "MNBT_OPEN_HOST_TIMESTAMP",
+      "MNBT_OPEN_HOST_SIGNATURE_MISSING"
+    ],
+    "request": {
+      "method": "GET",
+      "path": "/v1/open/hosts/contract-missing",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_HOST_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_HOST_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_HOST_SIGNATURE_MISSING}"
+      }
+    },
+    "expect": {
+      "http": 404,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 3000,
+        "msg": "该主机不存在",
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-idempotent-first",
+    "channel": "open",
+    "note": "Host 写路由幂等首跑：POST /v1/open/hosts/verify（idempotent=true）携带固定 X-Request-Id。需要现算签名环境变量，缺失时 SKIP。",
+    "requires": [
+      "MNBT_OPEN_HOST_KEY",
+      "MNBT_OPEN_HOST_TIMESTAMP",
+      "MNBT_OPEN_HOST_SIGNATURE_VERIFY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/hosts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_HOST_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_HOST_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_HOST_SIGNATURE_VERIFY}",
+        "X-Request-Id": "contract-open-host-verify-0001"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "data.connected": true
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  },
+  {
+    "id": "p3-open-hosts-idempotent-replay",
+    "channel": "open",
+    "note": "Host 写路由幂等重放：相同路径、请求头与 X-Request-Id，命中幂等记录时直接回放首次 JSON；表未迁移时退化为正常执行，仍返回相同成功包络。",
+    "requires": [
+      "MNBT_OPEN_HOST_KEY",
+      "MNBT_OPEN_HOST_TIMESTAMP",
+      "MNBT_OPEN_HOST_SIGNATURE_VERIFY"
+    ],
+    "request": {
+      "method": "POST",
+      "path": "/v1/open/hosts/verify",
+      "headers": {
+        "X-MNBT-Key": "${MNBT_OPEN_HOST_KEY}",
+        "X-MNBT-Timestamp": "${MNBT_OPEN_HOST_TIMESTAMP}",
+        "X-MNBT-Signature": "${MNBT_OPEN_HOST_SIGNATURE_VERIFY}",
+        "X-Request-Id": "contract-open-host-verify-0001"
+      }
+    },
+    "expect": {
+      "http": 200,
+      "shape": "success",
+      "fields": {
+        "success": true,
+        "code": 0,
+        "data.connected": true
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  }
+]

@@ -7,6 +7,7 @@ const DashboardView = () => import('@/admin/views/DashboardView.vue')
 const SettingsWebsite = () => import('@/admin/views/settings/WebsiteView.vue')
 const SettingsAdmin = () => import('@/admin/views/settings/AdminView.vue')
 const SettingsApi = () => import('@/admin/views/settings/ApiView.vue')
+const SettingsLegacyApi = () => import('@/admin/views/settings/LegacyApiView.vue')
 const SettingsMail = () => import('@/admin/views/settings/MailView.vue')
 const SettingsPanel = () => import('@/admin/views/settings/PanelView.vue')
 const SettingsMonitor = () => import('@/admin/views/settings/MonitorView.vue')
@@ -52,7 +53,8 @@ const routes = [
 
       { path: 'settings/website', name: 'settings-website', component: SettingsWebsite, meta: { title: '网站设置' } },
       { path: 'settings/admin', name: 'settings-admin', component: SettingsAdmin, meta: { title: '管理设置' } },
-      { path: 'settings/api', name: 'settings-api', component: SettingsApi, meta: { title: 'API 设置' } },
+      { path: 'settings/api', name: 'settings-api', component: SettingsApi, meta: { title: 'API 密钥' } },
+      { path: 'settings/legacy-api', name: 'settings-legacy-api', component: SettingsLegacyApi, meta: { title: '旧版API' } },
       { path: 'settings/mail', name: 'settings-mail', component: SettingsMail, meta: { title: '邮箱设置' } },
       { path: 'settings/panel', name: 'settings-panel', component: SettingsPanel, meta: { title: '控制面板' } },
       { path: 'settings/monitor', name: 'settings-monitor', component: SettingsMonitor, meta: { title: '监控设置' } },

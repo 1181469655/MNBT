@@ -28,6 +28,7 @@ final class BtNodeController
 		$ftpdz = (string)$request->input('ftpdz', '');
 		$xieyi = (string)$request->input('xieyi', '');
 		$kg = (string)$request->input('kg', '');
+		$wwwroot = $this->siteDirInput($request->input('wwwroot', ''));
 
 		// 宝塔编号(btdh)是节点寻址标识：PHP 版本管理、主机(MN_zj.ssbt)关联等都按它查询，
 		// 空编号或重复编号会导致节点解析错乱，必须强制唯一
@@ -48,11 +49,11 @@ final class BtNodeController
 
 		logjl($this->adminName(), '添加宝塔', '添加了一个编号为' . $bh . '的宝塔', '添加成功', Db::instance());
 		$ok = Db::execute(
-			'INSERT INTO `MN_bt` (`id`, `btip`, `btdk`, `btmy`, `date`, `ktmy`, `qmk`, `btdh`, `qk`, `btos`, `als`, `ptl`, `ftpdz`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+			'INSERT INTO `MN_bt` (`id`, `btip`, `btdk`, `btmy`, `date`, `ktmy`, `qmk`, `btdh`, `qk`, `btos`, `als`, `ptl`, `ftpdz`, `wwwroot`) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
 			[
 				$id, $ip, $dk, mnbt_secret_encrypt($key), $date,
 				mnbt_secret_encrypt($ktmy), mnbt_secret_encrypt($qmk),
-				$bh, $kg, $btos, $urlla, $xieyi, $ftpdz,
+				$bh, $kg, $btos, $urlla, $xieyi, $ftpdz, $wwwroot,
 			]
 		);
 		if (!$ok) {
@@ -94,6 +95,7 @@ final class BtNodeController
 			'my' => mnbt_secret_decrypt((string)($cert['btmy'] ?? '')),
 			'kg' => (string)($cert['qk'] ?? ''),
 			'btos' => (string)($cert['btos'] ?? ''),
+			'wwwroot' => (string)($cert['wwwroot'] ?? ''),
 		]);
 	}
 
@@ -105,11 +107,15 @@ final class BtNodeController
 		$key = (string)$request->input('key', '');
 		// 密钥解密失败时编辑表单回填为空，直接保存会把空字符串写进 btmy 覆盖掉原密文（永久失去节点密钥）。
 		// 提交为空且库里现存的是解不开的 enc1: 密文时，保留原密文不动。
-		$stored = Db::row('SELECT btmy FROM MN_bt WHERE id=? limit 1', [$id]);
+		$stored = Db::row('SELECT btmy, wwwroot FROM MN_bt WHERE id=? limit 1', [$id]);
 		$btmy = mnbt_secret_keep_unreadable($key, is_array($stored) ? (string)($stored['btmy'] ?? '') : '');
+		$wwwrootInput = $request->input('wwwroot', null);
+		$wwwroot = $wwwrootInput === null
+			? (is_array($stored) ? (string)($stored['wwwroot'] ?? '') : '')
+			: $this->siteDirInput($wwwrootInput);
 		logjl($this->adminName(), '修改宝塔', '对ID为' . $id . '的宝塔进行了修改', '修改成功', Db::instance());
 		$ok = Db::execute(
-			'update `MN_bt` set `btip` =?,`btdk` =?,`btmy` =?,`qk` =?,`btos` =?,`als` =?,`ptl` =?,`ftpdz` =? where `id`=?',
+			'update `MN_bt` set `btip` =?,`btdk` =?,`btmy` =?,`qk` =?,`btos` =?,`als` =?,`ptl` =?,`ftpdz` =?,`wwwroot` =? where `id`=?',
 			[
 				(string)$request->input('ip', ''),
 				(string)$request->input('dk', ''),
@@ -119,6 +125,7 @@ final class BtNodeController
 				(string)$request->input('urlla', ''),
 				(string)$request->input('xieyi', ''),
 				(string)$request->input('ftpdz', ''),
+				$wwwroot,
 				$id,
 			]
 		);
@@ -214,5 +221,11 @@ final class BtNodeController
 	private function adminName(): string
 	{
 		return CurrentUser::username() ?? '';
+	}
+
+	private function siteDirInput(mixed $raw): string
+	{
+		$dir = is_scalar($raw) ? trim(str_replace(["\r", "\n"], '', (string)$raw)) : '';
+		return mb_substr($dir, 0, 250);
 	}
 }

@@ -10,11 +10,11 @@ description: MNBT 核心路由统一响应包络、错误码命名空间、非 J
 
 ## 覆盖统计
 
-共 235 条核心路由，按 scope 分布（按 scope 字母序）：
+共 240 条核心路由，按 scope 分布（按 scope 字母序）：
 
 | Scope | 路由数 |
 | --- | --- |
-| `admin` | 106 |
+| `admin` | 111 |
 | `docker` | 18 |
 | `open` | 25 |
 | `public` | 3 |

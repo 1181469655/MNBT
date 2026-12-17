@@ -91,9 +91,24 @@ MNBT 后台「宝塔列表」→ 找到节点 → **ktmy 列**点击图标，显
 
 ---
 
+## 接入 `/v1/open/hosts/*`（推荐新对接）
+
+既有 `mnbthost` 子模块仍走冻结的 1.81 `api/api.php`（A1）；新对接或子模块 v2 应改用开放 API `/v1/open/hosts/*`（H1–H11）：
+
+1. 后台进入「系统管理 → API 密钥」（`/settings/api`，对应 `/v1/admin/open-keys`），点击「创建密钥」并选择 `channel=host`，`node_ref` 选择或填写目标节点 `MN_bt.btdh`（与服务器配置中的用户名一致）；响应中的 `secret` 只显示一次，请立即保存
+2. 每次请求携带 `X-MNBT-Key`、`X-MNBT-Timestamp`（Unix 秒）与 `X-MNBT-Signature`（`HMAC-SHA256(secret, "METHOD\nPATH\nTIMESTAMP\nRAW_BODY")`，十六进制小写）；节点由密钥绑定决定，不再传递 `mn_bh`/`mn_key`/`mn_keye`/`mn_vs`
+3. 动作映射：连接验证 `POST /v1/open/hosts/verify`、开通 `POST /v1/open/hosts`、状态/配额 `GET /v1/open/hosts/{username}`、暂停/恢复 `suspend`/`unsuspend`、续费 `renew`、删除 `DELETE`、配额 `PUT .../quota`（可选字段缺省不覆盖）、改密 `POST .../password`、站点启停 `start`/`stop`
+4. 写操作统一携带稳定 `X-Request-Id`（重试复用）以获得幂等回放；相同请求 ID 不同参数返回 `3100`
+5. 密钥可随时在后台启停或轮换（`rotate`），旧 secret 立即失效；请按密钥轮换周期同步更新对接端配置
+
+签名示例与测试环境变量见 [契约基线说明](../../tests/contract/README.md)。
+
+---
+
 ## 注意事项
 
 - 用户名使用魔方 `domain`（随机主机名），与 MNBT 现有用户不冲突
 - 虚拟主机开通为**同步建站**，无 `creating/waiting` 中间态（与 Docker 不同）
 - 配额单位为 MB（月流量口径以 MNBT 源码为准）
+- 建站目录按宝塔节点单独设置（「节点与宝塔 → 宝塔列表」编辑节点），留空回退系统默认目录
 - 部署说明见各模块自带文档：`integrations/ZJMF_CBAP/module/mnbthost/使用说明.md`、`integrations/zjmf_finance/mnbthost/README.md`

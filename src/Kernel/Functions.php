@@ -876,4 +876,19 @@ function mnbt_throttle_exceeded(string $scope, string $identity, int $max, int $
 {
 	return mnbt_throttle_count($scope, $identity, $window) >= $max;
 }
+
+/** 节点建站目录：优先节点单独配置，留空回退旧全局 hxi/hxo 与系统默认值 */
+function mnbt_node_site_dir(array $node, ?array $conf = null): string
+{
+	$dir = trim((string)($node['wwwroot'] ?? ''));
+	if ($dir === '') {
+		$conf = $conf ?? (array)($GLOBALS['conf'] ?? []);
+		$linux = (string)($node['btos'] ?? '') === '1';
+		$dir = trim((string)($linux ? ($conf['hxi'] ?? '') : ($conf['hxo'] ?? '')));
+		if ($dir === '') {
+			$dir = $linux ? '/www/wwwroot' : 'D:/wwwroot';
+		}
+	}
+	return rtrim(str_replace('\\', '/', $dir), '/');
+}
 ?>

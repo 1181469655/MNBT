@@ -703,7 +703,7 @@ function hosting_open_host($order_id)
 		return ['ok' => false, 'msg' => '无法获取该节点的 PHP 版本，请先在宝塔面板安装 PHP 或在节点管理中设置默认 PHP 版本'];
 	}
 	$mrwww = $phpVersion;
-	$mrml = ($node['btos'] == '1' ? $conf['hxi'] : $conf['hxo']) . '/' . $btserw;
+	$mrml = mnbt_node_site_dir($node, $conf) . '/' . $btserw;
 
 	// 计算到期时间（支持月/季/半年/年/两年/三年）
 	$now_ts = time();

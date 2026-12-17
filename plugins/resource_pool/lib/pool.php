@@ -881,7 +881,7 @@ function rp_open_host($pool_id, $args)
 	$now     = $date ?: date('Y-m-d H:i:s');
 	$wjler   = substr(md5($now . $hostuser . mt_rand(100, 999)), mt_rand(4, 10), 6);
 	$btserw  = 'mnbt.' . mt_rand(1, 999) . $wjler;
-	$mrml    = ($node['btos'] == '1' ? $conf['hxi'] : $conf['hxo']) . '/' . $btserw;
+	$mrml    = mnbt_node_site_dir($node, $conf) . '/' . $btserw;
 	$datae   = $expire === '' ? '0000-00-00' : $expire;
 
 	$r_data = $api->webkt($hostuser, $hostpass, $btserw, '主机', 'true', 'true', $phpVersion, $mrml);

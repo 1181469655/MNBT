@@ -57,9 +57,7 @@ final class NodeContext
 	{
 		$node = self::node();
 		$conf = (array)($GLOBALS['conf'] ?? []);
-		$isWindows = $node !== null && (string)($node['btos'] ?? '') === '1';
-		$base = $isWindows ? (string)($conf['hxi'] ?? '') : (string)($conf['hxo'] ?? '');
-		return $base . '/';
+		return mnbt_node_site_dir($node ?? [], $conf) . '/';
 	}
 
 	/**

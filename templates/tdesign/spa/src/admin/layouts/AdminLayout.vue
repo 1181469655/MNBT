@@ -119,7 +119,8 @@
             <ul class="td-side-subnav">
               <li><router-link to="/settings/website" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">网站设置</a></router-link></li>
               <li><router-link to="/settings/admin" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">管理设置</a></router-link></li>
-              <li><router-link to="/settings/api" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">API 设置</a></router-link></li>
+              <li><router-link to="/settings/api" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">API 密钥</a></router-link></li>
+              <li><router-link to="/settings/legacy-api" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">旧版API</a></router-link></li>
               <li><router-link to="/settings/mail" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">邮箱设置</a></router-link></li>
               <li><router-link to="/settings/panel" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">控制面板</a></router-link></li>
               <li><router-link to="/update" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">系统更新</a></router-link></li>

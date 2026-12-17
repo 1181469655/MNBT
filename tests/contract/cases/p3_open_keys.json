@@ -1,0 +1,104 @@
+[
+  {
+    "id": "p3-open-keys-static",
+    "channel": "static",
+    "note": "开放密钥管理（K1-K5）静态检查：后台 5 条 admin 路由与幂等元数据、列表不返回 secret_cipher/secret、创建与轮换使用 mnbt_secret_encrypt 仅返回一次性明文、模块路由已注册、MN_open_key schema/repair/迁移/安装清单同步。",
+    "static_checks": [
+      {
+        "file": "src/Modules/OpenKey/routes.php",
+        "contains": [
+          "'/v1/admin/open-keys'",
+          "'/v1/admin/open-keys/{id}'",
+          "'/v1/admin/open-keys/{id}/rotate'",
+          "'scope' => 'admin'",
+          "'auth' => 'admin'",
+          "OpenKeyController"
+        ],
+        "regex": [
+          "/POST', '\\/v1\\/admin\\/open-keys'.*'idempotent' => true/",
+          "/PUT', '\\/v1\\/admin\\/open-keys\\/\\{id\\}'.*'idempotent' => true/",
+          "/POST', '\\/v1\\/admin\\/open-keys\\/\\{id\\}\\/rotate'.*'idempotent' => true/",
+          "/DELETE', '\\/v1\\/admin\\/open-keys\\/\\{id\\}'.*'idempotent' => true/"
+        ]
+      },
+      {
+        "file": "src/Modules/OpenKey/Http/OpenKeyController.php",
+        "contains": [
+          "private const COLUMNS = '`id`,`key_id`,`name`,`channel`,`node_ref`,`status`,`last_used_at`,`created_at`';",
+          "mnbt_secret_encrypt($secret)",
+          "INSERT INTO `MN_open_key`",
+          "UPDATE `MN_open_key` SET `secret_cipher`=?",
+          "DELETE FROM `MN_open_key` WHERE `id`=? LIMIT 1",
+          "Response::validation($errors)",
+          "ErrorCode::NOT_FOUND",
+          "ErrorCode::SERVER_ERROR",
+          "$data['secret'] = $secret;",
+          "SELECT id FROM `MN_bt` WHERE `btdh`=? LIMIT 1",
+          "SELECT id FROM `MN_docker_node` WHERE `id`=? LIMIT 1"
+        ],
+        "not_contains": [
+          "mnbt_log",
+          "error_log"
+        ]
+      },
+      {
+        "file": "src/Modules/routes.php",
+        "contains": [
+          "require_once __DIR__ . '/OpenKey/routes.php';"
+        ]
+      },
+      {
+        "file": "src/Http/OpenAuth.php",
+        "contains": [
+          "SELECT `key_id`,`secret_cipher`,`channel`,`node_ref`,`status` FROM `MN_open_key`",
+          "mnbt_secret_decrypt",
+          "UPDATE `MN_open_key` SET `last_used_at`=?"
+        ]
+      },
+      {
+        "file": "database/schema.sql",
+        "contains": [
+          "CREATE TABLE `MN_open_key`",
+          "`secret_cipher` varchar(255)",
+          "`channel` varchar(16)",
+          "`node_ref` varchar(64)",
+          "UNIQUE KEY `uk_key_id` (`key_id`)"
+        ]
+      },
+      {
+        "file": "database/repair.sql",
+        "contains": [
+          "CREATE TABLE IF NOT EXISTS `MN_open_key`"
+        ]
+      },
+      {
+        "file": "src/Installer/SchemaStep.php",
+        "contains": [
+          "'MN_open_key'"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "p3-open-keys-list-no-auth",
+    "channel": "internal",
+    "note": "后台开放密钥列表未登录：统一包络 code=1000、HTTP 401。",
+    "request": {
+      "method": "GET",
+      "path": "/v1/admin/open-keys"
+    },
+    "expect": {
+      "http": 401,
+      "shape": "success",
+      "fields": {
+        "success": false,
+        "code": 1000,
+        "data": null
+      }
+    },
+    "normalize": [
+      "meta.ts",
+      "meta.request_id"
+    ]
+  }
+]
