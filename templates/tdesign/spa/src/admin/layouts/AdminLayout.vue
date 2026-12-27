@@ -60,7 +60,19 @@
               <li><router-link to="/baota" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">宝塔列表</a></router-link></li>
               <li><router-link to="/baota/add" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">添加宝塔</a></router-link></li>
               <li><router-link to="/node" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">节点列表</a></router-link></li>
-              <li><router-link to="/node/scan" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">违禁词扫描</a></router-link></li>
+            </ul>
+          </li>
+
+          <li class="td-side-submenu" :class="{ open: openGroups.hostsec }">
+            <a href="javascript:;" @click="toggleGroup('hostsec')">
+              <i class="mdi mdi-shield-check"></i><span>主机安全</span>
+              <i class="td-arrow mdi" :class="openGroups.hostsec ? 'mdi-chevron-down' : 'mdi-chevron-right'"></i>
+            </a>
+            <ul class="td-side-subnav">
+              <li><router-link to="/hostsec/check" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">违禁词检查</a></router-link></li>
+              <li><router-link to="/hostsec/records" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">检查记录</a></router-link></li>
+              <li><router-link to="/hostsec/words" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">词库设置</a></router-link></li>
+              <li><router-link to="/hostsec/policies" custom v-slot="{ navigate, isActive }"><a href="javascript:;" :class="{ active: isActive }" @click="navigate">处置策略</a></router-link></li>
             </ul>
           </li>
 
@@ -256,6 +268,7 @@ const pluginMenuRef = ref(null)
 const openGroups = reactive({
   host: false,
   node: false,
+  hostsec: false,
   docker: false,
   domain: false,
   deploy: false,

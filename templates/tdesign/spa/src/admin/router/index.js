@@ -18,7 +18,11 @@ const HostAddView = () => import('@/admin/views/host/HostAddView.vue')
 const BaotaListView = () => import('@/admin/views/baota/BaotaListView.vue')
 const BaotaAddView = () => import('@/admin/views/baota/BaotaAddView.vue')
 const NodeListView = () => import('@/admin/views/node/NodeListView.vue')
-const NodeScanView = () => import('@/admin/views/node/NodeScanView.vue')
+
+const HostSecCheckView = () => import('@/admin/views/hostsec/HostSecCheckView.vue')
+const HostSecRecordsView = () => import('@/admin/views/hostsec/HostSecRecordsView.vue')
+const HostSecWordsView = () => import('@/admin/views/hostsec/HostSecWordsView.vue')
+const HostSecPoliciesView = () => import('@/admin/views/hostsec/HostSecPoliciesView.vue')
 
 const ProgramListView = () => import('@/admin/views/program/ProgramListView.vue')
 const ProgramAddView = () => import('@/admin/views/program/ProgramAddView.vue')
@@ -65,7 +69,11 @@ const routes = [
       { path: 'baota', name: 'baota', component: BaotaListView, meta: { title: '宝塔列表' } },
       { path: 'baota/add', name: 'baota-add', component: BaotaAddView, meta: { title: '添加宝塔' } },
       { path: 'node', name: 'node', component: NodeListView, meta: { title: '节点列表' } },
-      { path: 'node/scan', name: 'node-scan', component: NodeScanView, meta: { title: '违禁词扫描' } },
+
+      { path: 'hostsec/check', name: 'hostsec-check', component: HostSecCheckView, meta: { title: '违禁词检查' } },
+      { path: 'hostsec/records', name: 'hostsec-records', component: HostSecRecordsView, meta: { title: '检查记录' } },
+      { path: 'hostsec/words', name: 'hostsec-words', component: HostSecWordsView, meta: { title: '词库设置' } },
+      { path: 'hostsec/policies', name: 'hostsec-policies', component: HostSecPoliciesView, meta: { title: '处置策略' } },
 
       { path: 'docker/node', name: 'docker-node', component: DockerNodeView, meta: { title: 'Docker 节点' } },
       { path: 'docker/node/add', name: 'docker-node-add', component: DockerNodeAddView, meta: { title: '添加 Docker 节点' } },

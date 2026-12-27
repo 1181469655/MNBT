@@ -20,10 +20,16 @@ from datetime import datetime
 from urllib.parse import urlparse
 from stats_collector import init_stats_db, collect_site_stats
 
+try:
+    import ahocorasick  # pyahocorasick（MIT），有 C 扩展时优先使用
+except ImportError:
+    ahocorasick = None
+
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(BASE_DIR, "config.json")
 INDEX_DB_PATH = os.path.join(BASE_DIR, "file_index.db")
+WORDS_CACHE_PATH = os.path.join(BASE_DIR, "hostsec_words.json")
 WORKER_LOG_PATH = os.path.join(BASE_DIR, "worker.log")
 
 _logger = None
@@ -212,16 +218,40 @@ def heartbeat(config):
     })
 
 
-def get_forbidden_config(config):
-    """从 MNBT 获取违禁词扫描配置"""
+def get_hostsec_words(config):
+    """从 MNBT 获取主机安全词库（按版本缓存到本地，避免每任务传全量词表）"""
+    local_version = ""
     try:
-        response = signed_post(config, "get_config", {})
+        if os.path.exists(WORDS_CACHE_PATH):
+            with open(WORDS_CACHE_PATH, "r", encoding="utf-8") as handle:
+                local_version = str(json.load(handle).get("version", ""))
+    except Exception:
+        pass
+    try:
+        response = signed_post(config, "get_words", {"version": local_version})
         if not response.get("success"):
-            return None
-        return response.get("data", {}).get("forbidden_scan", {})
+            raise ValueError("get_words 返回失败")
+        payload = response.get("data") or {}
+        words = payload.get("words")
+        if words is None:
+            # 老版本服务端没有 get_words 动作：用本地缓存兜底
+            if os.path.exists(WORDS_CACHE_PATH):
+                with open(WORDS_CACHE_PATH, "r", encoding="utf-8") as handle:
+                    return json.load(handle).get("words", [])
+            return []
+        if str(payload.get("version", "")) != local_version:
+            with open(WORDS_CACHE_PATH, "w", encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False)
+        return words
     except Exception as e:
-        print(now_text(), "获取违禁词配置失败：", e, file=sys.stderr)
-        return None
+        print(now_text(), "获取主机安全词库失败：", e, file=sys.stderr)
+        if os.path.exists(WORDS_CACHE_PATH):
+            try:
+                with open(WORDS_CACHE_PATH, "r", encoding="utf-8") as handle:
+                    return json.load(handle).get("words", [])
+            except Exception:
+                pass
+        return []
 
 
 def pull_task(config):
@@ -384,14 +414,92 @@ def parse_skip_exts(skip_exts_str):
     return set(exts) or DEFAULT_SKIP_EXTS.copy()
 
 
-def parse_keywords(content):
-    """解析违禁词内容，每行一个"""
-    keywords = []
-    for line in content.split("\n"):
-        line = line.strip()
-        if line and not line.startswith("#"):
-            keywords.append(line)
-    return keywords
+_FULLWIDTH_ASCII = {chr(0xFF01 + i): chr(0x21 + i) for i in range(0x5E)}
+_FULLWIDTH_ASCII["\u3000"] = " "
+_INVISIBLE = set("\u200b\u200c\u200d\u200e\u200f\ufeff")
+
+
+def normalize_text(text):
+    """与服务端 WordService::normalize 一致：全角转半角、去空白/零宽字符、统一小写。
+    返回 (归一化文本, 归一化索引 -> 原文索引) 以便截取原文上下文。"""
+    out = []
+    mapping = []
+    for i, ch in enumerate(text):
+        ch = _FULLWIDTH_ASCII.get(ch, ch)
+        if ch.isspace() or ch in _INVISIBLE:
+            continue
+        out.append(ch.lower())
+        mapping.append(i)
+    return "".join(out), mapping
+
+
+class WordMatcher:
+    """Aho-Corasick 匹配器；无 pyahocorasick 时用简单 trie 兜底。
+    词条格式：{"w": 归一化词, "c": 分类, "l": 等级}"""
+
+    def __init__(self, words):
+        self.words = []
+        seen = set()
+        for item in words or []:
+            if not isinstance(item, dict):
+                continue
+            word = normalize_text(str(item.get("w", "")))[0]
+            if not word or word in seen:
+                continue
+            seen.add(word)
+            self.words.append((word, str(item.get("c", "")), max(1, min(4, int(item.get("l", 1))))))
+        self._ac = None
+        self._trie = None
+        if ahocorasick is not None:
+            try:
+                auto = ahocorasick.Automaton()
+                for idx, (word, _c, _l) in enumerate(self.words):
+                    auto.add_word(word, idx)
+                auto.make_automaton()
+                self._ac = auto
+            except Exception:
+                self._ac = None
+        if self._ac is None:
+            self._trie = {}
+            for idx, (word, _c, _l) in enumerate(self.words):
+                node = self._trie
+                for ch in word:
+                    node = node.setdefault(ch, {})
+                node["\x00idx"] = idx
+
+    def scan(self, text):
+        """返回 [(起始位置, 长度, 分类, 等级)]，位置是原文下标"""
+        normalized, mapping = normalize_text(text)
+        found = []
+        if not normalized or not mapping:
+            return found
+        if self._ac is not None:
+            for end_idx, word_idx in self._ac.iter(normalized):
+                word = self.words[word_idx][0]
+                start = end_idx - len(word) + 1
+                if 0 <= start < len(mapping):
+                    found.append((mapping[start], len(word), self.words[word_idx][1], self.words[word_idx][2]))
+        else:
+            for start in range(len(normalized)):
+                node = self._trie
+                for pos in range(start, len(normalized)):
+                    node = node.get(normalized[pos])
+                    if node is None:
+                        break
+                    if "\x00idx" in node:
+                        word_idx = node["\x00idx"]
+                        found.append((mapping[start], pos - start + 1,
+                                      self.words[word_idx][1], self.words[word_idx][2]))
+        # 同一位置同等级只保留一次，避免词库里包含关系造成刷屏
+        uniq = set()
+        result = []
+        for item in found:
+            key = (item[0], item[3])
+            if key in uniq:
+                continue
+            uniq.add(key)
+            result.append(item)
+        return result
 
 
 def iter_scan_files(root, max_file_size, skip_dirs=None, skip_exts=None):
@@ -448,28 +556,35 @@ def excerpt_for_line(line, keyword, width=80):
     return line[start:end].strip()
 
 
-def scan_single_file(path, root, keywords, max_matches, scan_mode, _match_lock, _matches, stop_event):
-    """单文件扫描函数（线程池调用），返回 (path, file_matches, error)"""
+def scan_single_file(path, root, matcher, domain, category_level, max_matches, scan_mode, _match_lock, _matches, stop_event):
+    """单文件扫描（线程池调用），返回 (path, file_matches, error)"""
     if stop_event.is_set():
         return path, [], None
     try:
         file_matches = []
+        relative_path = os.path.relpath(path, root)
         with open(path, "r", encoding="utf-8", errors="ignore") as handle:
             for line_no, line in enumerate(handle, 1):
                 if stop_event.is_set():
                     break
-                for keyword in keywords:
-                    if keyword in line:
-                        relative_path = os.path.relpath(path, root)
-                        file_matches.append({
-                            "site": relative_path,
-                            "type": "file",
-                            "path": relative_path,
-                            "line": line_no,
-                            "keyword": keyword,
-                            "excerpt": excerpt_for_line(line, keyword),
-                        })
+                for start, length, category, level in matcher.scan(line):
+                    keyword = line[start:start + length]
+                    left = max(0, start - 40)
+                    right = min(len(line), start + length + 40)
+                    file_matches.append({
+                        "site": domain,
+                        "type": "file",
+                        "path": relative_path,
+                        "line": line_no,
+                        "keyword": keyword,
+                        "category": category,
+                        "level": level,
+                        "excerpt": line[left:right].strip(),
+                    })
+                    if len(file_matches) >= max_matches:
                         break
+                if len(file_matches) >= max_matches:
+                    break
         try:
             update_file_index(path, scan_mode)
         except Exception:
@@ -493,41 +608,34 @@ def collect_scan_files(root, max_file_size, skip_dirs, skip_exts,
     return all_files
 
 
-def forbidden_scan_incremental(root, keywords, max_file_size, max_matches,
-                               skip_dirs=None, skip_exts=None,
-                               scan_changed_only=True, scan_mode="incremental",
-                               thread_count=None):
-    """多线程增量扫描违禁词"""
-    root = os.path.abspath(root)
-    if not keywords:
-        raise ValueError("违禁词列表为空")
+def hostsec_scan(domain, site_dir, words, max_file_size, max_matches,
+                 skip_dirs=None, skip_exts=None, scan_changed_only=False,
+                 scan_mode="full", thread_count=None):
+    """按域名审查站点根目录：返回带分类/等级的命中记录"""
+    root = os.path.abspath(site_dir)
+    matcher = WordMatcher(words)
+    if not matcher.words:
+        raise ValueError("词库列表为空")
     if not os.path.isdir(root):
-        raise ValueError("扫描目录不存在")
+        raise ValueError("站点目录不存在：" + root)
 
     if thread_count is None:
         thread_count = SCAN_THREAD_COUNT
 
-    log_info("开始%s扫描：root=%s, 线程数=%d, 关键词=%d个, max_matches=%d",
-             "全量" if scan_mode == "full" else "增量",
-             root, thread_count, len(keywords), max_matches)
+    log_info("开始域名检查：domain=%s, root=%s, 线程数=%d, 词条=%d个, max_matches=%d",
+             domain, root, thread_count, len(matcher.words), max_matches)
 
     start_time = time.time()
     all_files = collect_scan_files(root, max_file_size, skip_dirs, skip_exts,
                                    scan_changed_only, scan_mode)
     total_files = len(all_files)
     if total_files == 0:
-        log_info("没有需要扫描的文件，直接结束")
         return {
-            "site": os.path.basename(root),
+            "site": domain,
             "summary": {
-                "scanned_files": 0,
-                "scanned_rows": 0,
-                "matches": 0,
-                "finished_at": now_text(),
-                "scan_mode": scan_mode,
-                "duration_sec": 0,
-                "thread_count": thread_count,
-                "total_files": 0,
+                "scanned_files": 0, "scanned_rows": 0, "matches": 0,
+                "finished_at": now_text(), "scan_mode": scan_mode,
+                "duration_sec": 0, "thread_count": thread_count, "total_files": 0,
             },
             "matches": [],
         }
@@ -543,29 +651,23 @@ def forbidden_scan_incremental(root, keywords, max_file_size, max_matches,
         nonlocal scanned_count, error_count, last_progress_time
         with match_lock:
             scanned_count += 1
-            if _file_matches:
-                if len(matches) < max_matches:
-                    remaining = max_matches - len(matches)
-                    matches.extend(_file_matches[:remaining])
-                    if len(matches) >= max_matches:
-                        stop_event.set()
-                        log_info("命中数已达上限 %d，停止扫描", max_matches)
+            if _file_matches and len(matches) < max_matches:
+                matches.extend(_file_matches[:max_matches - len(matches)])
+                if len(matches) >= max_matches:
+                    stop_event.set()
+                    log_info("命中数已达上限 %d，停止扫描", max_matches)
             now = time.time()
             if now - last_progress_time >= SCAN_PROGRESS_INTERVAL:
                 last_progress_time = now
-                pct = (scanned_count / total_files) * 100 if total_files > 0 else 0
-                log_info("扫描进度：%d/%d (%.1f%%), 当前命中 %d 条",
-                         scanned_count, total_files, pct, len(matches))
+                pct = (scanned_count / total_files) * 100 if total_files else 0
+                log_info("检查进度：%d/%d (%.1f%%), 当前命中 %d 条", scanned_count, total_files, pct, len(matches))
 
     thread_count = min(thread_count, max(1, total_files))
-    log_info("启动 %d 个扫描线程，共 %d 个文件待扫描", thread_count, total_files)
-
-    with ThreadPoolExecutor(max_workers=thread_count, thread_name_prefix="scan_worker") as executor:
+    with ThreadPoolExecutor(max_workers=thread_count, thread_name_prefix="hostsec") as executor:
         future_map = {executor.submit(
-            scan_single_file, path, root, keywords, max_matches,
+            scan_single_file, path, root, matcher, domain, {}, max_matches,
             scan_mode, match_lock, matches, stop_event
         ): path for path in all_files}
-
         for future in as_completed(future_map):
             path = future_map[future]
             try:
@@ -577,7 +679,6 @@ def forbidden_scan_incremental(root, keywords, max_file_size, max_matches,
             except Exception as e:
                 error_count += 1
                 log_error("扫描任务异常 %s: %s", path, e)
-
             if stop_event.is_set():
                 for f in future_map:
                     f.cancel()
@@ -585,11 +686,10 @@ def forbidden_scan_incremental(root, keywords, max_file_size, max_matches,
 
     duration = time.time() - start_time
     speed = scanned_count / duration if duration > 0 else 0
-    log_info("扫描完成：扫描文件 %d 个，出错 %d 个，命中 %d 条，耗时 %.1f 秒 (%.1f 文件/秒)",
-             scanned_count, error_count, len(matches), duration, speed)
-
+    log_info("域名检查完成：文件 %d 个，出错 %d 个，命中 %d 条，耗时 %.1f 秒",
+             scanned_count, error_count, len(matches), duration)
     return {
-        "site": os.path.basename(root),
+        "site": domain,
         "summary": {
             "scanned_files": scanned_count,
             "scanned_rows": 0,
@@ -600,6 +700,7 @@ def forbidden_scan_incremental(root, keywords, max_file_size, max_matches,
             "thread_count": thread_count,
             "total_files": total_files,
             "error_count": error_count,
+            "truncated": len(matches) >= max_matches,
             "speed_files_per_sec": round(speed, 2),
         },
         "matches": matches,
@@ -609,88 +710,34 @@ def forbidden_scan_incremental(root, keywords, max_file_size, max_matches,
 # ==================== 任务执行 ====================
 
 def execute_task(task, config):
-    """执行任务"""
+    """执行任务（主机安全只接受服务端下发的域名检查任务）"""
     action = task.get("action")
     payload = task.get("payload") or {}
 
     if action == "ping":
         return {"message": "pong", "time": now_text()}
 
-    if action == "forbidden_scan":
-        # 兼容旧的扫描方式
-        return forbidden_scan_incremental(
-            root=payload["root"],
-            keywords=payload.get("keywords", []),
+    if action == "domain_scan":
+        domain = str(payload.get("domain") or payload.get("site") or "")
+        site_dir = str(payload.get("site_dir") or "")
+        if not domain or not site_dir:
+            raise ValueError("domain_scan 缺少域名或站点目录")
+        words = payload.get("keywords")
+        if words is None:
+            words = get_hostsec_words(config)
+        return hostsec_scan(
+            domain=domain,
+            site_dir=site_dir,
+            words=words,
             max_file_size=int(payload.get("max_file_size", 5 * 1024 * 1024)),
             max_matches=int(payload.get("max_matches", 1000)),
-            scan_changed_only=payload.get("scan_changed_only", True),
-            scan_mode=payload.get("scan_mode", "incremental"),
+            skip_dirs=parse_skip_dirs(payload.get("skip_dirs")),
+            skip_exts=parse_skip_exts(payload.get("skip_exts")),
+            scan_changed_only=bool(payload.get("scan_changed_only", False)),
+            scan_mode=payload.get("scan_mode", "full"),
         )
 
     raise ValueError("不支持的任务类型：" + str(action))
-
-
-def run_forbidden_scan(config):
-    """自动执行违禁词扫描任务"""
-    fb_config = get_forbidden_config(config)
-    if not fb_config or not fb_config.get("enabled"):
-        return
-
-    keywords = parse_keywords(fb_config.get("content", ""))
-    if not keywords:
-        log_info("违禁词列表为空，跳过扫描")
-        return
-
-    log_info("开始执行自动违禁词扫描")
-    init_index_db()
-    clean_orphaned_index(fb_config.get("scan_dir", "/www/wwwroot"))
-
-    task_id = f"scan_auto_{int(time.time())}"
-
-    try:
-        result = forbidden_scan_incremental(
-            root=fb_config.get("scan_dir", "/www/wwwroot"),
-            keywords=keywords,
-            max_file_size=fb_config.get("max_file_size", 5242880),
-            max_matches=fb_config.get("max_matches", 1000),
-            skip_dirs=parse_skip_dirs(fb_config.get("skip_dirs")),
-            skip_exts=parse_skip_exts(fb_config.get("skip_exts")),
-            scan_changed_only=fb_config.get("scan_changed_only", True),
-            scan_mode="incremental",
-        )
-        report_result(config, task_id, "success", result)
-        summary = result["summary"]
-        log_info("自动违禁词扫描完成：扫描文件 %d 个，命中 %d 条，耗时 %.1f 秒",
-                 summary["scanned_files"], summary["matches"], summary.get("duration_sec", 0))
-    except Exception as e:
-        report_result(config, task_id, "failed", {}, str(e))
-        log_error("自动违禁词扫描失败：%s", e, exc_info=True)
-
-
-_last_full_scan_minute = None
-
-def should_run_full_scan(fb_config):
-    """判断是否应该进行全量扫描（同一分钟仅触发一次）"""
-    global _last_full_scan_minute
-    if not fb_config or not fb_config.get("full_scan_enabled"):
-        return False
-
-    cron_str = fb_config.get("full_scan_cron", "0 3 * * *")
-    try:
-        parts = cron_str.split()
-        if len(parts) >= 2:
-            minute, hour = parts[0], parts[1]
-            now = datetime.now()
-            if now.minute == int(minute) and now.hour == int(hour):
-                key = now.strftime("%Y%m%d%H%M")
-                if _last_full_scan_minute == key:
-                    return False
-                _last_full_scan_minute = key
-                return True
-    except (ValueError, IndexError):
-        pass
-
-    return False
 
 
 def run_once(config):
@@ -710,20 +757,7 @@ def run_once(config):
     except Exception as exc:
         log_error("collect_site_stats 异常：%s", exc, exc_info=True)
 
-    log_info("步骤3: get_forbidden_config")
-    fb_config = get_forbidden_config(config)
-    if fb_config and fb_config.get("enabled"):
-        log_info("违禁词扫描已启用，检查是否需要扫描")
-        if should_run_full_scan(fb_config):
-            log_info("执行全量扫描...")
-            run_forbidden_scan_with_mode(config, "full")
-        else:
-            log_info("执行增量扫描...")
-            run_forbidden_scan_with_mode(config, "incremental")
-    else:
-        log_info("违禁词扫描未启用或配置为空")
-
-    log_info("步骤4: pull_task")
+    log_info("步骤3: pull_task（域名检查由服务端按域名下发，不再自动全盘扫描）")
     try:
         task = pull_task(config)
         log_debug("pull_task 成功")
@@ -737,7 +771,7 @@ def run_once(config):
         return
 
     task_id = task.get("task_id")
-    log_info("步骤5: 执行任务 %s (action=%s)", task_id, task.get("action"))
+    log_info("步骤4: 执行任务 %s (action=%s)", task_id, task.get("action"))
     try:
         result = execute_task(task, config)
         report_result(config, task_id, "success", result)
@@ -749,58 +783,8 @@ def run_once(config):
     log_info("====== 工作周期结束 ======")
 
 
-def run_forbidden_scan_with_mode(config, scan_mode):
-    """按指定模式执行违禁词扫描"""
-    fb_config = get_forbidden_config(config)
-    if not fb_config or not fb_config.get("enabled"):
-        log_info("违禁词扫描未启用，跳过 %s 扫描", scan_mode)
-        return
-
-    keywords = parse_keywords(fb_config.get("content", ""))
-    if not keywords:
-        log_info("违禁词列表为空，跳过扫描")
-        return
-
-    log_info("开始%s违禁词扫描", "全量" if scan_mode == "full" else "增量")
-    init_index_db()
-    clean_orphaned_index(fb_config.get("scan_dir", "/www/wwwroot"))
-
-    task_id = f"scan_{scan_mode}_{int(time.time())}"
-
-    try:
-        result = forbidden_scan_incremental(
-            root=fb_config.get("scan_dir", "/www/wwwroot"),
-            keywords=keywords,
-            max_file_size=fb_config.get("max_file_size", 5242880),
-            max_matches=fb_config.get("max_matches", 1000),
-            skip_dirs=parse_skip_dirs(fb_config.get("skip_dirs")),
-            skip_exts=parse_skip_exts(fb_config.get("skip_exts")),
-            scan_changed_only=(scan_mode != "full"),
-            scan_mode=scan_mode,
-        )
-        report_result(config, task_id, "success", result)
-        summary = result["summary"]
-        log_info("%s扫描完成：扫描文件 %d 个，命中 %d 条，耗时 %.1f 秒",
-                 "全量" if scan_mode == "full" else "增量",
-                 summary["scanned_files"], summary["matches"],
-                 summary.get("duration_sec", 0))
-    except Exception as e:
-        report_result(config, task_id, "failed", {}, str(e))
-        log_error("%s扫描失败：%s", "全量" if scan_mode == "full" else "增量", e, exc_info=True)
-
-
-def do_full_scan(config):
-    """执行一次全量扫描"""
-    fb_config = get_forbidden_config(config)
-    if not fb_config or not fb_config.get("enabled"):
-        log_warn("违禁词扫描未启用，无法执行全量扫描")
-        return
-    run_forbidden_scan_with_mode(config, "full")
-
-
 def main():
     once = "--once" in sys.argv
-    full_scan = "--full-scan" in sys.argv
 
     setup_worker_log()
 
@@ -816,12 +800,6 @@ def main():
     config = load_config()
     log_info("配置加载完成, mnbt_url=%s, node_id=%s",
              config.get("mnbt_url", ""), config.get("node_id", ""))
-
-    if full_scan:
-        log_info("执行全量扫描...")
-        do_full_scan(config)
-        log_info("全量扫描完成")
-        return
 
     while True:
         try:

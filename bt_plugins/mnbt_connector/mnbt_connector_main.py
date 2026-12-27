@@ -460,20 +460,10 @@ class mnbt_connector_main(StatsAPIMixin):
             }
 
     def trigger_full_scan(self, args):
-        config = self._read_config()
-        if not config.get("mnbt_url"):
-            return {"status": False, "msg": "未配置 MNBT 地址"}
-
-        result = subprocess.run(
-            [sys.executable, self.worker_path, "--full-scan"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            timeout=300,
-        )
+        # V1.91 起取消本地全盘扫描：检查任务由 MNBT 后台「主机安全」按域名下发
         return {
-            "status": result.returncode == 0,
-            "msg": "全量扫描已触发" if result.returncode == 0 else result.stderr,
+            "status": True,
+            "msg": "已迁移到按域名检查：请在 MNBT 后台「主机安全 → 违禁词检查」选择域名发起",
         }
 
 

@@ -176,44 +176,6 @@ function mnbt_node_clip($value, $maxLength) {
     return substr($value, 0, $maxLength);
 }
 
-function mnbt_node_match_target($match) {
-    $type = $match['type'] ?? 'file';
-    if ($type === 'database') {
-        $table = $match['table'] ?? '';
-        $field = $match['field'] ?? '';
-        $recordId = isset($match['record_id']) ? '#' . $match['record_id'] : '';
-        return trim($table . '.' . $field . $recordId, '.');
-    }
-    if ($type === 'log') return (string)($match['path'] ?? $match['url'] ?? '');
-    return (string)($match['path'] ?? '');
-}
-
-function mnbt_node_normalize_forbidden_report($payload) {
-    $payload = mnbt_node_normalize_json($payload);
-    $summary = isset($payload['summary']) && is_array($payload['summary']) ? $payload['summary'] : [];
-    $matches = isset($payload['matches']) && is_array($payload['matches']) ? $payload['matches'] : [];
-    $normalizedMatches = [];
-    foreach ($matches as $match) {
-        if (!is_array($match)) continue;
-        $normalizedMatches[] = [
-            'site' => mnbt_node_clip($match['site'] ?? ($payload['site'] ?? ''), 250),
-            'type' => mnbt_node_clip($match['type'] ?? 'file', 30),
-            'target' => mnbt_node_clip(mnbt_node_match_target($match), 1000),
-            'line' => max(0, (int)($match['line'] ?? 0)),
-            'keyword' => mnbt_node_clip($match['keyword'] ?? '', 250),
-            'excerpt' => mnbt_node_clip($match['excerpt'] ?? '', 200),
-        ];
-    }
-    if (!isset($summary['matches'])) $summary['matches'] = count($normalizedMatches);
-    if (!isset($summary['scanned_files'])) $summary['scanned_files'] = 0;
-    if (!isset($summary['scanned_rows'])) $summary['scanned_rows'] = 0;
-    return [
-        'site' => mnbt_node_clip($payload['site'] ?? '', 250),
-        'summary' => $summary,
-        'matches' => $normalizedMatches,
-    ];
-}
-
 function mnbt_node_cleanup_nonces($DB) {
     $cutoff = date('Y-m-d H:i:s', time() - 600);
     $DB->query_prepare("DELETE FROM `MN_node_nonce` WHERE `created_at` < ?", [$cutoff]);
@@ -265,35 +227,6 @@ function mnbt_node_pull_task($DB, $nodeId) {
     ];
 }
 
-function mnbt_node_store_forbidden_report($DB, $nodeId, $taskId, $payload, $status = 'success') {
-    $report = mnbt_node_normalize_forbidden_report($payload);
-    $summary = $report['summary'];
-    $now = date('Y-m-d H:i:s');
-    $DB->query_prepare("DELETE FROM `MN_forbidden_scan` WHERE `task_id`=?", [$taskId]);
-    $DB->query_prepare("DELETE FROM `MN_forbidden_match` WHERE `task_id`=?", [$taskId]);
-    $DB->query_prepare(
-        "INSERT INTO `MN_forbidden_scan` (`task_id`,`node_id`,`site`,`status`,`scanned_files`,`scanned_rows`,`matches_count`,`summary`,`created_at`,`updated_at`) VALUES (?,?,?,?,?,?,?,?,?,?)",
-        [
-            $taskId,
-            $nodeId,
-            $report['site'],
-            $status,
-            (int)($summary['scanned_files'] ?? 0),
-            (int)($summary['scanned_rows'] ?? 0),
-            (int)($summary['matches'] ?? count($report['matches'])),
-            json_encode($summary, JSON_UNESCAPED_UNICODE),
-            $now,
-            $now,
-        ]
-    );
-    foreach ($report['matches'] as $match) {
-        $DB->query_prepare(
-            "INSERT INTO `MN_forbidden_match` (`task_id`,`node_id`,`site`,`match_type`,`target`,`line_no`,`keyword`,`excerpt`,`created_at`) VALUES (?,?,?,?,?,?,?,?,?)",
-            [$taskId, $nodeId, $match['site'], $match['type'], $match['target'], $match['line'], $match['keyword'], $match['excerpt'], $now]
-        );
-    }
-}
-
 function mnbt_node_report_result($DB, $nodeId, $payload) {
     $taskId = (string)($payload['task_id'] ?? '');
     if ($taskId === '') return [false, '缺少任务ID'];
@@ -302,8 +235,16 @@ function mnbt_node_report_result($DB, $nodeId, $payload) {
     $status = (($payload['status'] ?? 'success') === 'failed') ? 'failed' : 'success';
     $result = $payload['result'] ?? [];
     $error = (string)($payload['error'] ?? '');
-    if (($task['action'] ?? '') === 'forbidden_scan' && $status === 'success') {
-        mnbt_node_store_forbidden_report($DB, $nodeId, $taskId, $result, $status);
+    if (($task['action'] ?? '') === 'domain_scan') {
+        try {
+            if ($status === 'success') {
+                \MNBT\Modules\HostSecurity\Service\CheckService::storeReport((string)$nodeId, $taskId, is_array($result) ? $result : []);
+            } else {
+                \MNBT\Modules\HostSecurity\Service\CheckService::markFailed($taskId, $error);
+            }
+        } catch (\Throwable $e) {
+            error_log('[MNBT hostsec] 结果落库异常 task=' . $taskId . ': ' . $e->getMessage());
+        }
     }
     $now = date('Y-m-d H:i:s');
     $DB->query_prepare(

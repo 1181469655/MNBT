@@ -80,7 +80,7 @@ description: 虚拟主机×魔方财务 PRD 的附录：验收清单、决策点
 | **Access Hash** | 系统 API 密钥（`$conf['api']`） |
 | SSL | 按站点是否 HTTPS 勾选 |
 
-> 调用密钥获取：MNBT 后台「宝塔列表」→ 对应节点 → **ktmy 列**点击图标显示 `md5(ktmy.qmk)`。
+> 调用密钥获取：MNBT 后台「系统管理 → 旧版API」→「节点调用密钥」→ 选择对应节点后显示并复制 `md5(ktmy.qmk)`。
 
 ### 产品配额
 

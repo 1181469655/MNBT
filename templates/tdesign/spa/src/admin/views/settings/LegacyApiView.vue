@@ -55,17 +55,125 @@
         </t-loading>
       </div>
     </div>
+
+    <div class="td-set-card">
+      <div class="td-set-card-hd">
+        <div class="td-set-icon" style="background: #e8f3ff; color: #0052d9">
+          <i class="mdi mdi-key-variant"></i>
+        </div>
+        <div>
+          <h4>节点调用密钥</h4>
+          <p>旧版接口按节点鉴权使用；新版 /v1/open 不需要此值</p>
+        </div>
+      </div>
+      <div class="td-set-card-bd">
+        <div class="td-form">
+          <div class="td-form-note">
+            旧版 <code>api/api.php</code> 用 <code>mn_bh</code>（节点编号）+ <code>mn_keye</code>（下方调用密钥）鉴权；
+            新对接请使用「<router-link to="/settings/api">API 密钥</router-link>」创建 <code>/v1/open</code> 签名密钥，无需节点调用密钥。
+          </div>
+          <div class="td-form-row">
+            <label>宝塔节点</label>
+            <t-select
+              v-model="selectedNodeId"
+              placeholder="选择节点后查看调用密钥"
+              :loading="nodeLoading"
+              filterable
+              clearable
+            >
+              <t-option
+                v-for="n in nodes"
+                :key="n.id"
+                :value="n.id"
+                :label="`${n.btdh || ''}${n.btip ? '（' + n.btip + '）' : ''}`"
+              />
+            </t-select>
+          </div>
+          <div v-if="selectedNode" class="td-form-row">
+            <label>调用密钥</label>
+            <div class="api-key-row">
+              <span class="call-key-value">
+                <template v-if="Number(selectedNode.sec_unreadable) === 1">密钥不可用</template>
+                <template v-else>{{ showCallKey ? (selectedNode.dymy || '-') : '********' }}</template>
+              </span>
+              <t-link
+                v-if="Number(selectedNode.sec_unreadable) !== 1"
+                theme="primary"
+                @click="showCallKey = !showCallKey"
+              >
+                <i class="mdi" :class="showCallKey ? 'mdi-eye-off' : 'mdi-eye'"></i>
+              </t-link>
+              <t-button
+                theme="default"
+                variant="outline"
+                size="small"
+                :disabled="!selectedNode.dymy"
+                @click="copyCallKey"
+              >
+                <i class="mdi mdi-content-copy"></i> 复制
+              </t-button>
+            </div>
+            <div v-if="Number(selectedNode.sec_unreadable) === 1" class="td-form-hint td-key-warn">
+              该节点的 ktmy/qmk 密文无法用当前 config.php 的加密密钥解开，调用密钥不可用；请恢复原加密密钥，或在宝塔列表重新录入该节点密钥。
+            </div>
+            <div v-else class="td-form-hint">
+              旧版外部系统以节点编号 <code>{{ selectedNode.btdh }}</code> 为用户名、此值为密码（<code>mn_keye</code>）。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { MessagePlugin } from 'tdesign-vue-next'
 import { setApi } from '@/admin/api/settings'
+import { listBaota } from '@/admin/api/baota'
 
 const boot = window.__TD_BOOT__ || {}
 const conf = boot.conf || {}
 const loading = ref(false)
+
+// 节点调用密钥只在这里按节点查看（v1/open 密钥签名鉴权不依赖它）
+const nodeLoading = ref(false)
+const nodes = ref([])
+const selectedNodeId = ref(null)
+const showCallKey = ref(false)
+const selectedNode = computed(
+  () => nodes.value.find((n) => String(n.id) === String(selectedNodeId.value)) || null
+)
+
+async function loadNodes() {
+  nodeLoading.value = true
+  const r = await listBaota({ page: 1, limit: 200 })
+  nodeLoading.value = false
+  if (r.ok && r.data) nodes.value = r.data.rows || []
+  else if (!r.ok) MessagePlugin.error(r.message || '节点列表加载失败')
+}
+
+async function copyCallKey() {
+  const val = selectedNode.value?.dymy || ''
+  if (!val) {
+    MessagePlugin.warning('调用密钥不可用')
+    return
+  }
+  try {
+    await navigator.clipboard.writeText(val)
+    MessagePlugin.success('调用密钥已复制')
+  } catch (e) {
+    const ta = document.createElement('textarea')
+    ta.value = val
+    ta.style.position = 'fixed'
+    ta.style.left = '-9999px'
+    document.body.appendChild(ta)
+    ta.select()
+    document.execCommand('copy')
+    document.body.removeChild(ta)
+    MessagePlugin.success('调用密钥已复制')
+  }
+}
 
 const form = reactive({
   api: conf.api || '',
@@ -96,6 +204,8 @@ async function save() {
     c.apiqk = form.apiqk ? 'true' : 'false'
   }
 }
+
+onMounted(loadNodes)
 </script>
 
 <style scoped>
@@ -107,5 +217,15 @@ async function save() {
 .api-key-row :deep(.t-input) {
   flex: 1;
   min-width: 0;
+}
+.call-key-value {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+  font-family: Consolas, Monaco, monospace;
+  font-size: 12px;
+}
+.td-key-warn {
+  color: var(--td-warning);
 }
 </style>

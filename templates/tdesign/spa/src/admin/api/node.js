@@ -33,44 +33,14 @@ export function nodePing(id) {
   return apiRequest('post', `${BASE}/${encodeURIComponent(id)}/ping`, {})
 }
 
-/** 下发违禁词扫描 */
-export function nodeForbiddenScan(data) {
-  return apiRequest('post', `${BASE}/${encodeURIComponent(data.node_id)}/scan`, data)
-}
-
-/** 节点任务列表 */
+/** 节点任务列表（ping / domain_scan） */
 export function listNodeTask(params) {
   return apiRequest('get', `${BASE}/tasks`, params, S)
-}
-
-/** 扫描记录列表 */
-export function listForbiddenScan(params) {
-  return apiRequest('get', `${BASE}/scans`, params, S)
-}
-
-/** 命中记录列表 */
-export function listForbiddenMatch(params) {
-  return apiRequest('get', `${BASE}/scan-matches`, params, S)
 }
 
 /** 节点统计 */
 export function nodeStats() {
   return apiRequest('get', `${BASE}/stats`, {}, S)
-}
-
-/** 全局违禁词 */
-export function getGlobalKeywords() {
-  return apiRequest('get', `${BASE}/keywords`, {}, S)
-}
-
-/** 清理旧扫描 */
-export function clearOldScans(days) {
-  return apiRequest('delete', `${BASE}/scans`, { days })
-}
-
-/** 保存扫描配置 */
-export function saveScanCfg(data) {
-  return apiRequest('put', `${BASE}/scan-config`, data)
 }
 
 /** 节点日志列表 */

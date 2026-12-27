@@ -8,18 +8,14 @@ Install() {
   if [ ! -f config.json ]; then
     cat > config.json << 'EOF'
 {
+  "mnbt_url": "",
+  "platform_secret": "",
   "node_id": "",
-  "api_url": "",
-  "api_key": "",
+  "node_secret": "",
+  "node_name": "default-node",
+  "version": "0.2.0",
   "interval_seconds": 10,
-  "forbidden_scan": {
-    "enabled": false,
-    "content": "",
-    "skip_dirs": "node_modules,.git,.svn,.idea,vendor,cache,logs,temp,upload,uploads,backup,bak",
-    "skip_exts": "png,jpg,jpeg,gif,ico,svg,webp,mp4,mp3,avi,flv,rar,zip,7z,gz,tar,bz2,woff,woff2,ttf,eot,pdf,doc,docx,xls,xlsx,ppt,pptx,swf",
-    "max_file_size": 5242880,
-    "max_matches": 1000
-  }
+  "capabilities": ["heartbeat", "task", "report", "domain_scan", "site_stats"]
 }
 EOF
   fi

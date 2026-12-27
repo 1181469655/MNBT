@@ -30,6 +30,10 @@ final class BtNodeController
 		$kg = (string)$request->input('kg', '');
 		$wwwroot = $this->siteDirInput($request->input('wwwroot', ''));
 
+		// 旧库在线升级若没跑迁移，MN_bt 还没有 wwwroot 列，下面的 INSERT 会整条失败返回 500。
+		// 这里就地补列（定义与 database/upgrade_columns.php 一致），补不上则记录日志由迁移兜底。
+		$this->ensureWwwrootColumn();
+
 		// 宝塔编号(btdh)是节点寻址标识：PHP 版本管理、主机(MN_zj.ssbt)关联等都按它查询，
 		// 空编号或重复编号会导致节点解析错乱，必须强制唯一
 		if ($bh === '') {
@@ -57,6 +61,7 @@ final class BtNodeController
 			]
 		);
 		if (!$ok) {
+			error_log('[MNBT bt-node] 添加节点失败 btdh=' . $bh . $this->lastDbError());
 			return Response::fail(ErrorCode::SERVER_ERROR, '添加失败');
 		}
 		// 添加成功后自动检测并设置默认 PHP 版本（非阻塞）
@@ -105,6 +110,8 @@ final class BtNodeController
 		$request = $ctx['request'] ?? Request::current();
 		$id = (string)($params['id'] ?? '');
 		$key = (string)$request->input('key', '');
+		// 与新增同理：旧库缺 wwwroot 列时 SELECT/UPDATE 都会失败，先就地补齐
+		$this->ensureWwwrootColumn();
 		// 密钥解密失败时编辑表单回填为空，直接保存会把空字符串写进 btmy 覆盖掉原密文（永久失去节点密钥）。
 		// 提交为空且库里现存的是解不开的 enc1: 密文时，保留原密文不动。
 		$stored = Db::row('SELECT btmy, wwwroot FROM MN_bt WHERE id=? limit 1', [$id]);
@@ -130,6 +137,7 @@ final class BtNodeController
 			]
 		);
 		if (!$ok) {
+			error_log('[MNBT bt-node] 修改节点失败 id=' . $id . $this->lastDbError());
 			return Response::fail(ErrorCode::SERVER_ERROR, '修改失败');
 		}
 		return Response::ok(null, '修改成功');
@@ -227,5 +235,46 @@ final class BtNodeController
 	{
 		$dir = is_scalar($raw) ? trim(str_replace(["\r", "\n"], '', (string)$raw)) : '';
 		return mb_substr($dir, 0, 250);
+	}
+
+	/**
+	 * 就地补齐 MN_bt.wwwroot（在线升级未跑迁移时的兜底）。
+	 * 与 database/upgrade_columns.php 的定义保持一致；每个请求最多探测一次，
+	 * information_schema 受限或无 DDL 权限时安静跳过，由迁移脚本负责正式补列。
+	 */
+	private function ensureWwwrootColumn(): void
+	{
+		static $checked = false;
+		if ($checked || defined('SQLITE')) return;
+		$checked = true;
+		try {
+			$db = Db::instance();
+			if (!method_exists($db, 'get_row_prepare')) return;
+			$meta = $db->get_row_prepare(
+				'SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND COLUMN_NAME=?',
+				['MN_bt', 'wwwroot']
+			);
+			if (is_array($meta) && !empty($meta['COLUMN_NAME'])) return;
+			if (@$db->query("ALTER TABLE `MN_bt` ADD `wwwroot` VARCHAR(250) NOT NULL DEFAULT ''") === false) {
+				error_log('[MNBT bt-node] 自动补 MN_bt.wwwroot 列失败' . $this->lastDbError());
+			}
+		} catch (\Throwable $e) {
+			error_log('[MNBT bt-node] 自动补 MN_bt.wwwroot 列异常：' . $e->getMessage());
+		}
+	}
+
+	/** 底层 DB 最近错误文本（仅写入日志，不回给前端），无错误返回空串 */
+	private function lastDbError(): string
+	{
+		try {
+			$db = Db::instance();
+			if (method_exists($db, 'error')) {
+				$err = trim((string)$db->error());
+				if ($err !== '' && $err !== '[0]') return '（' . $err . '）';
+			}
+		} catch (\Throwable $e) {
+			// 忽略
+		}
+		return '';
 	}
 }

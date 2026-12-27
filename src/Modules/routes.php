@@ -16,6 +16,7 @@ require_once __DIR__ . '/Docker/routes.php';
 require_once __DIR__ . '/Domain/routes.php';
 require_once __DIR__ . '/Files/routes.php';
 require_once __DIR__ . '/Host/routes.php';
+require_once __DIR__ . '/HostSecurity/routes.php';
 require_once __DIR__ . '/Node/routes.php';
 require_once __DIR__ . '/Ops/routes.php';
 require_once __DIR__ . '/OpenKey/routes.php';

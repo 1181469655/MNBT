@@ -10,7 +10,7 @@
     "heartbeat",
     "task",
     "report",
-    "forbidden_scan",
+    "domain_scan",
     "site_stats"
   ]
 }

@@ -85,7 +85,7 @@ HostProvisionService → MN_bt（节点）/ MN_zj（主机/站点）/ 宝塔 API
 | `port` | API 端口 | 80/443 |
 | `secure` | HTTPS | 按站点是否 HTTPS |
 | `server_username` | 节点编号 | **`MN_bt.btdh`**（宝塔开通代号，非自增 id） |
-| `server_password` | 调用密钥 | `md5(ktmy . qmk)`（后台「宝塔列表」ktmy 列查看） |
+| `server_password` | 调用密钥 | `md5(ktmy . qmk)`（后台「系统管理 → 旧版API」→「节点调用密钥」选择节点后查看） |
 | `accesshash` | 系统 API 密钥 | `$conf['api']` |
 
 API 地址 = `{scheme}://{host}[:port]/api/api.php`，由模块自动拼装。
@@ -163,7 +163,7 @@ API 地址 = `{scheme}://{host}[:port]/api/api.php`，由模块自动拼装。
 | 服务器 IP/域名 | MNBT 站点域名 |
 | 端口 | 80/443 |
 | 用户名 | `MN_bt.btdh`（宝塔开通代号，⚠️ 非自增 id） |
-| 密码 | 调用密钥 `md5(ktmy . qmk)`（必填） |
+| 密码 | 调用密钥 `md5(ktmy . qmk)`（必填，后台「系统管理 → 旧版API」→「节点调用密钥」选择节点后获取） |
 | Access Hash | 系统 API 密钥（`$conf['api']`） |
 | SSL | 按站点是否 HTTPS 勾选 |
 

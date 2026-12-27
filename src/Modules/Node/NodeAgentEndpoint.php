@@ -42,26 +42,15 @@ final class NodeAgentEndpoint
 		}
 
 		if ($act === 'get_config') {
-			mnbt_node_exit(true, 'config ok', ['forbidden_scan' => $this->scanConfig($conf)]);
+			mnbt_node_exit(true, 'config ok', ['hostsec' => ['enabled' => true]]);
+		}
+
+		// 词库按版本下发，节点本地缓存；避免每个任务重复传全量词表
+		if ($act === 'get_words') {
+			$words = \MNBT\Modules\HostSecurity\Service\WordService::exportForNode();
+			mnbt_node_exit(true, 'words ok', $words);
 		}
 
 		mnbt_node_exit(false, 'unknown action');
-	}
-
-	/** 节点侧需要的违禁词扫描配置（与后台设置同一数据源） */
-	private function scanConfig(array $conf): array
-	{
-		return [
-			'enabled' => ($conf['wjsckg'] ?? 'false') === 'true',
-			'content' => $conf['wjsccnr'] ?? '',
-			'scan_changed_only' => ($conf['wjsckgqbfx'] ?? 'true') === 'true',
-			'scan_dir' => $conf['wjscml'] ?? '/www/wwwroot',
-			'skip_dirs' => $conf['wjstqml'] ?? '.git,node_modules,vendor,runtime,cache,logs',
-			'skip_exts' => $conf['wjstqhz'] ?? '.jpg,.png,.gif,.webp,.mp4,.zip,.rar,.7z,.pdf,.woff,.ttf',
-			'max_file_size' => (int)($conf['wjscdzmax'] ?? 5242880),
-			'max_matches' => (int)($conf['wjscdhmax'] ?? 1000),
-			'full_scan_enabled' => ($conf['wjscqzcskg'] ?? 'true') === 'true',
-			'full_scan_cron' => $conf['wjscqzcs'] ?? '0 3 * * *',
-		];
 	}
 }
