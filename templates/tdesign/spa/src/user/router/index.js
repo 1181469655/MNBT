@@ -15,6 +15,7 @@ const UserFtpView = () => import('@/user/views/ftp/FtpView.vue')
 const UserPluginView = () => import('@/user/views/PluginView.vue')
 const UserDomainBindView = () => import('@/user/views/domain/DomainBindView.vue')
 const UserDnsRecordView = () => import('@/user/views/domain/DnsRecordView.vue')
+const UserDeviceInitView = () => import('@/user/views/init/DeviceInitView.vue')
 
 const routes = [
   { path: '/login', name: 'user-login', component: UserLoginView, meta: { guest: true, title: '登录' } },
@@ -37,6 +38,7 @@ const routes = [
       { path: 'sql-backup', name: 'user-sql-backup', component: UserSqlBackupView, meta: { title: 'SQL数据备份' } },
       { path: 'ftp', name: 'user-ftp', component: UserFtpView, meta: { title: '在线文件管理' } },
       { path: 'plugin', name: 'user-plugin', component: UserPluginView, meta: { title: '插件页面' } },
+      { path: 'device-init', name: 'user-device-init', component: UserDeviceInitView, meta: { title: '设备初始化' } },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: '/dashboard' },

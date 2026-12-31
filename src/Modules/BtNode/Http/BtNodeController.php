@@ -176,6 +176,17 @@ final class BtNodeController
 		return Response::ok(['total' => $total, 'rows' => $rows]);
 	}
 
+	/** POST /v1/admin/bt-nodes/check 连接检测（支持添加/编辑页未保存表单） */
+	public function check(array $params, array $ctx): Response
+	{
+		$request = $ctx['request'] ?? Request::current();
+		$target = $this->resolveTarget($request);
+		if ($target['error'] !== '') {
+			return Response::fail(ErrorCode::VALIDATION_FAILED, $target['error'], ['titco' => 'text-danger']);
+		}
+		return $this->checkByCredentials($target);
+	}
+
 	/** GET /v1/admin/bt-nodes/{id}/status 连通性自检 */
 	public function status(array $params, array $ctx): Response
 	{
@@ -192,10 +203,55 @@ final class BtNodeController
 				['titco' => 'text-danger']
 			);
 		}
+		return $this->checkByCredentials([
+			'ip' => (string)($cert['btip'] ?? ''),
+			'dk' => (string)($cert['btdk'] ?? ''),
+			'key' => (string)$cert['btmy'],
+			'https' => ($cert['ptl'] ?? '') === 'true',
+		]);
+	}
 
+	/** 按连接参数或已存节点 ID 解析目标面板，不落库 */
+	private function resolveTarget(Request $request): array
+	{
+		$id = (int)$request->input('id', 0);
+		if ($id > 0) {
+			$cert = Db::row('SELECT * FROM MN_bt WHERE id=? limit 1', [$id]);
+			if (!is_array($cert)) {
+				return ['ip' => '', 'dk' => '', 'key' => '', 'https' => false, 'error' => '宝塔不存在'];
+			}
+			if (mnbt_secret_is_unreadable((string)($cert['btmy'] ?? ''))) {
+				return [
+					'ip' => '', 'dk' => '', 'key' => '', 'https' => false,
+					'error' => '宝塔接口密钥无法解密：config.php 里缺少（或已换掉）当初的加密密钥 $mnbt_secret_key。请从备份恢复原 config.php，或在宝塔列表重新录入该节点的接口密钥；这与宝塔 API 白名单无关。',
+				];
+			}
+			return [
+				'ip' => (string)($cert['btip'] ?? ''),
+				'dk' => (string)($cert['btdk'] ?? ''),
+				'key' => (string)$cert['btmy'],
+				'https' => ($cert['ptl'] ?? '') === 'true',
+				'error' => '',
+			];
+		}
+		$ip = trim((string)$request->input('ip', ''));
+		$dk = trim((string)$request->input('dk', ''));
+		$key = trim((string)$request->input('key', ''));
+		$xieyi = $request->input('xieyi', $request->input('ptl', ''));
+		$https = $xieyi === true || $xieyi === 1 || $xieyi === '1' || $xieyi === 'true';
+		$error = '';
+		if ($ip === '' || $dk === '' || $key === '') {
+			$error = '请先填写宝塔 IP、端口与密钥';
+		}
+		return ['ip' => $ip, 'dk' => $dk, 'key' => $key, 'https' => $https, 'error' => $error];
+	}
+
+	/** 拉取面板版本号判断连通性，失败时透出宝塔 API 白名单引导 */
+	private function checkByCredentials(array $target): Response
+	{
 		require_once dirname(__DIR__, 4) . '/src/Support/BtApi.php';
-		$protocol = ($cert['ptl'] ?? '') === 'true' ? 'https' : 'http';
-		$api = new \bt_api($protocol . '://' . ($cert['btip'] ?? '') . ':' . ($cert['btdk'] ?? ''), (string)$cert['btmy']);
+		$protocol = $target['https'] ? 'https' : 'http';
+		$api = new \bt_api($protocol . '://' . $target['ip'] . ':' . $target['dk'], (string)$target['key']);
 		// 宝塔在 API 未开启、调用 IP 未加白名单时返回 status=false，统一引导用户检查白名单
 		$ipHint = '请登录宝塔面板，进入 面板设置 → API接口，确认接口已开启并将本系统服务器IP加入白名单后重试';
 		try {
