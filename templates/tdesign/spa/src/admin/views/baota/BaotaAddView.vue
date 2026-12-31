@@ -96,16 +96,48 @@
               <b>提示:</b> 必须安装至少一个 PHP;推荐宝塔 7.9.0+。
             </div>
 
+            <div v-if="connectState" class="td-form-connect">
+              <span class="td-chip" :class="connectState.ok ? 'td-chip-success' : 'td-chip-danger'">
+                <i class="mdi" :class="connectState.ok ? 'mdi-check-circle' : 'mdi-alert-circle'"></i>
+                {{ connectState.text }}
+              </span>
+            </div>
+
             <div class="td-form-actions">
               <t-button theme="primary" :loading="loading" @click="submit">
                 <i class="mdi mdi-content-save"></i> 提交
               </t-button>
               <t-button theme="default" variant="outline" @click="$router.push('/baota')">取消</t-button>
+              <t-button theme="default" variant="outline" @click="resetForm">
+                <i class="mdi mdi-refresh"></i> 重置
+              </t-button>
+              <t-button theme="default" variant="outline" :loading="checkLoading" @click="checkConnect">
+                <i class="mdi mdi-lan-connect"></i> 连接检测
+              </t-button>
+              <t-button theme="default" variant="outline" :loading="phpLoading" @click="checkPhp">
+                <i class="mdi mdi-language-php"></i> PHP版本检测
+              </t-button>
             </div>
           </div>
         </t-loading>
       </div>
     </div>
+
+    <t-dialog v-model:visible="phpVisible" header="宝塔已安装 PHP 版本" width="520px">
+      <div class="td-php-probe">
+        <p class="td-php-probe-tip">
+          <i class="mdi mdi-information"></i> 共检测到 {{ phpVersions.length }} 个已安装 PHP 版本
+        </p>
+        <div class="td-php-probe-list">
+          <span v-for="v in phpVersions" :key="v.version" class="td-chip td-chip-info">
+            <i class="mdi mdi-language-php"></i> {{ v.name }} ({{ v.version }})
+          </span>
+        </div>
+      </div>
+      <template #footer>
+        <t-button theme="default" variant="outline" @click="phpVisible = false">关闭</t-button>
+      </template>
+    </t-dialog>
   </div>
 </template>
 
@@ -113,10 +145,15 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { MessagePlugin } from 'tdesign-vue-next'
-import { addBaota } from '@/admin/api/baota'
+import { addBaota, probeBaotaConnect, probeBaotaPhpVersions } from '@/admin/api/baota'
 
 const router = useRouter()
 const loading = ref(false)
+const checkLoading = ref(false)
+const phpLoading = ref(false)
+const connectState = ref(null)
+const phpVisible = ref(false)
+const phpVersions = ref([])
 
 const form = reactive({
   ip: '',
@@ -152,6 +189,59 @@ function onIpInput() {
   }
 }
 
+function probePayload() {
+  return {
+    ip: form.ip.trim(),
+    dk: form.dk.trim(),
+    key: form.key.trim(),
+    xieyi: form.xieyi ? 'true' : 'false',
+  }
+}
+
+function checkRequired() {
+  if (!form.ip.trim() || !form.dk.trim() || !form.key.trim()) {
+    MessagePlugin.warning('请先填写宝塔 IP、端口与密钥')
+    return false
+  }
+  return true
+}
+
+function resetForm() {
+  Object.assign(form, {
+    ip: '', dk: '8888', key: '', ftpdz: '', urlla: '', bh: '',
+    btos: 1, wwwroot: '', xieyi: false, kg: true,
+  })
+  connectState.value = null
+  phpVersions.value = []
+  phpVisible.value = false
+}
+
+async function checkConnect() {
+  if (!checkRequired()) return
+  checkLoading.value = true
+  connectState.value = null
+  const r = await probeBaotaConnect(probePayload())
+  checkLoading.value = false
+  const text = r.ok ? (r.message || '通信正常') : (r.message || '通信失败')
+  connectState.value = { ok: !!r.ok, text }
+  if (r.ok) MessagePlugin.success(text)
+  else MessagePlugin.warning(text)
+}
+
+async function checkPhp() {
+  if (!checkRequired()) return
+  phpLoading.value = true
+  const r = await probeBaotaPhpVersions(probePayload())
+  phpLoading.value = false
+  if (!r.ok) {
+    connectState.value = { ok: false, text: r.message || '检测失败' }
+    MessagePlugin.warning(r.message || '检测失败')
+    return
+  }
+  phpVersions.value = Array.isArray(r.data?.versions) ? r.data.versions : []
+  phpVisible.value = true
+}
+
 async function submit() {
   if (!form.ip) { MessagePlugin.warning('请输入宝塔IP'); return }
   if (!form.dk) { MessagePlugin.warning('请输入宝塔端口'); return }
@@ -179,3 +269,30 @@ async function submit() {
   }
 }
 </script>
+
+<style scoped>
+.td-form-connect {
+  margin-top: 16px;
+}
+.td-form-connect .td-chip {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.td-php-probe-tip {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--td-text-color-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.td-php-probe-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.td-php-probe-list .td-chip {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+</style>

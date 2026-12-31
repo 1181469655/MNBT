@@ -101,6 +101,13 @@
               </a>
             </router-link>
           </li>
+          <li class="td-side-item">
+            <router-link to="/device-init" custom v-slot="{ navigate, isActive }">
+              <a href="javascript:;" :class="{ active: isActive }" @click="navigate">
+                <i class="mdi mdi-broom"></i><span>设备初始化</span>
+              </a>
+            </router-link>
+          </li>
         </ul>
 
         <!-- 网站管理 -->

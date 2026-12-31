@@ -36,16 +36,26 @@
         @select-change="onSelectChange"
       >
         <template #status="{ row }">
-          <t-button
-            v-if="connectStatus[row.id] === undefined"
-            theme="default"
-            variant="outline"
-            size="small"
-            :loading="connectLoading[row.id]"
-            @click="checkConnect(row)"
-          >点我检测</t-button>
-          <span v-else-if="connectStatus[row.id]" class="td-chip td-chip-success">{{ connectVersion[row.id] ? `通信正常(${connectVersion[row.id]})` : '通信正常' }}</span>
-          <span v-else class="td-chip td-chip-danger">通信失败</span>
+          <div class="td-connect-cell">
+            <t-button
+              v-if="connectStatus[row.id] === undefined"
+              theme="default"
+              variant="outline"
+              size="small"
+              :loading="connectLoading[row.id]"
+              @click="checkConnect(row)"
+            >点我检测</t-button>
+            <span v-else-if="connectStatus[row.id]" class="td-chip td-chip-success">{{ connectVersion[row.id] ? `通信正常(${connectVersion[row.id]})` : '通信正常' }}</span>
+            <span v-else class="td-chip td-chip-danger">通信失败</span>
+            <t-button
+              theme="default"
+              variant="outline"
+              size="small"
+              :loading="phpProbeLoading[row.id]"
+              title="检测宝塔已安装 PHP 版本"
+              @click="probePhp(row)"
+            ><i class="mdi mdi-language-php"></i> PHP版本检测</t-button>
+          </div>
         </template>
         <template #btmy="{ row }">
           <div class="td-flex-center td-gap-8">
@@ -145,6 +155,22 @@
       </div>
     </t-dialog>
 
+    <t-dialog v-model:visible="phpProbeVisible" header="宝塔已安装 PHP 版本" width="520px">
+      <div class="td-php-probe">
+        <p class="td-php-probe-tip">
+          <i class="mdi mdi-information"></i> {{ phpProbeTitle }}
+        </p>
+        <div class="td-php-probe-list">
+          <span v-for="v in phpProbeVersions" :key="v.version" class="td-chip td-chip-info">
+            <i class="mdi mdi-language-php"></i> {{ v.name }} ({{ v.version }})
+          </span>
+        </div>
+      </div>
+      <template #footer>
+        <t-button theme="default" variant="outline" @click="phpProbeVisible = false">关闭</t-button>
+      </template>
+    </t-dialog>
+
     <t-dialog v-model:visible="phpVisible" header="PHP 版本" width="520px">
       <t-loading :loading="phpLoading" text="加载中…">
         <div v-if="phpCurrent" class="td-php-current">
@@ -179,7 +205,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { MessagePlugin, DialogPlugin } from 'tdesign-vue-next'
 import {
-  listBaota, deleteBaota, updateBaota, checkBaotaConnect,
+  listBaota, deleteBaota, updateBaota, checkBaotaConnect, probeBaotaPhpVersions,
   listNodePhp, autoDetectNodePhp, setNodePhp,
 } from '@/admin/api/baota'
 
@@ -192,6 +218,10 @@ const showBtmy = reactive({})
 const connectStatus = reactive({})
 const connectLoading = reactive({})
 const connectVersion = reactive({})
+const phpProbeLoading = reactive({})
+const phpProbeVisible = ref(false)
+const phpProbeVersions = ref([])
+const phpProbeTitle = ref('')
 const pagination = reactive({ current: 1, pageSize: 10, total: 0, showJumper: true })
 
 const editVisible = ref(false)
@@ -212,7 +242,7 @@ const phpSelected = ref('')
 const columns = [
   { colKey: 'row-select', type: 'multiple', width: 50 },
   { colKey: 'id', title: 'ID', width: 70, sorter: true },
-  { colKey: 'status', title: '通信状态', width: 110 },
+  { colKey: 'status', title: '通信状态', width: 140 },
   { colKey: 'btdh', title: '宝塔编号', width: 140, ellipsis: true },
   { colKey: 'btip', title: '宝塔IP', width: 140 },
   { colKey: 'wwwroot', title: '建站目录', width: 180, ellipsis: true },
@@ -358,6 +388,19 @@ function openTutorial(row) {
   router.push({ path: '/tutorial', query: { gn: 'mr', sz: String(row.id) } })
 }
 
+async function probePhp(row) {
+  phpProbeLoading[row.id] = true
+  const r = await probeBaotaPhpVersions({ id: row.id })
+  phpProbeLoading[row.id] = false
+  if (!r.ok) {
+    MessagePlugin.warning(r.message || '检测失败')
+    return
+  }
+  phpProbeVersions.value = Array.isArray(r.data?.versions) ? r.data.versions : []
+  phpProbeTitle.value = `共检测到 ${phpProbeVersions.value.length} 个已安装 PHP 版本`
+  phpProbeVisible.value = true
+}
+
 async function openPhpList(row) {
   currentBtdh.value = row.btdh
   phpVisible.value = true
@@ -435,5 +478,31 @@ onMounted(load)
 }
 .td-key-warn {
   color: var(--td-warning);
+}
+.td-connect-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.td-connect-cell .td-button {
+  white-space: nowrap;
+}
+.td-php-probe-tip {
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--td-text-color-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.td-php-probe-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.td-php-probe-list .td-chip {
+  padding: 4px 10px;
+  font-size: 12px;
 }
 </style>

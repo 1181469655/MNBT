@@ -33,6 +33,16 @@ export function checkBaotaConnect(btid) {
   return apiRequest('get', `${BASE}/${encodeURIComponent(btid)}/status`, {}, S)
 }
 
+/** 连接检测（支持未保存的表单参数） */
+export function probeBaotaConnect(data) {
+  return apiRequest('post', `${BASE}/check`, data, S)
+}
+
+/** 检测宝塔已安装 PHP 版本（支持未保存的表单参数或已存节点 ID） */
+export function probeBaotaPhpVersions(data) {
+  return apiRequest('post', `${BASE}/php-versions/probe`, data, S)
+}
+
 /** 节点 PHP 版本列表 */
 export function listNodePhp(btdh) {
   return apiRequest('get', `${BASE}/php-versions`, { btdh }, S)
