@@ -6,28 +6,30 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 # API 路由参考
 
 > 本文件由 `php tools/gen-api-docs.php` 根据 `Router::routes(null)` 自动生成，请勿手工修改。
-> 共 240 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
+> 共 256 条核心路由（按 scope 字母序分组，组内按 path、method 字母序）；统一包络、错误码与冻结边界见 [总览](./overview.md)。
 
 ## Scope 分布
 
 | Scope | 路由数 |
 | --- | --- |
-| `admin` | 111 |
+| `admin` | 127 |
 | `docker` | 18 |
 | `open` | 25 |
 | `public` | 3 |
 | `user` | 83 |
 
-## `admin`（111 条）
+## `admin`（127 条）
 
 | Method | Path | Summary | Auth | Response | Tags | Errors | Idempotent |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | POST | `/v1/admin/ajax` | 管理端插件 AJAX 分发 | admin | json | admin, plugins | 1000, 1100 | 是 |
 | GET | `/v1/admin/bt-nodes` | 宝塔节点列表 | admin | json | admin, bt-nodes | 1000 | 否 |
 | POST | `/v1/admin/bt-nodes` | 添加宝塔节点 | admin | json | admin, bt-nodes | 1000, 1100, 2000, 3100, 5000 | 是 |
+| POST | `/v1/admin/bt-nodes/check` | 宝塔连接检测（支持未保存表单） | admin | json | admin, bt-nodes | 1000, 1100, 3000, 4000, 5100 | 是 |
 | GET | `/v1/admin/bt-nodes/php-versions` | 节点已装 PHP 版本与默认版本 | admin | json | admin, bt-nodes | 1000, 2000, 3000, 5100 | 否 |
 | POST | `/v1/admin/bt-nodes/php-versions` | 设置节点默认 PHP 版本 | admin | json | admin, bt-nodes | 1000, 1100, 2000, 5000 | 是 |
 | POST | `/v1/admin/bt-nodes/php-versions/auto-detect` | 自动检测节点默认 PHP 版本 | admin | json | admin, bt-nodes | 1000, 1100, 2000, 5100 | 是 |
+| POST | `/v1/admin/bt-nodes/php-versions/probe` | 检测宝塔已安装 PHP 版本（支持未保存表单） | admin | json | admin, bt-nodes | 1000, 1100, 3000, 4000, 5100 | 是 |
 | DELETE | `/v1/admin/bt-nodes/{id}` | 删除宝塔节点 | admin | json | admin, bt-nodes | 1000, 1100, 5000 | 是 |
 | GET | `/v1/admin/bt-nodes/{id}` | 宝塔节点详情 | admin | json | admin, bt-nodes | 1000 | 否 |
 | PUT | `/v1/admin/bt-nodes/{id}` | 修改宝塔节点 | admin | json | admin, bt-nodes | 1000, 1100, 5000 | 是 |
@@ -67,6 +69,26 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | GET | `/v1/admin/files/download/addon` | 下载魔方对接插件包 | admin | file | admin, files | 1000 | 否 |
 | GET | `/v1/admin/files/download/export` | 下载文件导出包 | admin | file | admin, files | 1000 | 否 |
 | GET | `/v1/admin/files/download/program` | 下载一键部署程序包 | admin | file | admin, files | 1000 | 否 |
+| GET | `/v1/admin/host-security/action-logs` | 处置审计日志 | admin | json | admin, host-security | 1000 | 否 |
+| POST | `/v1/admin/host-security/action-logs/{id}/rollback` | 回滚处置 | admin | json | admin, host-security | 1000, 1100, 4000 | 是 |
+| DELETE | `/v1/admin/host-security/checks` | 清理旧检查记录 | admin | json | admin, host-security | 1000, 1100 | 是 |
+| GET | `/v1/admin/host-security/checks` | 检查记录 | admin | json | admin, host-security | 1000 | 否 |
+| POST | `/v1/admin/host-security/checks` | 下发域名违禁词检查 | admin | json | admin, host-security | 1000, 1100, 2000, 4000 | 是 |
+| GET | `/v1/admin/host-security/domains` | 可检查域名列表 | admin | json | admin, host-security | 1000 | 否 |
+| GET | `/v1/admin/host-security/matches` | 命中明细 | admin | json | admin, host-security | 1000 | 否 |
+| POST | `/v1/admin/host-security/matches/{id}/review` | 复核命中记录 | admin | json | admin, host-security | 1000, 1100, 2000 | 是 |
+| GET | `/v1/admin/host-security/policies` | 分级处置策略 | admin | json | admin, host-security | 1000 | 否 |
+| PUT | `/v1/admin/host-security/policies/{level}` | 保存分级处置策略 | admin | json | admin, host-security | 1000, 1100, 2000, 5000 | 是 |
+| GET | `/v1/admin/host-security/stats` | 主机安全总览 | admin | json | admin, host-security | 1000 | 否 |
+| GET | `/v1/admin/host-security/whitelist` | 白名单列表 | admin | json | admin, host-security | 1000 | 否 |
+| POST | `/v1/admin/host-security/whitelist` | 添加白名单 | admin | json | admin, host-security | 1000, 1100, 2000, 3100 | 是 |
+| DELETE | `/v1/admin/host-security/whitelist/{id}` | 删除白名单 | admin | json | admin, host-security | 1000, 1100, 5000 | 是 |
+| GET | `/v1/admin/host-security/words` | 词库列表 | admin | json | admin, host-security | 1000 | 否 |
+| POST | `/v1/admin/host-security/words` | 添加自定义词 | admin | json | admin, host-security | 1000, 1100, 2000, 3100 | 是 |
+| POST | `/v1/admin/host-security/words/import` | 导入开源词库快照 | admin | json | admin, host-security | 1000, 1100, 2000 | 是 |
+| GET | `/v1/admin/host-security/words/stats` | 词库统计与来源 | admin | json | admin, host-security | 1000 | 否 |
+| DELETE | `/v1/admin/host-security/words/{id}` | 删除词条 | admin | json | admin, host-security | 1000, 1100, 5000 | 是 |
+| PUT | `/v1/admin/host-security/words/{id}` | 修改词条等级/状态 | admin | json | admin, host-security | 1000, 1100, 2000, 5000 | 是 |
 | DELETE | `/v1/admin/hosts` | 批量删除主机 | admin | json | admin, hosts | 1000, 1100 | 是 |
 | GET | `/v1/admin/hosts` | 主机列表 | admin | json | admin, hosts | 1000, 2000 | 否 |
 | POST | `/v1/admin/hosts` | 开通主机 | admin | json | admin, hosts | 1000, 1100, 2000, 3000, 3100, 4000, 5000, 5100 | 是 |
@@ -78,24 +100,18 @@ description: 由核心路由表元数据生成的完整路由清单，按 scope 
 | DELETE | `/v1/admin/logs/{id}` | 删除单条操作日志 | admin | json | admin, logs | 1000, 1100, 4000 | 是 |
 | GET | `/v1/admin/nodes` | 节点列表 | admin | json | admin, nodes | 1000 | 否 |
 | POST | `/v1/admin/nodes` | 新增节点 | admin | json | admin, nodes | 1000, 1100, 2000, 3000, 3100 | 是 |
-| GET | `/v1/admin/nodes/keywords` | 全局违禁词列表 | admin | json | admin, nodes | 1000 | 否 |
 | GET | `/v1/admin/nodes/log-level` | 读取节点日志级别 | admin | json | admin, nodes | 1000, 5100 | 否 |
 | PUT | `/v1/admin/nodes/log-level` | 设置节点日志级别 | admin | json | admin, nodes | 1000, 1100, 2000, 5100 | 是 |
 | GET | `/v1/admin/nodes/log-stats` | 节点日志统计 | admin | json | admin, nodes | 1000, 5100 | 否 |
 | DELETE | `/v1/admin/nodes/logs` | 清空节点日志文件 | admin | json | admin, nodes | 1000, 1100, 5100 | 是 |
 | GET | `/v1/admin/nodes/logs` | 节点日志文件列表 | admin | json | admin, nodes | 1000, 5100 | 否 |
 | GET | `/v1/admin/nodes/logs/content` | 节点日志内容 | admin | json | admin, nodes | 1000, 5100 | 否 |
-| PUT | `/v1/admin/nodes/scan-config` | 保存违禁词扫描设置 | admin | json | admin, nodes | 1000, 1100, 5000 | 是 |
-| GET | `/v1/admin/nodes/scan-matches` | 扫描命中明细 | admin | json | admin, nodes | 1000 | 否 |
-| DELETE | `/v1/admin/nodes/scans` | 清理历史扫描记录 | admin | json | admin, nodes | 1000, 1100 | 是 |
-| GET | `/v1/admin/nodes/scans` | 违禁词扫描记录 | admin | json | admin, nodes | 1000 | 否 |
 | POST | `/v1/admin/nodes/site-stats/reset` | 重置节点站点统计 | admin | json | admin, nodes | 1000, 1100, 2000, 5100 | 是 |
-| GET | `/v1/admin/nodes/stats` | 节点与扫描总览 | admin | json | admin, nodes | 1000 | 否 |
+| GET | `/v1/admin/nodes/stats` | 节点与任务总览 | admin | json | admin, nodes | 1000 | 否 |
 | GET | `/v1/admin/nodes/tasks` | 节点任务列表 | admin | json | admin, nodes | 1000 | 否 |
 | DELETE | `/v1/admin/nodes/{id}` | 删除节点 | admin | json | admin, nodes | 1000, 1100, 3000, 5000 | 是 |
 | GET | `/v1/admin/nodes/{id}/config` | 节点通信配置 | admin | json | admin, nodes | 1000, 3000 | 否 |
 | POST | `/v1/admin/nodes/{id}/ping` | 下发 Ping 任务 | admin | json | admin, nodes | 1000, 1100, 3000, 4000 | 是 |
-| POST | `/v1/admin/nodes/{id}/scan` | 下发违禁词扫描任务 | admin | json | admin, nodes | 1000, 1100, 2000, 3000, 4000 | 是 |
 | POST | `/v1/admin/nodes/{id}/status` | 启用或停用节点 | admin | json | admin, nodes | 1000, 1100, 3000, 4000 | 是 |
 | GET | `/v1/admin/open-keys` | 开放密钥列表 | admin | json | admin, open-keys | 1000, 1100, 5000 | 否 |
 | POST | `/v1/admin/open-keys` | 创建开放密钥 | admin | json | admin, open-keys | 1000, 1100, 2000, 3000, 5000 | 是 |
