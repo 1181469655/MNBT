@@ -94,7 +94,7 @@
             </t-tag>
           </div>
           <div ref="memGaugeRef" class="gauge-body"></div>
-          <div class="gauge-foot">内存限制 {{ info.memoryLimit }}</div>
+          <div class="gauge-foot">内存限制 {{ memUnlimited ? '无限制' : info.memoryLimit }}</div>
         </div>
       </div>
     </section>
@@ -303,9 +303,22 @@ const statCards = computed(() => [
   },
 ])
 
+// PHP 内存占用百分比应以 memory_limit 为分母，而不是 mem_peak（当前值≈峰值时会恒为 100%）
+function parseMemoryLimitBytes(limit) {
+  const raw = String(limit || '').trim()
+  if (raw === '-1' || raw === '0') return Infinity // -1 表示无内存限制
+  const m = /^(\d+(?:\.\d+)?)\s*([KMGT]?)B?$/i.exec(raw)
+  if (!m) return 0
+  const mult = { '': 1, K: 1024, M: 1024 ** 2, G: 1024 ** 3, T: 1024 ** 4 }[m[2].toUpperCase()]
+  return Number(m[1]) * (mult || 1)
+}
+
+const memLimitBytes = computed(() => parseMemoryLimitBytes(info.value.memoryLimit))
+const memUnlimited = computed(() => !Number.isFinite(memLimitBytes.value))
+
 const memPct = computed(() => {
-  if (!info.value.memPeak) return 0
-  return Math.min(100, Math.round((info.value.memCurrent / info.value.memPeak) * 100))
+  if (memUnlimited.value || !memLimitBytes.value || !info.value.memCurrent) return 0
+  return Math.min(100, Math.max(0, Math.round((info.value.memCurrent / memLimitBytes.value) * 100)))
 })
 
 /* echarts gauge 实例 */
@@ -322,11 +335,16 @@ function buildGaugeOption(value, opts = {}) {
     max = 100,
     unit = '%',
     formatter = null,
+    unlimited = false,
   } = opts
+  const safeValue = Number.isFinite(Number(value)) ? Math.min(max, Math.max(0, Number(value))) : 0
   let theme = '#2ba471'
-  if (value > 80) theme = '#d54941'
-  else if (value > 60) theme = '#e37318'
+  if (safeValue > 80) theme = '#d54941'
+  else if (safeValue > 60) theme = '#e37318'
   return {
+    animationDuration: 500,
+    animationDurationUpdate: 500,
+    animationEasingUpdate: 'cubicOut',
     series: [
       {
         type: 'gauge',
@@ -335,7 +353,7 @@ function buildGaugeOption(value, opts = {}) {
         min: 0,
         max,
         progress: {
-          show: true,
+          show: !unlimited,
           width: 12,
           roundCap: true,
           itemStyle: {
@@ -355,34 +373,46 @@ function buildGaugeOption(value, opts = {}) {
         anchor: { show: false },
         title: { show: false },
         detail: {
-          valueAnimation: true,
+          // 数字直接显示稳定值，避免 valueAnimation 在初始化/刷新帧中出现跳变或空白
+          valueAnimation: false,
           fontSize: 24,
           fontWeight: 700,
           color: theme,
           offsetCenter: [0, '0%'],
-          formatter: formatter || `{value}${unit}`,
+          formatter: unlimited ? '不限' : (formatter || `${Math.round(safeValue)}${unit}`),
         },
-        data: [{ value }],
+        data: [{ value: unlimited ? 0 : safeValue }],
         color,
       },
     ],
   }
 }
 
+// 容器尺寸为 0 时延迟到下一帧渲染，避免动画与布局不同步
+function renderGauge(refEl, getChart, setChart, build) {
+  if (!refEl.value) return
+  const chart = getChart() || echarts.init(refEl.value)
+  setChart(chart)
+  const rect = refEl.value.getBoundingClientRect()
+  if (rect.width > 0 && rect.height > 0) {
+    chart.setOption(build())
+  } else {
+    requestAnimationFrame(() => {
+      chart.resize()
+      chart.setOption(build())
+    })
+  }
+}
+
 function renderGauges() {
-  if (diskGaugeRef.value) {
-    if (!diskChart) diskChart = echarts.init(diskGaugeRef.value)
-    diskChart.setOption(buildGaugeOption(info.value.diskPct || 0, { color: '#0052d9' }))
-  }
-  if (cpuGaugeRef.value) {
-    if (!cpuChart) cpuChart = echarts.init(cpuGaugeRef.value)
+  renderGauge(diskGaugeRef, () => diskChart, (c) => { diskChart = c },
+    () => buildGaugeOption(info.value.diskPct || 0, { color: '#0052d9' }))
+  renderGauge(cpuGaugeRef, () => cpuChart, (c) => { cpuChart = c }, () => {
     const cpuPct = info.value.loadAvg ? Math.min(100, Math.round((info.value.loadAvg[0] || 0) * 100)) : 0
-    cpuChart.setOption(buildGaugeOption(cpuPct, { color: '#e37318' }))
-  }
-  if (memGaugeRef.value) {
-    if (!memChart) memChart = echarts.init(memGaugeRef.value)
-    memChart.setOption(buildGaugeOption(memPct.value, { color: '#2ba471' }))
-  }
+    return buildGaugeOption(cpuPct, { color: '#e37318' })
+  })
+  renderGauge(memGaugeRef, () => memChart, (c) => { memChart = c },
+    () => buildGaugeOption(memPct.value, { color: '#2ba471', unlimited: memUnlimited.value }))
 }
 
 function resizeGauges() {
@@ -451,23 +481,32 @@ async function loadDashboard() {
   }
 
   // 版本与更新提示 (gn=mnbt 返回 cl/gx/vs)
-  const res = await checkUpdate()
-  if (res.ok && res.data) {
-    const d = res.data
-    if (d.cl) updateIcon.value = d.cl
-    if (d.vs) updateText.value = d.vs
-    if (d.gx) {
-      if (d.gx.includes('最新')) {
-        updateText.value = '已是最新'
-        updateTagTheme.value = 'success'
-      } else if (d.gx.includes('新版本')) {
-        updateText.value = '有新版本'
-        updateTagTheme.value = 'warning'
-      } else if (d.gx.includes('离线')) {
-        updateText.value = '离线模式'
-        updateTagTheme.value = 'default'
+  try {
+    const res = await checkUpdate()
+    if (res.ok && res.data) {
+      const d = res.data
+      if (d.cl) updateIcon.value = d.cl
+      if (d.vs) updateText.value = d.vs
+      if (d.gx) {
+        if (d.gx.includes('最新')) {
+          updateText.value = '已是最新'
+          updateTagTheme.value = 'success'
+        } else if (d.gx.includes('新版本')) {
+          updateText.value = '有新版本'
+          updateTagTheme.value = 'warning'
+        } else if (d.gx.includes('离线')) {
+          updateText.value = '离线模式'
+          updateTagTheme.value = 'default'
+        }
       }
+    } else {
+      updateText.value = '状态未知'
+      updateTagTheme.value = 'default'
     }
+  } catch {
+    // 接口不可用时不要继续显示误导性的"最新版本"
+    updateText.value = '状态未知'
+    updateTagTheme.value = 'default'
   }
 
   // 渲染 gauge
