@@ -25,6 +25,7 @@ final class UserDomainController
 			'urls' => DomainBinder::rows(),
 			'dirs' => DomainBinder::dirs(),
 			'main' => (string)(NodeContext::host()['sqldz'] ?? ''),
+			'als' => (string)(NodeContext::node()['als'] ?? ''),
 			'limit' => (int)(NodeContext::host()['ymbds'] ?? 0),
 		]);
 	}
