@@ -72,6 +72,10 @@
 
         <div class="td-form-row" v-else>
           <label>域名</label>
+          <div v-if="dnsHint" class="td-domain-dns">
+            <div class="td-domain-dns-title">域名解析说明</div>
+            <div class="td-domain-dns-text">{{ dnsHint }}</div>
+          </div>
           <t-input v-model="addCustom" placeholder="例如 www.example.com" />
         </div>
 
@@ -123,7 +127,9 @@ const rows = ref([])
 const dirs = ref(['/'])
 const main = ref('')
 const limit = ref(0)
+const dnsHint = ref('')
 const available = ref([])
+
 
 const columns = [
   { colKey: 'name', title: '域名', minWidth: 220 },
@@ -156,6 +162,7 @@ async function load() {
     rows.value = r.data.urls || []
     dirs.value = r.data.dirs && r.data.dirs.length ? r.data.dirs : ['/']
     main.value = r.data.main || ''
+    dnsHint.value = r.data.als || ''
     limit.value = r.data.limit || 0
   } else if (!r.ok) {
     MessagePlugin.error(r.message || '加载失败')
@@ -281,5 +288,25 @@ onMounted(() => {
 }
 .td-domain-hint {
   margin-bottom: 12px;
+}
+.td-domain-dns {
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  background: #e8f3ff;
+  border: 1px solid #bbd8ff;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #4b5563;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.td-domain-dns-title {
+  font-weight: 600;
+  color: #0052d9;
+  margin-bottom: 2px;
+}
+.td-domain-dns-text {
+  color: #1f2329;
 }
 </style>
